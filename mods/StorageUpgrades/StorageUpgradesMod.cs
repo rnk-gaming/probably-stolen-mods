@@ -1,11 +1,11 @@
-using LocalMods;
 using System;
+using LocalMods;
 
 namespace StorageUpgrades
 {
     public class StorageUpgradesMod : IMod
     {
-        internal const string Version = "1.5.0";
+        internal const string Version = "1.6.3";
         internal static bool Running;
 
         public void Init(ModManifest manifest)
@@ -25,18 +25,30 @@ namespace StorageUpgrades
 
         // TextTable reports each text fault once; keep gameplay fault counts untouched.
         private static void TextFault(string where, Exception error) =>
-            Storage.Log?.Invoke(Storage.Prefix + " a fault in " + where + "; using text fallback. " + error.GetType().Name + ": " + error.Message);
+            Storage.Log?.Invoke(Storage.Prefix + " a fault in " + where + "; using text fallback. "
+                + error.GetType().Name + ": " + error.Message);
 
         private static void NoteFault(string id, Exception error) =>
-            UnityEngine.Debug.LogWarning("[Storage Upgrades] a fault in note " + id + "; note delivery skipped. " + error.GetType().Name + ": " + error.Message);
+            UnityEngine.Debug.LogWarning("[Storage Upgrades] a fault in note " + id + "; note delivery skipped. "
+                + error.GetType().Name + ": " + error.Message);
 
         public void OnEnable()
         {
             Incompatible.Enable();
             Running = true;
+            Storage.Guard("adding tooltip hook", () =>
+            {
+                ModHook.OnCreateTooltipLate -= AddTooltip;
+                ModHook.OnCreateTooltipLate += AddTooltip;
+            });
             Storage.Guard("enabling Red Imp Beer Case picture", BeerCaseSprite.Install);
-            Storage.Guard("enabling bay trade", () => { BayTrade.Install(); BayTrade.Active = true; });
-            Storage.Guard("registering removal list", () => RemovalList.Register("rnk.storage-upgrades", TextTable.Early(TextKeys.OptionsTitle), TextTable.Early(TextKeys.SectionStorage), Removal.Describe));
+            Storage.Guard("enabling bay trade", () =>
+            {
+                BayTrade.Install();
+                BayTrade.Active = true;
+            });
+            Storage.Guard("registering removal list", () => RemovalList.Register("rnk.storage-upgrades",
+                TextTable.Early(TextKeys.OptionsTitle), TextTable.Early(TextKeys.SectionStorage), Removal.Describe));
         }
         public void OnDisable()
         {

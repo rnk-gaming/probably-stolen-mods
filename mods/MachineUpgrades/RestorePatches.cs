@@ -1,11 +1,21 @@
+using System;
 using HarmonyLib;
-using LocalMods;
+
 namespace MachineUpgrades
 {
     [HarmonyPatch(typeof(StorageExpansionHelper), "RestoreTabs", new[] { typeof(GameItem) })]
     [HarmonyPriority(Priority.Last)]
-    internal static class StorageDecodedPatch
+    internal static class MachineDecodedStorageRestorePatch
     {
-        private static void Postfix(GameItem item) => Storage.Guard("restoring machine storage before its contents", () => { if (item != null) Upgrades.ApplyStorage(item); });
+        private static readonly Action<GameItem> Restore = RestoreStorage;
+
+        private static void Postfix(GameItem item) =>
+            PatchGuard.Run("restoring machine storage before its contents", item, Restore);
+
+        private static void RestoreStorage(GameItem item)
+        {
+            if (item != null)
+                Upgrades.ApplyStorage(item);
+        }
     }
 }

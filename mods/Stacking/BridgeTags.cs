@@ -1,0 +1,176 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+
+namespace Stacking
+{
+    // Economy asks about one tag at a time; remember its pair only for that comparison.
+    internal static partial class Bridge
+    {
+        internal static Func<MethodInfo> FindCosmetic = () => AccessTools.Method("StationEconomy.Stacking:Cosmetic");
+        internal static Func<MethodInfo> FindSameTags = () => AccessTools.Method("StationEconomy.Stacking:SameTags");
+        internal static bool StampInstalled, PairInstalled;
+        internal static Func<TagSystem, bool> Stolen = tags => tags != null && tags.IsTag(Rules.StolenMark);
+        internal static Func<TagSystem, bool> OwnedTags = tags => tags != null && tags.IsTag("IS_OWNED_TAG");
+        internal static Func<TagSystem, string, bool> TagOn = (tags, key) => tags != null && tags.IsTag(key);
+        internal static Func<TagSystem, string> Source = tags =>
+        {
+            if (tags?.dict == null || !tags.dict.TryGetValue(Rules.SourceId, out TagState tag) || tag == null)
+                return null;
+            return Rules.NamedSource(tags.IsTag(Rules.SourceId), tag.GetString());
+        };
+        internal static Func<TagSystem, bool> EmptyBottle = IsEmptyBottle;
+
+        private static bool IsEmptyBottle(TagSystem tags)
+        {
+            if (tags?.dict == null || !tags.IsTag(Rules.LiquidContainer))
+                return false;
+            // Read live amounts without constructing an iterator on every comparison.
+            foreach (var tag in tags.dict)
+                if (tag.Key != null && tag.Value != null
+                    && tag.Key.StartsWith(Rules.PartPrefix, StringComparison.Ordinal) && tag.Value.GetInt() > 0)
+                    return false;
+            return true;
+        }
+
+        // Economy counts even switched-off tags; the own engine compares enabled tags.
+        internal static bool SameWear(TagSystem a, TagSystem b, bool enabledOnly) =>
+            Rules.HonestWear(Rules.StatedWear,
+                WearInt(a, Rules.RealWear, enabledOnly), WearInt(b, Rules.RealWear, enabledOnly),
+                WearInt(a, Rules.StatedWear, enabledOnly), WearInt(b, Rules.StatedWear, enabledOnly));
+
+        private static int? WearInt(TagSystem tags, string key, bool enabledOnly) =>
+            tags?.dict != null && tags.dict.TryGetValue(key, out TagState tag)
+                && tag != null && (!enabledOnly || tag.IsEnabled()) ? tag.GetInt() : (int?)null;
+
+        [ThreadStatic] private static int pairEmpty; // 0 not asked, 1 both empty, 2 not.
+        [ThreadStatic] private static TagSystem pairA, pairB;
+        [ThreadStatic] private static bool pairKnown;
+
+        internal struct Pair
+        {
+            internal TagSystem A, B;
+            internal bool Known;
+            internal int Empty;
+        }
+
+        private static bool BothEmpty()
+        {
+            if (pairEmpty == 0)
+                pairEmpty = EmptyBottle(pairA) && EmptyBottle(pairB) ? 1 : 2;
+            return pairEmpty == 1;
+        }
+
+        internal static bool CosmeticFits(MethodInfo method) =>
+            PatchSupport.MethodFits(method, typeof(bool), true, false, typeof(object));
+
+        // A changed optional part must not disconnect the remaining bridge.
+        private static void InstallStamp(Harmony harmony)
+        {
+            MethodInfo cosmetic = null, cosmeticPostfix = null;
+            try
+            {
+                cosmetic = FindCosmetic();
+                if (!CosmeticFits(cosmetic))
+                {
+                    Report("stamp shape", "Station Economy's test for tags that do not matter is laid out differently; "
+                        + "Probably a Farm Story's visit stamp still keeps goods apart.");
+                    return;
+                }
+                cosmeticPostfix = AccessTools.Method(typeof(Bridge), nameof(CosmeticPostfix));
+                harmony.Patch(cosmetic, postfix: new HarmonyMethod(cosmeticPostfix));
+                StampInstalled = true;
+            }
+            catch (Exception error)
+            {
+                StampInstalled = false;
+                Remove(harmony, cosmetic, cosmeticPostfix);
+                Fault("ignoring the visit stamp", error);
+                return;
+            }
+            InstallPair(harmony);
+        }
+
+        private static void InstallPair(Harmony harmony)
+        {
+            MethodInfo same = null, samePrefix = null, sameFinalizer = null;
+            try
+            {
+                same = FindSameTags();
+                if (!SameTagsFits(same))
+                {
+                    Report("pair shape", "Station Economy's comparison of two items' tags is laid out differently; "
+                        + "an empty stolen mark still keeps goods apart.");
+                    return;
+                }
+                samePrefix = AccessTools.Method(typeof(Bridge), nameof(SameTagsPrefix));
+                sameFinalizer = AccessTools.Method(typeof(Bridge), nameof(SameTagsFinalizer));
+                harmony.Patch(same, prefix: new HarmonyMethod(samePrefix), finalizer: new HarmonyMethod(sameFinalizer));
+                PairInstalled = true;
+            }
+            catch (Exception error)
+            {
+                PairInstalled = false;
+                Remove(harmony, same, samePrefix);
+                Remove(harmony, same, sameFinalizer);
+                Fault("ignoring an empty stolen mark", error);
+            }
+        }
+
+        internal static bool SameTagsFits(MethodInfo method) =>
+            PatchSupport.MethodFits(method, typeof(bool), true, false, typeof(TagSystem), typeof(TagSystem));
+
+        // A comparison can nest inside another. Its finalizer restores the outer pair
+        // without catching the other mod's own exception.
+        private static void SameTagsPrefix(TagSystem __0, TagSystem __1, out Pair __state)
+        {
+            __state = new Pair { A = pairA, B = pairB, Known = pairKnown, Empty = pairEmpty };
+            pairA = __0;
+            pairB = __1;
+            pairKnown = true;
+            pairEmpty = 0;
+        }
+
+        private static void SameTagsFinalizer(Pair __state)
+        {
+            pairA = __state.A;
+            pairB = __state.B;
+            pairKnown = __state.Known;
+            pairEmpty = __state.Empty;
+        }
+
+        private static void CosmeticPostfix(object __0, ref bool __result)
+        {
+            // This runs for every tag of every pair: inspect the key before settings.
+            if (__result || !StampInstalled || !Active || !(__0 is string key))
+                return;
+            try
+            {
+                if (key == Rules.VisitStamp)
+                    __result = Rules.Cosmetic(false, Switch("enabled") && Switch("ignore_visit_stamp"), key);
+                else if (key == Rules.SourceTable)
+                    __result = PairInstalled && Rules.SourceNote(Switch("enabled") && Switch("ignore_visit_stamp"),
+                        key, pairKnown, OwnedTags(pairA), OwnedTags(pairB));
+                else if (PairInstalled && pairKnown && Rules.StolenKey(key))
+                    __result = Rules.EmptyStolenMark(Switch("enabled") && Switch("ignore_empty_stolen_mark"),
+                        key, true, Stolen(pairA), Stolen(pairB));
+                else if (PairInstalled && pairKnown && Rules.SwitchedOffKey(key))
+                    __result = Rules.SwitchedOffMark(Switch("enabled")
+                        && Switch(key == Rules.LockMark ? "ignore_lock_mark" : "ignore_empty_stolen_mark"),
+                        key, true, TagOn(pairA, key), TagOn(pairB, key));
+                else if (PairInstalled && pairKnown && Rules.BottleStateKey(key))
+                    __result = Switch("enabled") && Switch("ignore_empty_bottle_state")
+                        && Rules.EmptyBottleState(true, key, true, BothEmpty(), BothEmpty());
+                else if (PairInstalled && pairKnown && Rules.SourceKey(key))
+                    __result = Rules.PhoneOrderMark(Switch("enabled") && Switch("ignore_phone_order_mark"),
+                        true, Source(pairA), Source(pairB));
+                else if (PairInstalled && pairKnown && key == Rules.StatedWear)
+                    __result = Switch("enabled") && Switch("ignore_stated_wear") && SameWear(pairA, pairB, false);
+            }
+            catch (Exception error)
+            {
+                Fault("judging a tag that may not matter", error);
+            }
+        }
+    }
+}

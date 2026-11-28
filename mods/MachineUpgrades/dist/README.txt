@@ -1,4 +1,4 @@
-Off the Books: Machine Upgrades 3.3.0
+Off the Books: Machine Upgrades 3.3.3
 
 WHAT IT DOES
 You upgrade eight machines by dragging materials onto the closed machine item, as you

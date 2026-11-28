@@ -3,10 +3,16 @@
     <AssemblyName>StationEconomyCompat</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
+    <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
+    <Compile Include="../Shared/CachedFieldReader.cs" Link="CachedFieldReader.cs" />
     <!-- GUIStyle and GUIContent, for measuring translated previews. -->
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameManaged)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />
-    <Compile Include="../Shared/Notes.cs" Link="Notes.cs" />
+    <Compile Include="../Shared/NoteDelivery.cs" Link="NoteDelivery.cs" />
+    <Compile Include="../Shared/NoteDefinition.cs" Link="NoteDefinition.cs" />
+    <Compile Include="../Shared/NoteRecords.cs" Link="NoteRecords.cs" />
+    <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <!-- Only language tables: station_economy_additions.csv belongs to the other translator. -->

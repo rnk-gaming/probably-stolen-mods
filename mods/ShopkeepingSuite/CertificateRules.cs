@@ -8,11 +8,14 @@ namespace ShopkeepingSuite
         // The optional callback lets offline tests fault after any assignment.
         internal static void MoveFirst(List<(string, int, string)> entries, Action<int> afterWrite = null)
         {
-            if (entries == null) return;
+            if (entries == null)
+                return;
             for (int index = 0; index < entries.Count; index++)
             {
-                if (entries[index].Item1 != "scavAppraisalRandom") continue;
-                if (index == 0) return;
+                if (entries[index].Item1 != "scavAppraisalRandom")
+                    continue;
+                if (index == 0)
+                    return;
                 // Allocate and read before mutation. The shape check guarantees a
                 // concrete List: restoration only assigns existing slots, cannot
                 // grow the list, and does not call the fault-injection callback.
@@ -25,6 +28,7 @@ namespace ShopkeepingSuite
                         entries[destination] = entries[destination - 1];
                         afterWrite?.Invoke(destination);
                     }
+
                     entries[0] = original[index];
                     afterWrite?.Invoke(0);
                 }
@@ -34,6 +38,7 @@ namespace ShopkeepingSuite
                         entries[restore] = original[restore];
                     throw;
                 }
+
                 return;
             }
         }

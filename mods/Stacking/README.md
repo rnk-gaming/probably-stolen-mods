@@ -7,7 +7,7 @@ Stacks. Finally. Materials, medical items and key cards pile up in one slot.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.12.0 |
+| Version | 1.13.3 |
 | Needs | Nothing. Works with Station Economy and Faucet Filter when they run. |
 
 ## What you get
@@ -38,7 +38,7 @@ In the Mods list and in Options, under **Off the Books: Stacking**. Every limit 
 
 ## Other mods
 
-- **Compatible with** [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344): detected automatically. Station Economy then does the stacking, and this mod adds its own places and limits.
+- **Compatible with** [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344): detected automatically. Station Economy then does the stacking, and this mod adds its own places and limits. Every unit of a stack in the showcase counts towards the tier of buyer who visits.
 - **Compatible with** [Faucet Filter](https://steamcommunity.com/sharedfiles/filedetails/?id=3833421581): detected automatically. A stack dropped on its faucet gives one unit.
 - **Compatible with** [Probably a Farm Story](https://steamcommunity.com/sharedfiles/filedetails/?id=3832249311): goods it has stamped on a vendor visit still stack.
 - **Compatible with** [Off the Books: Backpacks](https://steamcommunity.com/sharedfiles/filedetails/?id=3846397093): a backpack takes stacks once it has the stack size upgrade from that mod. Without that mod, switch off the setting that asks for the upgrade and every backpack takes them.

@@ -10,7 +10,11 @@ namespace Stacking
             internal int Units;
             internal bool MayHandle, OwnRule;
             internal Item(int units, bool mayHandle, bool ownRule)
-            { Units = units; MayHandle = mayHandle; OwnRule = ownRule; }
+            {
+                Units = units;
+                MayHandle = mayHandle;
+                OwnRule = ownRule;
+            }
         }
         internal struct Take
         {
@@ -36,7 +40,8 @@ namespace Stacking
             }
             plan.CanFill = required > 0 && total >= required;
             plan.LeaveOriginal = !stack || ownStack;
-            if (plan.LeaveOriginal || !plan.CanFill) return plan;
+            if (plan.LeaveOriginal || !plan.CanFill)
+                return plan;
             int left = required;
             for (int i = 0; i < items.Count && left > 0; i++)
             {

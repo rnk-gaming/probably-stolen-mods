@@ -1,12 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><AssemblyName>ShopkeepingSuite</AssemblyName></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
+    <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
+    <Compile Include="../Shared/CachedFieldReader.cs" Link="CachedFieldReader.cs" />
     <Reference Include="UnityEngine.UIModule"><HintPath>$(GameManaged)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameManaged)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />
-    <Compile Include="../Shared/Notes.cs" Link="Notes.cs" />
+    <Compile Include="../Shared/NoteDelivery.cs" Link="NoteDelivery.cs" />
+    <Compile Include="../Shared/NoteDefinition.cs" Link="NoteDefinition.cs" />
+    <Compile Include="../Shared/NoteRecords.cs" Link="NoteRecords.cs" />
+    <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
+    <Compile Include="../Shared/ResearchTab.cs" Link="ResearchTab.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
+    <Compile Include="../Shared/SaveRecord.cs" Link="SaveRecord.cs" />
+    <Compile Include="../Shared/RecordSlot.cs" Link="RecordSlot.cs" />
+    <Compile Include="../Shared/RecordText.cs" Link="RecordText.cs" />
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.UI"><HintPath>$(GameManaged)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>

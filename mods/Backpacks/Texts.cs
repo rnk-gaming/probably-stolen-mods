@@ -12,9 +12,13 @@ namespace Backpacks
             {
                 string key = "item_" + id + "_name";
                 string value = LocHelper.GetLocalizedItem(key);
-                if (!string.IsNullOrEmpty(value) && value != key) return value;
+                if (!string.IsNullOrEmpty(value) && value != key)
+                    return value;
             }
-            catch (Exception error) { Storage.Fault("backpack item localisation", error); }
+            catch (Exception error)
+            {
+                Storage.Fault("backpack item localisation", error);
+            }
             return fallback;
         }
     }

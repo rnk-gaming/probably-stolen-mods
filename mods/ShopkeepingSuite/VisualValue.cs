@@ -11,10 +11,15 @@ namespace ShopkeepingSuite
         private T previous;
         internal void Set(T value, Action<T> write, Func<T, T, bool> same = null)
         {
-            if (assigned && (same == null ? EqualityComparer<T>.Default.Equals(previous, value) : same(previous, value))) return;
-            write(value); previous = value; assigned = true;
+            if (assigned && (same == null ? EqualityComparer<T>.Default.Equals(previous, value) : same(previous,
+            value)))
+                return;
+            write(value);
+            previous = value;
+            assigned = true;
         }
     }
+
     internal static class VisualTolerance
     {
         internal static bool Near(float a, float b) => Math.Abs(a - b) <= .0001f;

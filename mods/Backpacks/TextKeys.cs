@@ -104,6 +104,7 @@ namespace Backpacks
         internal const string ItemBackpackMedium = "item_backpack_medium";
         internal const string ItemBackpackLarge = "item_backpack_large";
         internal const string ItemKidsBackpack = "item_kids_backpack";
+        internal const string ItemKidsBackpackLarge = "item_kids_backpack_large";
         internal const string ItemStorageBayExpansionKit = "item_storage_bay_expansion_kit";
         internal const string ItemModuleBayExpansionKit = "item_module_bay_expansion_kit";
         internal const string ViewLimit = "view_limit";

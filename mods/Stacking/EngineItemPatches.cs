@@ -1,0 +1,76 @@
+using System;
+using HarmonyLib;
+
+namespace Stacking
+{
+    [HarmonyPatch(typeof(DirectoryMaster), nameof(DirectoryMaster.Item), new[] { typeof(string), typeof(bool) })]
+    internal static class ItemCreatedPatch
+    {
+        private static bool Prepare() => GameShape.Ready;
+        private static void Postfix(string identifier, GameItem __result)
+        {
+            if (!Runtime.Own)
+                return;
+            try
+            {
+                EngineRules.Attach(__result, identifier);
+            }
+            catch (Exception error)
+            {
+                EngineRules.Fault("preparing a new item", error);
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetSplitItem))]
+    internal static class SplitPatch
+    {
+        private static bool Prepare() => GameShape.Ready;
+        private static void Postfix(GameItem __instance, GameItem __result)
+        {
+            if (!Runtime.Own)
+                return;
+            try
+            {
+                if (__result == null || ReferenceEquals(__instance, __result) || !EngineRules.HasState(__instance))
+                    return;
+                EngineRules.CopyUnit(__instance, __result);
+            }
+            catch (Exception error)
+            {
+                EngineRules.Fault("copying a stack's state to a split-off item", error);
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetCurrentValue))]
+    internal static class CurrentValuePatch
+    {
+        private static bool Prepare() => GameShape.Ready;
+        private static void Postfix(GameItem __instance, ref long __result) =>
+            StackValue(__instance, ref __result);
+
+        internal static void StackValue(GameItem item, ref long result)
+        {
+            if (!Runtime.Own)
+                return;
+            try
+            {
+                if (EngineRules.IsStack(item))
+                    result = EngineRules.Times(result, item.unitCount);
+            }
+            catch (Exception error)
+            {
+                EngineRules.Fault("valuing a stack", error);
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.GetNegociatedValue), new Type[0])]
+    internal static class NegotiatedValuePatch
+    {
+        private static bool Prepare() => GameShape.Ready;
+        private static void Postfix(GameItem __instance, ref long __result) =>
+            CurrentValuePatch.StackValue(__instance, ref __result);
+    }
+}

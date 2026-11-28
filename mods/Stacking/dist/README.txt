@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.12.0
+Off the Books: Stacking 1.13.3
 RnK Gaming
 
 WHAT IT DOES
@@ -7,6 +7,9 @@ stack limit for each kind of goods. A stack is valued, sold and used by its coun
 It works alone. If Station Economy is running, Station Economy does the stacking
 and this mod adds places and limits to it. If Faucet Filter is also installed,
 a stack dropped on its faucet loses one unit.
+With Station Economy, showcase stacks count in full towards the buyer's tier.
+The setting "Showcase stacks count towards buyer tiers" is on by default.
+Water-grade upgrades, presence bonuses and stolen-goods rolls stay as before.
 Do not run it beside another mod that stacks items, such as Item Stacks.
 Restart after you change which mods are enabled.
 
@@ -14,6 +17,7 @@ HOW TO USE IT
 Drop matching items on each other. They also merge when the game puts an item
 in an inventory that has a matching stack with room.
 Scroll while dragging to change how many units you hold, and split those off.
+With this mod's own stacking, a split unit keeps a picture supplied by another mod.
 Only matching goods merge: name, value, labels and other properties must match.
 Clean and stolen goods stay apart. Different heat or purity stay apart. Kotton
 Fabric needs the same wear. Both items must be yours. Bought prices may differ;

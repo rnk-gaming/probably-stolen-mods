@@ -4,10 +4,18 @@
     <AssemblyName>StorageUpgrades</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
+    <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/UpgradeSupport.cs" Link="UpgradeSupport.cs" />
+    <Compile Include="../Shared/Material.cs" Link="Material.cs" />
+    <Compile Include="../Shared/GridWalk.cs" Link="GridWalk.cs" />
     <Compile Include="../Shared/RemovalSupport.cs" Link="RemovalSupport.cs" />
+    <Compile Include="../Shared/RemovalList.cs" Link="RemovalList.cs" />
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />
-    <Compile Include="../Shared/Notes.cs" Link="Notes.cs" />
+    <Compile Include="../Shared/NoteDelivery.cs" Link="NoteDelivery.cs" />
+    <Compile Include="../Shared/NoteDefinition.cs" Link="NoteDefinition.cs" />
+    <Compile Include="../Shared/NoteRecords.cs" Link="NoteRecords.cs" />
+    <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />

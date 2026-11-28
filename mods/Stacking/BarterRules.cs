@@ -23,18 +23,25 @@ namespace Stacking
                 int first = -1;
                 for (int i = 0; i < items.Count; i++)
                 {
-                    if (!row[i]) continue;
+                    if (!row[i])
+                        continue;
                     foreign |= items[i].Units > 1 && items[i].OwnRule;
-                    if (first < 0 && left[i] > 0) first = i;
+                    if (first < 0 && left[i] > 0)
+                        first = i;
                 }
-                if (first < 0) { complete = false; continue; }
+                if (first < 0)
+                {
+                    complete = false;
+                    continue;
+                }
                 left[first]--;
                 stackUsed |= items[first].Units > 1 && items[first].MayHandle && !items[first].OwnRule;
                 plan.Takes.Add(first);
             }
             plan.CanFill = complete;
             plan.LeaveOriginal = !stackUsed || foreign;
-            if (!complete || plan.LeaveOriginal) plan.Takes.Clear();
+            if (!complete || plan.LeaveOriginal)
+                plan.Takes.Clear();
             return plan;
         }
     }

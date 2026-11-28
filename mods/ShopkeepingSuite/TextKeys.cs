@@ -3,8 +3,26 @@ namespace ShopkeepingSuite
 {
     internal static class TextKeys
     {
-
         internal const string Title = "title";
+        internal const string FillFromContainerLabel = "fill_from_container_label";
+        internal const string FillFromContainerDescription = "fill_from_container_description";
+        internal const string ResearchTabLabel = LocalMods.ResearchTab.LabelKey;
+        internal const string ResearchCard = "research_card";
+        internal const string SearchPreviewOn = "search_preview_on";
+        internal const string SearchPreviewOff = "search_preview_off";
+        internal const string SearchPreviewButtonLabel = "search_preview_button_label";
+        internal const string SearchPreviewButtonDescription = "search_preview_button_description";
+        internal const string InspectionLampLabel = "inspection_lamp_label";
+        internal const string InspectionLampDescription = "inspection_lamp_description";
+        internal const string LampXLabel = "inspection_lamp_x_label";
+        internal const string LampXDescription = "inspection_lamp_x_description";
+        internal const string LampYLabel = "inspection_lamp_y_label";
+        internal const string LampYDescription = "inspection_lamp_y_description";
+        internal const string LampTitle = "inspection_lamp_title";
+        internal const string LampDescription = "inspection_lamp_research_description";
+        internal const string LampOff = "inspection_lamp_off";
+        internal const string LampPreview = "inspection_lamp_preview";
+        internal const string LampWarning = "inspection_lamp_warning";
         internal const string HandsHomeLabel = "hands_home_label";
         internal const string HandsHomeDescription = "hands_home_description";
         internal const string HandsBrought = "hands_brought";
