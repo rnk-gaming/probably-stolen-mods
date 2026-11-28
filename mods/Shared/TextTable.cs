@@ -30,8 +30,10 @@ namespace LocalMods
         internal static Func<string, string[]> Lines = BuiltIn;
 
         // The built-in English, and the same with the start-up language's lines over it.
-        private static readonly Dictionary<string, string> english = new Dictionary<string, string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string, string> own = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> english =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> own =
+            new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly HashSet<string> reported = new HashSet<string>();
         private static string modId;
         private static Action<string, Exception> report;
@@ -45,12 +47,16 @@ namespace LocalMods
                 english.Clear();
                 own.Clear();
                 if (!Load(English, english))
-                    Fault("texts: reading the built-in " + Name(English), new FileNotFoundException("The DLL was built without this table."));
-                foreach (KeyValuePair<string, string> row in english) own[row.Key] = row.Value;
+                    Fault("texts: reading the built-in " + Name(English),
+                        new FileNotFoundException("The DLL was built without this table."));
+                foreach (KeyValuePair<string, string> row in english)
+                    own[row.Key] = row.Value;
                 string locale = null;
-                try { locale = Locale(); }
+                try
+                { locale = Locale(); }
                 catch (Exception error) { Fault("texts: reading the game's language", error); }
-                if (Plain(locale) && !string.Equals(locale, English, StringComparison.OrdinalIgnoreCase)) Load(locale, own);
+                if (Plain(locale) && !string.Equals(locale, English, StringComparison.OrdinalIgnoreCase))
+                    Load(locale, own);
             }
             catch (Exception error) { Fault("texts: starting", error); }
         }
@@ -61,9 +67,12 @@ namespace LocalMods
         {
             try
             {
-                if (key == null) return "";
-                if (own.TryGetValue(key, out string text)) return Format(key, text, args);
-                Fault("text '" + key + "'", new KeyNotFoundException("No line with this key in the built-in " + Name(English) + "."));
+                if (key == null)
+                    return "";
+                if (own.TryGetValue(key, out string text))
+                    return Format(key, text, args);
+                Fault("text '" + key + "'",
+                    new KeyNotFoundException("No line with this key in the built-in " + Name(English) + "."));
                 return key;
             }
             catch (Exception) { return key ?? ""; }
@@ -73,14 +82,17 @@ namespace LocalMods
         {
             try
             {
-                if (key == null) return "";
+                if (key == null)
+                    return "";
                 string text = null;
-                try { if (modId != null) text = Game(modId, key); }
+                try
+                { if (modId != null) text = Game(modId, key); }
                 catch (Exception error) { Fault("texts: asking the game", error); }
                 // Nothing from the game: no line in the language selected now or in English, or
                 // an empty one. English, whatever language the game started in.
                 if (string.IsNullOrEmpty(text) || text == key)
-                    if (!english.TryGetValue(key, out text)) return key;
+                    if (!english.TryGetValue(key, out text))
+                        return key;
                 return Format(key, text, args);
             }
             catch (Exception) { return key ?? ""; }
@@ -90,17 +102,25 @@ namespace LocalMods
 
         private static string Format(string key, string text, object[] args)
         {
-            if (args == null || args.Length == 0) return text;
-            try { return string.Format(CultureInfo.InvariantCulture, text, args); }
-            catch (Exception error) { Fault("formatting text '" + key + "'", error); return text; }
+            if (args == null || args.Length == 0)
+                return text;
+            try
+            { return string.Format(CultureInfo.InvariantCulture, text, args); }
+            catch (Exception error)
+            {
+                Fault("formatting text '" + key + "'", error);
+                return text;
+            }
         }
 
         // A language code names a table: letters, digits, '-' and '_' only.
         internal static bool Plain(string locale)
         {
-            if (string.IsNullOrEmpty(locale) || locale.Length > 16) return false;
+            if (string.IsNullOrEmpty(locale) || locale.Length > 16)
+                return false;
             foreach (char c in locale)
-                if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_')) return false;
+                if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_'))
+                    return false;
             return true;
         }
 
@@ -110,7 +130,8 @@ namespace LocalMods
         {
             using (Stream stream = typeof(TextTable).Assembly.GetManifestResourceStream(Name(locale)))
             {
-                if (stream == null) return null;
+                if (stream == null)
+                    return null;
                 using (var reader = new StreamReader(stream))
                     return reader.ReadToEnd().Split('\n');
             }
@@ -123,12 +144,18 @@ namespace LocalMods
             try
             {
                 string[] lines = Lines(locale);
-                if (lines == null) return false;
+                if (lines == null)
+                    return false;
                 foreach (KeyValuePair<string, string> row in Parse(lines))
-                    if (row.Value.Length > 0 || !into.ContainsKey(row.Key)) into[row.Key] = row.Value;
+                    if (row.Value.Length > 0 || !into.ContainsKey(row.Key))
+                        into[row.Key] = row.Value;
                 return true;
             }
-            catch (Exception error) { Fault("texts: reading the built-in " + Name(locale), error); return true; }
+            catch (Exception error)
+            {
+                Fault("texts: reading the built-in " + Name(locale), error);
+                return true;
+            }
         }
 
         // The game's rules for a table: one "key,value" per line; blank lines and lines that
@@ -138,16 +165,21 @@ namespace LocalMods
         internal static Dictionary<string, string> Parse(IEnumerable<string> lines)
         {
             var rows = new Dictionary<string, string>(StringComparer.Ordinal);
-            if (lines == null) return rows;
+            if (lines == null)
+                return rows;
             foreach (string raw in lines)
             {
-                if (raw == null) continue;
+                if (raw == null)
+                    continue;
                 string line = raw.Trim().TrimStart(ByteOrderMark).TrimStart();
-                if (line.Length == 0 || line[0] == '#') continue;
+                if (line.Length == 0 || line[0] == '#')
+                    continue;
                 int comma = line.IndexOf(',');
-                if (comma <= 0) continue;
+                if (comma <= 0)
+                    continue;
                 string key = line.Substring(0, comma).Trim();
-                if (key.Length == 0) continue;
+                if (key.Length == 0)
+                    continue;
                 string value = line.Substring(comma + 1).Trim();
                 if (value.Length >= 2 && value[0] == '"' && value[value.Length - 1] == '"')
                     value = value.Substring(1, value.Length - 2).Replace("\"\"", "\"");
@@ -159,10 +191,6 @@ namespace LocalMods
         // A file saved as "UTF-8 with signature" starts with this character.
         private const char ByteOrderMark = (char)0xFEFF;
 
-        private static void Fault(string where, Exception error)
-        {
-            try { if (reported.Add(where)) report?.Invoke(where, error); }
-            catch (Exception) { }
-        }
+        private static void Fault(string where, Exception error) => FaultGuard.Report(reported, where, report, error);
     }
 }

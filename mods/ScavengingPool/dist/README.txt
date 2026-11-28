@@ -1,4 +1,4 @@
-Off the Books: Scavenging Pool 2.3.0
+Off the Books: Scavenging Pool 2.4.2
 RnK Gaming
 
 WHAT IT DOES
@@ -12,6 +12,14 @@ With five attempts per trip and three trips counted, you get 15 attempts. Bonuse
 from perks, events and mods count too: seven attempts per trip and three trips give 21.
 It does not give you more trips and does not spend the other trips. It does not
 remove wound risk. It changes no file of the game or of another mod.
+
+WHEN THE GROUND IS FULL
+A find that cannot fit goes into the backpack you carry, then an empty left or right
+pocket. The remainder waits for room. Further searches are refused without spending
+an attempt while anything waits. Clear space on the ground or in the backpack; the
+mod retries while you are at the location and when you press Scavenge again.
+Waiting finds are lost when you leave the location. The notice warns you about this.
+The game (0.46D) does not save during an outing; quitting loads the last saved morning.
 
 WHAT IT NEEDS
 Nothing. If Transit Quota is running, the mod counts that mod's trips. Otherwise it
@@ -45,13 +53,19 @@ Wound chance starts over for each trip's worth: on. Wound chances rise within ea
 worth of attempts, then start over, as they did on separate visits. Off lets them keep
 rising through the whole pool.
 
+Keep finds when the ground is full: on. Off stops new rescues and refusals.
+Anything already waiting still gets retries on ticks and presses, and is lost on leaving.
+Put overflow finds in empty pockets: on. Off tries the backpack and holds any remainder.
+
 WHAT IT CHANGES
 In the economy: you have more finds in one night, from the larger pool of attempts.
 In a save: it keeps its counters for the night in the save's mod data.
 
 REMOVING IT
-Switch the mod off or delete its folder. The numbers it keeps in the save are then
-ignored.
+Make room for waiting finds and let them be placed before switching the mod off while
+something waits. Switching it off tries the ground, backpack and empty pockets once;
+anything still without room is destroyed. Switch the mod off or delete its folder.
+The numbers it keeps in the save are then ignored.
 
 PLAYER.LOG
 Lines start with [Scavenging Pool]. Once a night one line says how many trips are

@@ -9,43 +9,58 @@ namespace Stacking
     // receive the rest, through the same transaction in both stacking modes.
     internal static class VarietyGuard
     {
-        internal static Func<MethodInfo> FindPlaced = () => AccessTools.Method(typeof(PlayerStore), "PlacedItemForSelling", new[] { typeof(GameItem) });
+        internal static Func<MethodInfo> FindPlaced = () =>
+            AccessTools.Method(typeof(PlayerStore), "PlacedItemForSelling", new[] { typeof(GameItem) });
         internal static Func<FieldInfo> FindVariety = () => AccessTools.Field(typeof(StoreClient), "isRequireVariety");
-        internal static Func<MethodInfo> FindBought = () => AccessTools.Method(typeof(StoreClient), "IsItemInVarietyList", new[] { typeof(GameItem) });
+        internal static Func<MethodInfo> FindBought = () =>
+            AccessTools.Method(typeof(StoreClient), "IsItemInVarietyList", new[] { typeof(GameItem) });
         internal static Func<object> CurrentCustomer = () =>
         {
             PlayerStore store = PlayerStore.Instance;
-            return store == null || store.currentClientInstance == null ? null : store.currentClientInstance.GetClientBlueprint();
+            return store == null || store.currentClientInstance == null
+                ? null : store.currentClientInstance.GetClientBlueprint();
         };
         internal static Func<object, bool> WantsVariety = client => ((StoreClient)client).isRequireVariety;
-        internal static Func<object, GameItem, bool> AlreadyBought = (client, item) => ((StoreClient)client).IsItemInVarietyList(item);
-        internal static Func<GameInventory> Counter = () => EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.backInvinvElement;
-        internal static Func<GameInventory> Storage = () => EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.invElement;
-        internal static Func<GameInventory, GameItem, int, int> Place = (inventory, item, count) => GraphUtils.TryAcceptAll(inventory, item, count);
+        internal static Func<object, GameItem, bool> AlreadyBought =
+            (client, item) => ((StoreClient)client).IsItemInVarietyList(item);
+        internal static Func<GameInventory> Counter = () =>
+            EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.backInvinvElement;
+        internal static Func<GameInventory> Storage = () =>
+            EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.invElement;
+        internal static Func<GameInventory, GameItem, int, int> Place =
+            (inventory, item, count) => GraphUtils.TryAcceptAll(inventory, item, count);
         internal static Func<GameItem, GameItem, string> Difference = EngineRules.Difference;
-        internal static Action<GameItem, int> SetCount = (item, count) => item.unitCount = count;
-        internal static Action Refresh = () => { if (NegociationUIManager.Instance != null) NegociationUIManager.Instance.RefreshUI(); };
-        internal static Action<Harmony, MethodInfo, HarmonyMethod> Patch = (harmony, target, postfix) => harmony.Patch(target, postfix: postfix);
+        internal static Action<GameItem, int> SetCount = ItemAccess.SetCount;
+        internal static Action Refresh = () =>
+        {
+            if (NegociationUIManager.Instance != null)
+                NegociationUIManager.Instance.RefreshUI();
+        };
+        internal static Action<Harmony, MethodInfo, HarmonyMethod> Patch =
+            (harmony, target, postfix) => harmony.Patch(target, postfix: postfix);
         internal static bool Installed;
         private static bool gaveUp;
-        private sealed class FailedCount { internal int Count; internal object Customer; }
-        private static ConditionalWeakTable<GameItem, FailedCount> failures = new ConditionalWeakTable<GameItem, FailedCount>();
+        private sealed class FailedCount
+        {
+            internal int Count;
+            internal object Customer;
+        }
+        private static ConditionalWeakTable<GameItem, FailedCount> failures =
+            new ConditionalWeakTable<GameItem, FailedCount>();
         [ThreadStatic] private static bool splitting;
 
         // Only values; safe without the game or either mod running.
-        internal static bool ShouldAct(StackMode mode, bool enabled, bool oneUnit, bool variety, bool owned, int count, bool bought) =>
-            (mode == StackMode.Economy || mode == StackMode.Own) && enabled && oneUnit && variety && owned && count > 1 && !bought;
+        internal static bool ShouldAct(StackMode mode, bool enabled, bool oneUnit,
+            bool variety, bool owned, int count, bool bought) =>
+            (mode == StackMode.Economy || mode == StackMode.Own)
+                && enabled && oneUnit && variety && owned && count > 1 && !bought;
 
         internal static bool GameFits(MethodInfo placed, FieldInfo variety, MethodInfo bought) =>
             InstanceMethod(placed, typeof(void)) && InstanceMethod(bought, typeof(bool))
             && variety != null && variety.IsPublic && !variety.IsStatic && variety.FieldType == typeof(bool);
 
-        private static bool InstanceMethod(MethodInfo method, Type result)
-        {
-            if (method == null || !method.IsPublic || method.IsStatic || method.ContainsGenericParameters || method.ReturnType != result) return false;
-            ParameterInfo[] args = method.GetParameters();
-            return args.Length == 1 && args[0].ParameterType == typeof(GameItem);
-        }
+        private static bool InstanceMethod(MethodInfo method, Type result) =>
+            PatchSupport.MethodFits(method, result, false, true, typeof(GameItem));
 
         internal static void TryInstall()
         {
@@ -53,25 +68,29 @@ namespace Stacking
             MethodInfo target = null, postfix = null;
             try
             {
-                if (!Bridge.Active || Installed || gaveUp || (Runtime.Mode != StackMode.Own && Runtime.Mode != StackMode.Economy)) return;
+                if (!Bridge.Active || Installed || gaveUp
+                    || (Runtime.Mode != StackMode.Own && Runtime.Mode != StackMode.Economy))
+                    return;
                 target = FindPlaced();
                 if (!GameShape.Ready || !GameFits(target, FindVariety(), FindBought()))
                 {
                     gaveUp = true;
-                    Bridge.Report("variety shape", "the game is laid out differently; the variety guard was not patched and customers buy stacks whole.");
+                    Bridge.Report("variety shape", "the game is laid out differently; "
+                        + "the variety guard was not patched and customers buy stacks whole.");
                     return;
                 }
                 harmony = new Harmony(Bridge.HarmonyId);
                 postfix = AccessTools.Method(typeof(VarietyGuard), nameof(Postfix));
                 Patch(harmony, target, new HarmonyMethod(postfix));
                 Installed = true;
-                Bridge.Report("variety installed", "a customer who wants variety takes one unit of a stack (the rest goes to the shop's storage).");
+                Bridge.Report("variety installed", "a customer who wants variety takes one unit of a stack "
+                    + "(the rest goes to the shop's storage).");
             }
             catch (Exception error)
             {
-                gaveUp = true; Installed = false;
-                try { if (harmony != null && target != null && postfix != null) harmony.Unpatch(target, postfix); }
-                catch (Exception removal) { Bridge.Fault("removing an incomplete variety patch", removal); }
+                gaveUp = true;
+                Installed = false;
+                PatchSupport.Remove(harmony, target, postfix, "removing an incomplete variety patch", Bridge.Fault);
                 Bridge.Fault("installing the variety guard", error);
             }
         }
@@ -83,13 +102,17 @@ namespace Stacking
                 Installed = gaveUp = splitting = false;
                 failures = new ConditionalWeakTable<GameItem, FailedCount>();
             }
-            catch (Exception error) { Bridge.Fault("resetting the variety guard", error); }
+            catch (Exception error)
+            {
+                Bridge.Fault("resetting the variety guard", error);
+            }
         }
 
         // No finalizer: an exception from the sale itself must reach its caller.
         private static void Postfix(GameItem __0)
         {
-            if (splitting) return;
+            if (splitting)
+                return;
             bool failed = false;
             object customer = null;
             splitting = true;
@@ -97,21 +120,29 @@ namespace Stacking
             {
                 if (!Installed || !Bridge.Active || ReferenceEquals(__0, null)
                     || (Runtime.Mode != StackMode.Own && Runtime.Mode != StackMode.Economy)
-                    || !Bridge.Switch("enabled") || !Bridge.Switch("variety_one_unit")) return;
+                    || !Bridge.Switch("enabled") || !Bridge.Switch("variety_one_unit"))
+                    return;
                 customer = CurrentCustomer();
                 // Stop at the first no: an ordinary customer needs only the
                 // variety field read, without ownership or kind lookups.
-                if (customer == null || !WantsVariety(customer)) return;
-                if (!Bridge.Owned(__0)) return;
+                if (customer == null || !WantsVariety(customer))
+                    return;
+                if (!Bridge.Owned(__0))
+                    return;
                 int count = __0.unitCount;
-                if (count <= 1) return;
+                if (count <= 1)
+                    return;
                 if (failures.TryGetValue(__0, out FailedCount previous) && previous.Count == count
-                    && ReferenceEquals(previous.Customer, customer)) return;
-                if (AlreadyBought(customer, __0) || !ShouldAct(Runtime.Mode, true, true, true, true, count, false)) return;
+                    && ReferenceEquals(previous.Customer, customer))
+                    return;
+                if (AlreadyBought(customer, __0) || !ShouldAct(Runtime.Mode, true, true, true, true, count, false))
+                    return;
                 GameInventory counter = Counter();
-                if (counter == null || !ReferenceEquals(__0.parentInventory, counter)) return;
+                if (counter == null || !ReferenceEquals(__0.parentInventory, counter))
+                    return;
                 GameInventory storage = Storage();
-                if (storage == null || ReferenceEquals(storage, counter)) return;
+                if (storage == null || ReferenceEquals(storage, counter))
+                    return;
                 SplitOne(__0, count, storage, ref failed);
             }
             catch (Exception error)
@@ -126,9 +157,13 @@ namespace Stacking
                     try
                     {
                         FailedCount failure = failures.GetOrCreateValue(__0);
-                        failure.Count = __0.unitCount; failure.Customer = customer;
+                        failure.Count = __0.unitCount;
+                        failure.Customer = customer;
                     }
-                    catch (Exception error) { Bridge.Fault("remembering a failed variety split", error); }
+                    catch (Exception error)
+                    {
+                        Bridge.Fault("remembering a failed variety split", error);
+                    }
                 }
                 splitting = false;
             }
@@ -141,7 +176,8 @@ namespace Stacking
             try
             {
                 rest = OneUnit.Split(item, amount);
-                if (ReferenceEquals(rest, null)) throw new InvalidOperationException("The split returned no item.");
+                if (ReferenceEquals(rest, null))
+                    throw new InvalidOperationException("The split returned no item.");
             }
             catch (Exception error)
             {
@@ -169,18 +205,26 @@ namespace Stacking
                 // attached it. The source itself must never be emptied or destroyed.
                 failed = true;
                 bool rescued = false;
-                if (ReferenceEquals(rest, item)) SetSafely(item, count, "restoring the source after an invalid variety split", ref failed);
-                else rescued = ReturnRest(item, rest, count, storage, ref failed);
+                if (ReferenceEquals(rest, item))
+                    SetSafely(item, count, "restoring the source after an invalid variety split", ref failed);
+                else
+                    rescued = ReturnRest(item, rest, count, storage, ref failed);
                 SplitFault(error);
                 UpdateDisplay(item, ref failed, rescued);
                 return;
             }
 
+            PlaceRest(item, rest, amount, storage, ref failed);
+        }
+
+        private static void PlaceRest(GameItem item, GameItem rest, int amount, GameInventory storage, ref bool failed)
+        {
             int left;
             try
             {
                 left = Place(storage, rest, amount); // Returns units NOT placed.
-                if (left < 0 || left > amount) throw new InvalidOperationException("Unexpected unplaced unit count.");
+                if (left < 0 || left > amount)
+                    throw new InvalidOperationException("Unexpected unplaced unit count.");
                 if ((left == 0 && rest.parentInventory == null && rest.unitCount > 0)
                     || (left > 0 && rest.parentInventory != null && (long)rest.unitCount + left > amount))
                     throw new InvalidOperationException("The placement answer conflicts with the remainder's units.");
@@ -196,9 +240,11 @@ namespace Stacking
                 // rest, only its remaining units return. Units already merged
                 // into storage are left there, so none are credited twice.
                 bool moved = !detached || remaining < amount;
-                if (detached) moved |= ReturnRest(item, rest, item.unitCount + remaining, storage, ref failed);
-                Bridge.Report("variety placement failed", "the variety split's storage placement failed (" + error.GetType().Name
-                    + "); units already placed stay in storage and only the detached remainder returns to the counter.");
+                if (detached)
+                    moved |= ReturnRest(item, rest, item.unitCount + remaining, storage, ref failed);
+                Bridge.Report("variety placement failed", "the variety split's storage placement failed ("
+                    + error.GetType().Name + "); units already placed stay in storage "
+                    + "and only the detached remainder returns to the counter.");
                 UpdateDisplay(item, ref failed, moved);
                 return;
             }
@@ -211,6 +257,12 @@ namespace Stacking
                 return;
             }
 
+            ReturnUnplaced(item, rest, amount, left, storage, ref failed);
+        }
+
+        private static void ReturnUnplaced(GameItem item, GameItem rest, int amount,
+            int left, GameInventory storage, ref bool failed)
+        {
             // An attached rest owns its units in storage. The checked left can
             // return to the counter without counting any of those units twice.
             // A detached rest, however, owns exactly the units we can return;
@@ -220,12 +272,16 @@ namespace Stacking
             int returned = outside ? rest.unitCount : left;
             if (outside && returned != left)
                 Bridge.Report("variety placement failed", "the shop's storage reported " + left
-                    + " unplaced units, but the detached remainder held " + returned + "; only its held units return to the counter.");
+                    + " unplaced units, but the detached remainder held " + returned
+                    + "; only its held units return to the counter.");
             bool rescuedRest = false;
-            if (outside) rescuedRest = ReturnRest(item, rest, item.unitCount + returned, storage, ref failed);
-            else SetSafely(item, item.unitCount + returned, "returning unplaced variety units", ref failed);
+            if (outside)
+                rescuedRest = ReturnRest(item, rest, item.unitCount + returned, storage, ref failed);
+            else
+                SetSafely(item, item.unitCount + returned, "returning unplaced variety units", ref failed);
             Bridge.Report("variety storage full", "the shop's storage was full; the customer is offered "
-                + item.unitCount + " units from the counter stack, including what did not fit. Units placed stay in storage.");
+                + item.unitCount + " units from the counter stack, including what did not fit. "
+                + "Units placed stay in storage.");
             UpdateDisplay(item, ref failed, returned < amount || rescuedRest);
         }
 
@@ -242,11 +298,17 @@ namespace Stacking
             {
                 try
                 {
-                    if (item.unitCount != count) SetCount(item, count);
-                    if (item.unitCount == count) return true;
+                    if (item.unitCount != count)
+                        SetCount(item, count);
+                    if (item.unitCount == count)
+                        return true;
                     throw new InvalidOperationException("The count setter did not retain its value.");
                 }
-                catch (Exception error) { failed = true; Bridge.Fault(where, error); }
+                catch (Exception error)
+                {
+                    failed = true;
+                    Bridge.Fault(where, error);
+                }
             }
             return item.unitCount == count;
         }
@@ -265,8 +327,15 @@ namespace Stacking
             }
             // If destruction fails, the emptied object may remain in storage as
             // an empty slot. It owns no units and the failure is reported.
-            try { OneUnit.Destroy(rest); }
-            catch (Exception error) { failed = true; Bridge.Fault("destroying the empty variety remainder", error); }
+            try
+            {
+                OneUnit.Destroy(rest);
+            }
+            catch (Exception error)
+            {
+                failed = true;
+                Bridge.Fault("destroying the empty variety remainder", error);
+            }
             return false;
         }
 
@@ -276,25 +345,55 @@ namespace Stacking
             {
                 // The count setter failed twice and this detached object still
                 // owns its units. Give storage one final chance; credit nothing.
-                if (rest.parentInventory != null || rest.unitCount <= 0) return false;
+                if (rest.parentInventory != null || rest.unitCount <= 0)
+                    return false;
                 int held = rest.unitCount;
-                try { Place(storage, rest, held); }
-                catch (Exception error) { failed = true; Bridge.Fault("the last placement of the variety remainder", error); }
+                try
+                {
+                    Place(storage, rest, held);
+                }
+                catch (Exception error)
+                {
+                    failed = true;
+                    Bridge.Fault("the last placement of the variety remainder", error);
+                }
                 bool moved = rest.parentInventory != null || rest.unitCount < held;
-                Bridge.Report("variety last placement", "after a failed count change, the last placement of the variety remainder was attempted; "
-                    + (rest.parentInventory != null ? "it is in storage." : rest.unitCount + " units remain outside storage."));
+                Bridge.Report("variety last placement", "after a failed count change, "
+                    + "the last placement of the variety remainder was attempted; "
+                    + (rest.parentInventory != null ? "it is in storage."
+                        : rest.unitCount + " units remain outside storage."));
                 return moved;
             }
-            catch (Exception error) { failed = true; Bridge.Fault("the last placement of the variety remainder", error); return false; }
+            catch (Exception error)
+            {
+                failed = true;
+                Bridge.Fault("the last placement of the variety remainder", error);
+                return false;
+            }
         }
 
         private static void UpdateDisplay(GameItem item, ref bool failed, bool refresh = true)
         {
-            try { Runtime.Redraw(item); }
-            catch (Exception error) { failed = true; Bridge.Fault("redrawing the variety counter stack", error); }
-            if (!refresh) return;
-            try { Refresh(); }
-            catch (Exception error) { failed = true; Bridge.Fault("refreshing the variety sale display", error); }
+            try
+            {
+                Runtime.Redraw(item);
+            }
+            catch (Exception error)
+            {
+                failed = true;
+                Bridge.Fault("redrawing the variety counter stack", error);
+            }
+            if (!refresh)
+                return;
+            try
+            {
+                Refresh();
+            }
+            catch (Exception error)
+            {
+                failed = true;
+                Bridge.Fault("refreshing the variety sale display", error);
+            }
         }
     }
 }

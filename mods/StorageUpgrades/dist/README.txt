@@ -1,10 +1,11 @@
-Off the Books: Storage Upgrades 1.5.0
+Off the Books: Storage Upgrades 1.6.3
 
 WHAT IT DOES
 You enlarge containers you own by dropping upgrade material on them: Metal Ingots on
 bays and machines, an empty crate on another crate of the same kind, an empty Red Imp
 Beer Case on another Red Imp Beer Case. A container never gets smaller. The mod needs
-no other mod.
+no other mod. A separate option lets Hypertech Storage Bays take Machine Bays,
+including their contents, on every tab.
 
 HOW TO USE IT
 Drop the material on a closed container. The tooltip shows its size and the next step.
@@ -50,7 +51,11 @@ Upgrades.
   what is in it, go into an owned Smuggler's Bay at once. The game does not allow this.
 - Storage Bays take Machine Bays (off by default): the same for an owned Makeshift
   Storage Bay, Storage Bay or Storage Bay (Extended).
-Both Machine Bay settings need "Storage upgrades" on.
+- Hypertech Storage Bays take Machine Bays (off by default): the same for an owned
+  Hypertech Storage Bay, on every tab, including tabs added with expansion kits.
+All three Machine Bay settings need "Storage upgrades" on. Switching one off stops
+new additions; a Machine Bay already inside stays there on loading and can be taken
+out. The Hypertech Storage Bay's size is not upgraded by this mod.
 
 WHAT IT CHANGES IN A SAVE
 Sizes are stored on the containers in your save. A crate remembers the size it started

@@ -43,6 +43,8 @@ namespace StorageUpgrades
         internal const string OptionSmugglerTakesMachineBaysDesc = "option_smuggler_takes_machine_bays_desc";
         internal const string OptionStorageBaysTakeMachineBays = "option_storage_bays_take_machine_bays";
         internal const string OptionStorageBaysTakeMachineBaysDesc = "option_storage_bays_take_machine_bays_desc";
+        internal const string OptionHypertechBayTakesMachineBays = "option_hypertech_bay_takes_machine_bays";
+        internal const string OptionHypertechBayTakesMachineBaysDesc = "option_hypertech_bay_takes_machine_bays_desc";
         internal const string OptionCrateLimit = "option_crate_limit";
         internal const string OptionCrateLimitDesc = "option_crate_limit_desc";
         internal const string OptionBayColumnsDesc = "option_bay_columns_desc";

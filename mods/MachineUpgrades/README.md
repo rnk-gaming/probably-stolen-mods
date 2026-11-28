@@ -7,7 +7,7 @@ Eight machines, and all of them can get better. Drag materials onto a machine, t
 | | |
 |---|---|
 | Mod id | `rnk.machine-upgrades` |
-| Version | 3.3.0 |
+| Version | 3.3.3 |
 | Needs | Nothing. Skips the Integrated Farm of Probably a Farm Story when that mod runs. |
 
 ## What you get

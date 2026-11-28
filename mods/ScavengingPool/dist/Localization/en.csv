@@ -21,3 +21,8 @@ incompatible_body,"These running mods overlap with Scavenging Pool:\n{0}\n\nSwit
 incompatible_final,"No more notes about this conflict will come in this save."
 incompatible_entry,"{0}: {1}"
 notes_signature,"Off the Books"
+option_protect_finds,"Keep finds when the ground is full"
+option_protect_finds_desc,"Try the carried backpack, then empty pockets if enabled. Keep any remainder waiting and refuse further searches without spending an attempt. Clear space and press Scavenge to retry. Waiting finds are lost when you leave."
+option_find_pockets,"Put overflow finds in empty pockets"
+option_find_pockets_desc,"After trying the carried backpack, try the empty left pocket, then the right. Off: keep the remainder waiting instead."
+notice_find_waiting,"The ground is full and a find is waiting. Clear space on the ground or in your backpack, then press Scavenge again. No further attempt is spent while a find waits. Waiting finds are lost when you leave this location."

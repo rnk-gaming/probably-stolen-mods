@@ -7,7 +7,7 @@ More room in the things you already own. Drop a Metal Ingot on a storage bay and
 | | |
 |---|---|
 | Mod id | `rnk.storage-upgrades` |
-| Version | 1.5.0 |
+| Version | 1.6.3 |
 | Needs | Nothing. |
 
 ## What you get
@@ -35,7 +35,7 @@ More room in the things you already own. Drop a Metal Ingot on a storage bay and
 
 ## Options
 
-In the Mods list and in Options, under **Off the Books: Storage Upgrades**. You can cap how far each bay grows and how many crates one crate may swallow. Two switches that are off from the start let bays hold a Machine Bay.
+In the Mods list and in Options, under **Off the Books: Storage Upgrades**. You can cap how far each bay grows and how many crates one crate may swallow. Three switches that are off from the start let Storage Bays, Smuggler's Bays and Hypertech Storage Bays hold a Machine Bay.
 
 ## Good to know
 

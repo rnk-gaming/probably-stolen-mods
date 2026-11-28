@@ -10,10 +10,14 @@ namespace ShopkeepingSuite
         {
             try
             {
-                if (!Settings.On("enabled") || !Settings.On("certificate_first") || __result == null) return;
+                if (!Settings.On("enabled") || !Settings.On("certificate_first") || __result == null)
+                    return;
                 Move(__result);
             }
-            catch (Exception error) { SuiteMod.Fault("certificate first", error); }
+            catch (Exception error)
+            {
+                SuiteMod.Fault("certificate first", error);
+            }
         }
     }
 }

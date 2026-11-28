@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.8.0
+Off the Books: Station Economy Compatibility 2.9.3
 RnK Gaming
 
 WHAT IT DOES
@@ -58,6 +58,9 @@ Hoppers fill the Furnace as in the base game: a hopper fills the Furnace's input
 what the filter lets through, above the intake's retained stock, as much as there is
 room for. The pieces arrive separately and do not stack in the input. It takes effect
 at the next hopper transfer.
+A shop you fund is founded: when you lend to or invest in a resident's new shop, the
+resident gets the start capital that is missing, so the shop opens as agreed. If it still
+cannot open, a notice on the phone says so and your money is not taken.
 Feed the Furnace in full through a hopper: when Station Economy pulls feed for the
 Furnace itself (it does when the input holds fewer than three pieces), every piece it
 takes is counted, and what a run did not use goes back. It takes effect at the next pull.

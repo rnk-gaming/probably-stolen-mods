@@ -1,15 +1,37 @@
-Off the Books: Shopkeeping Suite 0.9.0
+Off the Books: Shopkeeping Suite 0.11.1
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
 items, price arrows, tooltip lines, a notice of changes in standing, a ledger of the
 day's money and a window with four pages. Some give answers away: the appraisal value
-and the counterfeit check. Three aids change what happens in your game and are listed
+and the counterfeit check. Four aids change what happens in your game and are listed
 under WHAT IT CHANGES. Each aid has its own switch. The mod needs no other mod. It
 reads Station Economy, Scrapyard Expansion and Module Forge when they are installed and
 works without them.
 
 HOW TO USE IT
+Drop your empty bottles on another container holding liquid to fill them. Both must be
+yours. A stack fills one bottle at a time, placing each beside the stack, then in the
+main storage. With no room it pours that bottle back and stops. The last bottle fills
+where it lies. Several selected bottles are handled in turn when the container cannot
+take them inside itself. Droppers keep their usual behaviour. The game's own pour
+handles the liquid mixture and filters. You can draw from a container in a slot too.
+
+Search preview shows what a security search would find whenever you switch it on,
+even after closing time. Use the button on any page of the Suite window, or buy the
+Inspection Lamp research for 300 credits on the new Off the Books tab of the research
+window, on the Shopkeeping Suite card, and click the lamp on the counter. Both
+share one switch, kept in your save. Existing item marks keep their colours while
+you serve customers. The inspection marks setting switches the whole aid off.
+The research entry has its own desk-lamp picture.
+The lamp uses the game's black lamp pictures. Unlit means preview is off; the first
+light colour means preview is on. The second light colour warns that security is at
+the counter and a search would find goods, even with preview off. The warning takes
+priority without changing preview. The tooltip explains the light.
+Hide the button with search_preview_button, or the lamp and research with
+inspection_lamp. Move the lamp with inspection_lamp_x and inspection_lamp_y; their
+default offsets from the cassette player are -244 and 11 in 960 by 540 canvas units.
+
 Press F6 to open or close the window. You can change the key in Options. The window
 has four pages: Today, Run, Customer and Standing. The Today page opens when the
 shutter closes.
@@ -66,6 +88,7 @@ effect the next time the window is opened.
 - Enable Shopkeeping Suite: switches all aids off together.
 - Open Shopkeeping Suite: the key for the window. Default F6.
 - Hands are emptied at home: the hands aid.
+- Fill empty bottles from a container: fill_from_container, on by default.
 - Appraisal customers are rolled first: the certificate aid.
 - Fill in the correct appraisal value: writes the answer into the appraisal panel.
 - Show the correct appraisal value: shows the answer in the tooltip.
@@ -96,6 +119,8 @@ effect the next time the window is opened.
 - Open today's ledger when the shutter closes: opens the Today page.
 
 WHAT IT CHANGES
+- Fill empty bottles from a container pours liquid into your empty bottles and gives
+  filled bottles their own places. It stops when the supply runs dry or there is no room.
 - Fill in the correct appraisal value writes the value onto the item, once per item.
   You can still change it in the panel.
 - Hands are emptied at home moves items into your storage. After an outing the game can

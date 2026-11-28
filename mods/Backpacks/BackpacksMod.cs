@@ -1,11 +1,11 @@
-using LocalMods;
 using System;
+using LocalMods;
 
 namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.8.0";
+        internal const string Version = "1.8.2";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
@@ -18,9 +18,9 @@ namespace Backpacks
             }, NoteFault);
             Storage.Guard("backpack version", () => Storage.Log?.Invoke(Storage.Prefix + " v" + Version));
             Storage.Guard("backpack settings", () => Backpacks.Configure(manifest.ID));
-            Storage.Guard("own pack settings", () => Military.Configure(manifest.ID));
+            Storage.Guard("own pack settings", () => OwnPacks.Configure(manifest.ID));
             Storage.Guard("starting perk settings", () => BackpackPerks.Configure(manifest.ID));
-            Military.Subscribe();
+            OwnPacks.Subscribe();
             DebugTools.Register(manifest.ID);
             Storage.Guard("backpack source settings", () => BackpackSources.Configure(manifest.ID));
             ModHook.OnPlaceInventorInventoryItemLate += BackpackSources.Jackson;
@@ -31,18 +31,20 @@ namespace Backpacks
 
         // TextTable reports each text fault once; keep gameplay fault counts untouched.
         private static void TextFault(string where, Exception error) =>
-            Storage.Log?.Invoke(Storage.Prefix + " a fault in " + where + "; using text fallback. " + error.GetType().Name + ": " + error.Message);
+            Storage.Log?.Invoke(Storage.Prefix + " a fault in " + where + "; using text fallback. "
+                + error.GetType().Name + ": " + error.Message);
 
         private static void NoteFault(string id, Exception error) =>
-            UnityEngine.Debug.LogWarning("[Backpacks] a fault in note " + id + "; note delivery skipped. " + error.GetType().Name + ": " + error.Message);
+            UnityEngine.Debug.LogWarning("[Backpacks] a fault in note " + id + "; note delivery skipped. "
+                + error.GetType().Name + ": " + error.Message);
 
         public void OnEnable()
         {
             Incompatible.Enable();
             Running = true;
             TabHover.Enable();
-            ModHook.OnModItemDirectoryInit -= MilitaryItems.Register;
-            ModHook.OnModItemDirectoryInit += MilitaryItems.Register;
+            ModHook.OnModItemDirectoryInit -= OwnPackItems.Register;
+            ModHook.OnModItemDirectoryInit += OwnPackItems.Register;
             ModHook.OnCreateTooltipLate -= AddTooltip;
             ModHook.OnCreateTooltipLate += AddTooltip;
             ModHook.OnPlaceInventorInventoryItemLate -= BackpackSources.Jackson;
@@ -50,7 +52,8 @@ namespace Backpacks
             ModHook.OnGenerateCustomerVeryLate -= BackpackSources.Sellers;
             ModHook.OnGenerateCustomerVeryLate += BackpackSources.Sellers;
             BackpackPerks.Enable();
-            RemovalList.Register(Texts.ModId, TextTable.Early(TextKeys.OptionsTitle), TextTable.Early(TextKeys.SectionBackpacks), Removal.Describe);
+            RemovalList.Register(Texts.ModId, TextTable.Early(TextKeys.OptionsTitle),
+                TextTable.Early(TextKeys.SectionBackpacks), Removal.Describe);
         }
 
         public void OnDisable()
@@ -59,7 +62,7 @@ namespace Backpacks
             Running = false;
             UpgradeView.Disable();
             TabHover.Disable();
-            ModHook.OnModItemDirectoryInit -= MilitaryItems.Register;
+            ModHook.OnModItemDirectoryInit -= OwnPackItems.Register;
             BackpackPerks.Disable();
             RemovalList.Disable();
             ModHook.OnCreateTooltipLate -= AddTooltip;

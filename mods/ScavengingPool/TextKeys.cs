@@ -5,6 +5,11 @@ namespace ScavengingPool
     {
 
         internal const string OptionsTitle = "options_title";
+        internal const string OptionProtectFinds = "option_protect_finds";
+        internal const string OptionProtectFindsDesc = "option_protect_finds_desc";
+        internal const string OptionFindPockets = "option_find_pockets";
+        internal const string OptionFindPocketsDesc = "option_find_pockets_desc";
+        internal const string NoticeFindWaiting = "notice_find_waiting";
         internal const string SectionScavengingpool = "section_scavengingpool";
         internal const string OptionEnabled = "option_enabled";
         internal const string OptionEnabledDesc = "option_enabled_desc";

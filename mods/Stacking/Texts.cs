@@ -3,12 +3,13 @@ namespace Stacking
     // Every player text is in dist/Localization/en.csv. Existing keys stay stable for translators.
     internal static class TextKeys
     {
-
         internal const string OptionsTitle = "options_title";
         internal const string SectionStacking = "section_stacking";
         internal const string SectionLimits = "section_limits";
         internal const string OptionEnabled = "option_enabled";
         internal const string OptionEnabledDesc = "option_enabled_desc";
+        internal const string OptionShowcaseStackValue = "option_showcase_stack_value";
+        internal const string OptionShowcaseStackValueDesc = "option_showcase_stack_value_desc";
         internal const string OptionSmugglerBays = "option_smuggler_bays";
         internal const string OptionSmugglerBaysDesc = "option_smuggler_bays_desc";
         internal const string OptionMachineBays = "option_machine_bays";

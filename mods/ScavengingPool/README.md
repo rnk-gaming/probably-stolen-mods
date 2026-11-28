@@ -7,7 +7,7 @@ One trip to the dumping ground, the whole night's digging.
 | | |
 |---|---|
 | Mod id | `rnk.scavenging-pool` |
-| Version | 2.3.0 |
+| Version | 2.4.2 |
 | Needs | Nothing. Counts Transit Quota's trips when that mod runs. |
 
 ## What you get
@@ -15,6 +15,7 @@ One trip to the dumping ground, the whole night's digging.
 - **One pool:** the game gives fresh scavenging attempts every time you arrive. Here the attempts of all the night's trips go into one pool. Five attempts a trip and three trips make 15.
 - **One visit:** spend them all at once and keep the other trips for trading.
 - **No refills:** leave and come back the same night and the pool is where you left it. The next night starts fresh.
+- **Full ground:** finds try your carried backpack, then empty pockets. Any remainder waits for room; further searches spend no attempt until it fits. Clear space to recover it. Waiting finds are lost when you leave the location.
 - **Bonuses count:** attempts from perks, events and other mods go into the pool as well.
 - **Wounds:** the chance rises within each trip's worth of attempts and then starts over, like on separate visits.
 
