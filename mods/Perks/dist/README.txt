@@ -1,4 +1,4 @@
-Off the Books: Perks 0.4.2
+Off the Books: Perks 0.4.3
 
 WHAT IT DOES
 It adds 29 starting perks to the new-game screen: trading, customers, appraisal,
@@ -26,7 +26,7 @@ With a certificate in the showcase, each day has a 25% chance of an extra apprai
 The customer still waits out the game's usual pause between visits.
 
 Cooling-Off Deal (costs 1 point)
-Stolen goods you buy arrive 15% cooler.
+Stolen goods you buy have 15% less heat.
 Once per item, when you buy it.
 
 Lights-Out Premium (costs 1 point)
@@ -46,7 +46,6 @@ Trades earn 15% more reputation.
 Gains from trades with ordinary customers. Losses stay as they are.
 
 Hard Bargainer (costs 2 points)
-Asking for 10% or less always works, unless the customer never haggles.
 Any bargain of 10% or less that had a chance goes through.
 
 Night Owl (costs 3 points)
@@ -59,7 +58,7 @@ Added after Shabby Front, if you have both.
 
 Thorough Search (costs 2 points)
 Each find at the Dumping Grounds has a 25% chance of a second item.
-The second item comes from the same loot and brings no extra risk of a wound.
+The second item comes from the same list of possible finds and brings no extra risk of a wound.
 
 Friend on the Force (costs 3 points)
 Routine inspections come half as often.
@@ -83,27 +82,27 @@ For a run where you want to pick freely. Goes well with Jack of All Trades.
 
 Tech Dealer (costs 1 point)
 Machines, modules and nodes sell for 15% more. Everything else sells for 10% less. Not for filled containers. Rules out Bargain Bin and Bulky Goods.
-Sales to ordinary buyers. A container with something in it sells at its usual price.
+Sales to ordinary buyers.
 
 Bargain Bin (costs 1 point)
 Goods worth 50 or less sell for 15% more. Goods worth 200 or more sell for 10% less. Not for filled containers. Rules out Tech Dealer and Bulky Goods.
-Sales to ordinary buyers, by the value of one unit. A container with something in it sells at its usual price.
+Sales to ordinary buyers, by the value of one unit.
 
 Bulky Goods (costs 1 point)
 Goods of 6 squares or more sell for 15% more. Goods of 2 squares or fewer sell for 10% less. Not for filled containers. Rules out Tech Dealer and Bargain Bin.
-Sales to ordinary buyers. Squares are the item's width times its height. A container with something in it sells at its usual price.
+Sales to ordinary buyers. Squares are the item's width times its height.
 
 Premium Retailer (free)
 You sell for 5% more, and suppliers charge you 10% more.
 Ordinary buyers and ordinary suppliers.
 
 Marked Shop (gives 2 points)
-Stolen goods come 25% hotter, and inspections come 25% sooner.
+Stolen goods have 25% more heat, and inspections come 25% sooner.
 The heat is raised when an item first becomes stolen goods. The wait between inspections is a quarter shorter.
 
 Shabby Front (gives 2 points)
 The shop is 150 less attractive, and renovations cost 25% more.
-Attractiveness never goes below zero.
+Attractiveness does not go below zero.
 
 Tight Regulars (gives 1 point)
 Returning customers have 15% less to spend.
@@ -114,8 +113,7 @@ Wounds at the Dumping Grounds are 5 points more likely. Rules out Careful Scaven
 Both the minor and the major wound chance.
 
 Aug Bounty (gives 2 points)
-One Aug in four brings a second.
-On a day an Aug is due, there is a 25% chance that another comes the same day. Never more than two.
+On a day an Aug is due, there is a 25% chance that another comes the same day. No more than two.
 
 Steep Overheads (gives 1 point)
 Power, cleaning, insurance and referrals cost 25% more.
@@ -147,8 +145,8 @@ without effect, until you restart.
 WHAT IT CHANGES
 The perks change prices, budgets, reputation, how often customers and inspections
 come, appraisal pay, scavenging finds and your cash, as each perk says above. The mod
-saves two small notes in the save's mod data: the last day the Appraisal Advert was
-rolled for and the last day a Private Viewing visit was queued.
+records in your save the last day it checked for an Appraisal Advert customer and the
+last day it arranged a Private Viewing visit.
 
 BEFORE YOU REMOVE THIS MOD
 Switch Off the Books: Perks off in the Mods menu and restart, or delete its folder while

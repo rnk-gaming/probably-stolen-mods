@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
+    <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />
     <Compile Include="../Shared/NoteDelivery.cs" Link="NoteDelivery.cs" />
     <Compile Include="../Shared/NoteDefinition.cs" Link="NoteDefinition.cs" />

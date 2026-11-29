@@ -2,20 +2,20 @@
 
 ![Off the Books: Station Economy Compatibility](../../pictures/off-the-books-station-economy-compatibility-976x544.png)
 
-A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344), for those of us who play it in English or on a wide screen.
+A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344) when you play in English or on a wide screen.
 
 | | |
 |---|---|
 | Mod id | `rnk.station-economy-compat` |
-| Version | 2.9.3 |
+| Version | 2.9.4 |
 | Needs | Station Economy. |
 
 ## What you get
 
-- **The phone on wide screens:** on a screen wider than 16:9 the phone (F7) shows up inside the picture, and you can drag it over the black sides.
+- **The phone on wide screens:** on a screen wider than 16:9 the phone (F7) opens in the visible game area, and you can drag it over the black sides.
 - **Texts that fit:** a phone text that is too long gets smaller before it is cut.
-- **More English:** about 5,000 lines for texts Station Economy has not translated itself yet, and English that holds when your shopkeeper has a name of your own.
-- **Previews and avatars:** message previews are cut after they are translated, and avatars show the first letter of the English name.
+- **More English:** about 5,500 lines for texts Station Economy has not translated itself yet, and text that stays in English when you give your shopkeeper a name of your own.
+- **Previews and avatars:** shortened message previews are in English, and avatars show the first letter of the English name.
 - **Hoppers:** they can fill the Furnace again.
 - **Whole-lot offers:** a seller who says "half price" for the lot now charges less for it.
 - **A shop you fund opens:** when a resident asks you to lend to or invest in their new shop, the shop is founded. If it still cannot open, a notice on the phone says so.
@@ -26,7 +26,6 @@ In the Mods list and in Options, under **Off the Books: Station Economy Compatib
 
 ## Good to know
 
-- Nothing in Station Economy's files is touched. It all happens while the game runs.
 - The whole-lot fix makes the price match the discount the seller promises. It is on by default; switch it off in Options to keep Station Economy's own prices.
 - To Station Economy's author: the English lines are in the mod folder in your own table format. Take whatever is useful.
 - Needs Station Economy.

@@ -2,12 +2,12 @@
 
 ![Off the Books: Probably a Farm Story Tweaks](../../pictures/off-the-books-probably-a-farm-story-tweaks-976x544.png)
 
-The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfiles/filedetails/?id=3832249311) (the mod that used to be called Agri Expansion), a little harder to come by.
+The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfiles/filedetails/?id=3832249311) (the mod that used to be called Agri Expansion) show up less often at the sellers.
 
 | | |
 |---|---|
 | Mod id | `rnk.farm-story-tweaks` |
-| Version | 3.2.2 |
+| Version | 3.2.3 |
 | Needs | Probably a Farm Story. |
 
 ## What you get

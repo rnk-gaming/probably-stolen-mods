@@ -7,14 +7,14 @@ More room in the things you already own. Drop a Metal Ingot on a storage bay and
 | | |
 |---|---|
 | Mod id | `rnk.storage-upgrades` |
-| Version | 1.6.3 |
+| Version | 1.6.4 |
 | Needs | Nothing. |
 
 ## What you get
 
 - **Bays:** every Metal Ingot adds one column or one row, up to a limit per bay. The sizes are below.
 - **Loot crates:** drop an empty crate on another of the same kind. A 7x5 crate ends at 19x11, six crates in one.
-- **Red Imp Beer Cases:** the same trick. Three wide first (24x4), and a second row (24x8) with the sixth case.
+- **Red Imp Beer Cases:** works the same way. Three wide first (24x4), and a second row (24x8) with the sixth case.
 - **Machine storage:** the Fridge, Wine Rack, Aquaculture and Rat Cage take ingots once the game's own upgrades are done, and the Water Tank holds more.
 - **Trade-in:** hand an enlarged Smuggler's Bay to the janitor and the modified one keeps what you added.
 
@@ -31,16 +31,16 @@ More room in the things you already own. Drop a Metal Ingot on a storage bay and
 - **Loot crates:** 7x5 to 19x11, six crates in one.
 - **Red Imp Beer Case:** 8x4 to 24x8, six cases in one.
 - **Fridge:** 9x13 and 7x13. **Wine Rack:** 12x8. **Aquaculture and Rat Cage:** 24x16.
-- **Water Tank:** from 12 to 48, in six steps.
+- **Water Tank:** capacity from 12 to 48 million units, in six steps.
 
 ## Options
 
-In the Mods list and in Options, under **Off the Books: Storage Upgrades**. You can cap how far each bay grows and how many crates one crate may swallow. Three switches that are off from the start let Storage Bays, Smuggler's Bays and Hypertech Storage Bays hold a Machine Bay.
+In the Mods list and in Options, under **Off the Books: Storage Upgrades**. You can cap how far each bay grows and how many crates one crate can store. Three switches that are off from the start let Storage Bays, Smuggler's Bays and Hypertech Storage Bays hold a Machine Bay.
 
 ## Good to know
 
 - Sizes are saved on the containers. "Before removing this mod: list what to move" in Options shows what has to come out before you remove the mod.
-- With a stacking mod, a whole stack of ingots upgrades as far as it reaches.
+- With a stacking mod, drop a stack of ingots to add as many upgrades as it can pay for.
 - Works on its own.
 
 ## Other mods

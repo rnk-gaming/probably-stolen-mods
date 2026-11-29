@@ -23,7 +23,7 @@ namespace ShopkeepingSuite
         internal static ItemFacts Facts(GameItem item, bool tooltip)
         {
             bool outside = tooltip ? Outside() : OutsideShop;
-            if (item == null || outside || (!tooltip && ShutterClosed && !SearchPreview.Value)
+            if (item == null || outside || (!tooltip && Hidden)
                 || !Settings.On("enabled") || !Settings.On("ownership_data"))
                 return tooltip ? new ItemFacts
                 {
@@ -40,7 +40,7 @@ namespace ShopkeepingSuite
             bool preview = SearchPreview.Value && !security;
             if (!tooltip && ShutterClosed)
             {
-                same = security = buyer = false;
+                security = buyer = false;
                 preview = SearchPreview.Value;
             }
             return ReadCoreFacts(item, tooltip, same, owned, client, security, buyer, preview);

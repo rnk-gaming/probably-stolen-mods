@@ -71,6 +71,8 @@ namespace ShopkeepingSuite
         private static bool all;
         internal static StoreClient Client;
         internal static bool OutsideShop, Security, Buyer, ShutterClosed;
+        // A closed shop draws marks for the search preview and for a same-kind drag only.
+        internal static bool Hidden => ShutterClosed && !SearchPreview.Value && sorting.Count == 0;
         internal static bool ObserveCustomer(StoreClient client, bool outside)
         {
             bool security = client != null && client.isSecurity, buyer = IsBuyer(client);
@@ -220,7 +222,7 @@ namespace ShopkeepingSuite
                         if (!Settings.Disabled.Contains("mark_same_kind") && ReferenceEquals(item, Dragged()))
                             continue;
                         Drawn previous = drawn.GetOrCreateValue(item);
-                        MarkKind next = (ShutterClosed && !SearchPreview.Value) || !Settings.On("marks_data")
+                        MarkKind next = Hidden || !Settings.On("marks_data")
                             || !Settings.On("enabled")
                             || previous.Engine ? MarkKind.None : Rules.Mark(ReadFacts(item, false),
                             Settings.RuleEnabled);

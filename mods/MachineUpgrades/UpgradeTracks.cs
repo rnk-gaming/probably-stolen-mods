@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MachineUpgrades
 {
-    internal enum Effect { Storage, Efficiency, Quality, Performance, Batches, Output }
+    internal enum Effect { Storage, Efficiency, Quality, Performance, Batches, Output, ReinforcedBars }
 
     internal sealed class Track
     {
@@ -38,6 +38,7 @@ namespace MachineUpgrades
         internal const string Evaporator = "evaporator";
         internal const string Desequencer = "desequencer";
         internal const string ChemFinisher = "chem_finisher";
+        internal const string Cage = "animal_cage";
         // Matched by identifier only, with no reference to the other mod's assembly.
         internal const string IntegratedFarm = "agri_integrated_farm";
 
@@ -55,6 +56,12 @@ namespace MachineUpgrades
         // Storage: each Metal Ingot adds one row, ending at 12 rows on every grid.
         internal static readonly Dictionary<string, Track[]> Machines = new Dictionary<string, Track[]>
         {
+            {
+                Cage, new[]
+                {
+                    new Track(Effect.ReinforcedBars, "module_extractor", "item_module_extractor_name", 3),
+                }
+            },
             {
                 Furnace, new[]
                 {
