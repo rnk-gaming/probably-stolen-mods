@@ -1,9 +1,9 @@
-Off the Books: Probably a Farm Story Tweaks 3.2.2
+Off the Books: Probably a Farm Story Tweaks 3.2.3
 RnK Gaming
 
 WHAT IT DOES
 Probably a Farm Story offers every machine you do not own at Dr. Jackson and the Hypertech
-Smuggler on every visit. This mod turns that into a chance for each machine and
+Smuggler on every visit. This mod uses the following chances for each machine on each
 visit, so a machine becomes something to look out for:
 - 25% while you own none of that machine
 - 5% once you own one
@@ -12,22 +12,22 @@ Perfumery: the four perfume machines). Unchanged: the Integrated Farm, the perfu
 manual, seeds and recipe notes.
 
 WHAT YOU NEED
-Probably a Farm Story. This mod loads after it.
+Probably a Farm Story.
 
 HOW TO USE IT
-Nothing to do. Visit Dr. Jackson and the Hypertech Smuggler as usual. Some of the
-machines will be missing from their stock on any one visit.
+Visit Dr. Jackson and the Hypertech Smuggler as usual. Some of the machines will be
+missing from their stock on any one visit.
 
 SETTINGS
 They are in the Mods list and in Options.
 Chance when you own none (%): the chance that a machine you do not own is offered,
 from 0 to 100. The default is 25.
 Chance when you already own one (%): the chance that a machine you already own is
-offered, from 0 to 100. The default is 5. Without this tweak, Probably a Farm Story never
-offers a machine you own at Dr. Jackson.
+offered, from 0 to 100. The default is 5. Without this tweak, Probably a Farm Story does
+not offer a machine you own at Dr. Jackson.
 
 WHAT IT CHANGES
-It changes what the two sellers offer, so it changes which machines you can buy.
+It changes what the two sellers offer.
 It writes nothing to a save. The two settings are the only stored values.
 
 REMOVING IT

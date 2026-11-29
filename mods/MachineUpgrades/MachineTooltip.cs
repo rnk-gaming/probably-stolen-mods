@@ -11,6 +11,18 @@ namespace MachineUpgrades
         internal const string Section = "section_machine_upgrades";
         internal const string StackSteps = "option_stack_steps";
         internal const string StackStepsTip = "option_stack_steps_desc";
+        internal const string CageBars = "option_cage_reinforced_bars";
+        internal const string CageBarsTip = "option_cage_reinforced_bars_desc";
+        internal const string ReinforcedBars = "effect_reinforced_bars";
+        internal const string CageTrack = "tooltip_cage_track";
+        internal const string CageSaved = "tooltip_cage_saved";
+        internal const string CageNext = "tooltip_cage_next";
+        internal const string CageWear0 = "tooltip_cage_wear_0";
+        internal const string CageWear1 = "tooltip_cage_wear_1";
+        internal const string CageWear2 = "tooltip_cage_wear_2";
+        internal const string CageWear3 = "tooltip_cage_wear_3";
+        internal static readonly string[] CageWear =
+            { CageWear0, CageWear1, CageWear2, CageWear3 };
         internal const string Storage = "effect_storage";
         internal const string Efficiency = "effect_efficiency";
         internal const string Quality = "effect_quality";
@@ -52,7 +64,15 @@ namespace MachineUpgrades
             Track[] tracks = Machines[item.identifier];
             var lines = new List<string>(tracks.Length + 3);
             foreach (Track track in tracks)
-                lines.Add(TrackLine(track, Level(item, track), MaterialName(track.MaterialName)));
+            {
+                int level = Level(item, track);
+                if (track.Effect == Effect.ReinforcedBars && !CageWear.Available && level == 0)
+                    continue;
+                string material = MaterialName(track.MaterialName);
+                lines.Add(TrackLine(track, level, material));
+                if (track.Effect == Effect.ReinforcedBars && CageWear.Active && level < track.Max)
+                    lines.Add(TextTable.Get(TextKeys.CageNext, material));
+            }
             if (FindTrack(item, Effect.Storage) != null)
                 lines.Add(TextTable.Get(hasPower(item) ? TextKeys.StorageRowsPower : TextKeys.StorageRows));
             if (FindTrack(item, Effect.Batches) != null || FindTrack(item, Effect.Output) != null)
@@ -67,6 +87,11 @@ namespace MachineUpgrades
             string effect = TextTable.Get(Label(track.Effect));
             switch (track.Effect)
             {
+                case Effect.ReinforcedBars:
+                    level = StorageRules.Clamp(level, 0, track.Max);
+                    return TextTable.Get(TextKeys.CageTrack, effect, level, track.Max,
+                        TextTable.Get(!CageWear.Active && level > 0
+                            ? TextKeys.CageSaved : TextKeys.CageWear[level]));
                 case Effect.Storage:
                     return TextTable.Get(TextKeys.TrackRows, effect, material, level, track.Max, level);
                 case Effect.Batches:
@@ -86,6 +111,7 @@ namespace MachineUpgrades
             Effect.Quality => TextKeys.Quality,
             Effect.Performance => TextKeys.Performance,
             Effect.Batches => TextKeys.Batches,
+            Effect.ReinforcedBars => TextKeys.ReinforcedBars,
             _ => TextKeys.Output,
         };
     }

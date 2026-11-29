@@ -18,6 +18,7 @@ namespace MachineUpgrades
         {
             stackSteps = ModConfig.For(id).Define("stack_steps", true, TextTable.Early(TextKeys.Section),
                 TextTable.Later(TextKeys.StackSteps), TextTable.Later(TextKeys.StackStepsTip));
+            CageWear.Configure(id);
         }
 
         internal static bool IsUpgradeable(GameItem item) =>
@@ -98,6 +99,9 @@ namespace MachineUpgrades
                 return false;
             Track track = FindTrack(source, target);
             if (track == null || Level(target, track) >= track.Max)
+                return false;
+            if (track.Effect == Effect.ReinforcedBars
+                && (!CageWear.Active || Storage.Read(source, "CURRENT_USE_COUNT_INT") < 1))
                 return false;
             if (GameMaster.current != null && GameMaster.current.InCombat())
                 return false;

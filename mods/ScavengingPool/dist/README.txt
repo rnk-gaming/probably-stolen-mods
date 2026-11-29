@@ -1,4 +1,4 @@
-Off the Books: Scavenging Pool 2.4.2
+Off the Books: Scavenging Pool 2.4.3
 RnK Gaming
 
 WHAT IT DOES
@@ -11,7 +11,7 @@ give fresh attempts. The next night starts a new pool.
 With five attempts per trip and three trips counted, you get 15 attempts. Bonuses
 from perks, events and mods count too: seven attempts per trip and three trips give 21.
 It does not give you more trips and does not spend the other trips. It does not
-remove wound risk. It changes no file of the game or of another mod.
+remove wound risk.
 
 WHEN THE GROUND IS FULL
 A find that cannot fit goes into the backpack you carry, then an empty left or right
@@ -42,19 +42,21 @@ Trips counted into the pool (0 = automatic): 0, from 0 to 10. Automatic counts t
 trips, when you leave the shop, up to "Most trips counted into the pool". A number
 from 1 to 10 counts that many trips' worth of attempts, whatever outings you have, and
 is not capped.
-Most trips counted into the pool: 4, from 1 to 10. Automatic counting never goes above
+Most trips counted into the pool: 4, from 1 to 10. Automatic counting does not go above
 this. It takes effect at the next search or update of the attempts.
 Count Transit Quota's trips instead of the game's counter: on. With Transit Quota
-running, its quota for the night is counted. One-time cards you carry are not part of
-it, so five cards in your pack no longer make nine trips. Off, or without Transit
-Quota, the game's own outings are counted. It takes effect at the next night's count.
+running, its quota for the night is counted. One-time cards you carry are not counted.
+Off, or without Transit Quota, the game's own outings are counted. It takes effect at
+the next night's count.
 If Transit Quota cannot be read, the game's counter is used.
 Wound chance starts over for each trip's worth: on. Wound chances rise within each trip's
 worth of attempts, then start over, as they did on separate visits. Off lets them keep
 rising through the whole pool.
 
-Keep finds when the ground is full: on. Off stops new rescues and refusals.
-Anything already waiting still gets retries on ticks and presses, and is lost on leaving.
+Keep finds when the ground is full: on. Off stops holding new finds when there is no
+room and allows further searches.
+While you stay at the location and when you press Scavenge, the mod still tries to place
+finds already waiting. They are lost when you leave.
 Put overflow finds in empty pockets: on. Off tries the backpack and holds any remainder.
 
 WHAT IT CHANGES
@@ -62,16 +64,16 @@ In the economy: you have more finds in one night, from the larger pool of attemp
 In a save: it keeps its counters for the night in the save's mod data.
 
 REMOVING IT
-Make room for waiting finds and let them be placed before switching the mod off while
-something waits. Switching it off tries the ground, backpack and empty pockets once;
+Make room for waiting finds and let them be placed before switching the mod off.
+Switching it off tries the ground, backpack and empty pockets once;
 anything still without room is destroyed. Switch the mod off or delete its folder.
 The numbers it keeps in the save are then ignored.
 
 PLAYER.LOG
 Lines start with [Scavenging Pool]. Once a night one line says how many trips are
 counted: "[Scavenging Pool] trips tonight: ...", with the source of the number and
-the cap. Other lines are warnings, for example when Transit Quota or a game hook has
-a shape the mod cannot use. A fault is reported once and the game's own rule is used.
+the cap. Other lines warn when this mod cannot work with Transit Quota or the game.
+A fault is reported once and the game's own rule is used.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated

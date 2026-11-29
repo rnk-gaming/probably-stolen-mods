@@ -2,7 +2,7 @@
 
 ![Off the Books: Water Expanded Compatibility (obsolete)](../../pictures/off-the-books-water-expanded-compatibility-976x544.png)
 
-This mod is no longer needed. [Water Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=3834513542) 1.2.0 runs its devices on the shelves that [Shop Expansion](https://steamcommunity.com/sharedfiles/filedetails/?id=3842868337) adds by itself, so this mod now does nothing. You can unsubscribe.
+This mod is no longer needed. [Water Expanded](https://steamcommunity.com/sharedfiles/filedetails/?id=3834513542) 1.2.0 already lets its devices work on [Shop Expansion](https://steamcommunity.com/sharedfiles/filedetails/?id=3842868337)'s shelves, so this mod now does nothing. You can unsubscribe.
 
 | | |
 |---|---|
@@ -22,7 +22,6 @@ In the Mods list and in Options, under **Off the Books: Water Expanded Compatibi
 
 ## Good to know
 
-- Only a small record of the note is saved, so you can remove it whenever.
 
 ## Other mods
 

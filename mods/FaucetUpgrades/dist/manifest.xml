@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>rnk.faucet-upgrades</ID>
+  <Name>Off the Books: Faucet Upgrades</Name>
+  <Author>RnK Gaming</Author>
+  <ModVersion>0.2.1</ModVersion>
+  <Description>Research and build filters, a UV chamber and waste tanks on the shop faucet.</Description>
+  <GameVersions><Version>0.46</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>FaucetUpgrades.dll</Assembly></Assemblies>
+  <Capabilities />
+</Mod>

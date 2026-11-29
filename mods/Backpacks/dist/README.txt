@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.8.2
+Off the Books: Backpacks 1.8.3
 
 WHAT IT DOES
 You upgrade your backpacks by dropping materials on them: more rows, more columns,
@@ -10,21 +10,22 @@ HOW TO USE IT
 Drop a material on a closed backpack that is yours.
 - A single item takes one step of one upgrade. It uses what the step needs, from the
   item you dropped and from the same material inside the backpack.
-- A stack takes every step it covers, one after the other, and the rest stays a stack.
+- A stack adds as many upgrade steps as it has material for, one after the other, and
+  the rest stays a stack.
   This holds for a whole stack dragged from inside the backpack as well. Switch it off
-  with "A dropped stack upgrades as far as it reaches" to get one step per drop.
+  with "A dropped stack can complete several upgrade steps" to get one step per drop.
 - Several selected items take one step.
 The backpack's tooltip shows what it has and what the next step needs. Right-click a
 backpack and choose Configure for the full list. The button "Use from backpack" there
-takes the next step from the material that lies in the backpack.
+uses materials inside the backpack for the next upgrade step.
 A material goes to the first upgrade that still needs it, in this order: rows, width,
 compartments, stack size, side bag slots, toolbox slot.
 
 To move an item to another compartment, hold it over that compartment's tab for 0.35
-seconds. Let it go on the tab, or let a group of selected items go there, and the items
-move into that compartment. This works wherever the backpack is shown, including in a
-slot, and on every tab strip, storage bays included. Items that do not fit stay where
-they were.
+seconds to open that compartment. Drop it on the tab, or drop a group of selected items
+there, and the items move into that compartment. This works wherever the backpack is
+shown, including in a slot, and on every tab strip, storage bays included. Items that
+do not fit stay where they were.
 
 THE UPGRADES
 - Rows: Kotton Fabric. Each row costs one more than the last. Backpack (Basic),
@@ -46,8 +47,8 @@ THE UPGRADES
   mod may use inside the backpack. Without such a mod it has no effect and still costs
   the materials.
 - Side bag slots: 2 Wire and 1 Metal Screws for the first slot of Kid's Backpack, Kid's
-  Backpack (Large), Backpack (Small), Backpack (Basic) and Scavenger's Pack. A Module Bay
-  Expansion Kit pays for each other slot. A slot holds one small bag (Fanny Pack,
+  Backpack (Large), Backpack (Small), Backpack (Basic) and Scavenger's Pack. Each other
+  slot needs a Module Bay Expansion Kit. A slot holds one small bag (Fanny Pack,
   Satchel (Small), Kid's Backpack, Kid's Backpack (Large) or Backpack (Small)), which
   you can take out again. A side bag slot of the Hauler's Pack also takes a Backpack
   (Basic).
@@ -73,11 +74,11 @@ Neither gives anything while "Backpack upgrades" is switched off.
 SETTINGS
 All settings are in the Mods list and in Options, under Off the Books: Backpacks. The
 source settings are under Off the Books: Backpacks: Backpack sources.
-- Backpack upgrades: allows new upgrade steps. The seven settings that follow switch
-  off one upgrade or the Configure view each: Backpack rows, Backpack width, Backpack
+- Backpack upgrades: allows new upgrade steps. Each of the next seven settings switches
+  one upgrade or the Configure view on or off: Backpack rows, Backpack width, Backpack
   compartments, Backpack stack size, Backpack side bag slots, Backpack toolbox slot,
   Backpack upgrades view. Backpacks keep what they already have.
-- A dropped stack upgrades as far as it reaches: one step per drop when off.
+- A dropped stack can complete several upgrade steps: one step per drop when off.
 - Compartment tabs take dragged items: the tab hover and drop described above.
 - Backpacks can carry empty bags: lets an owned bag that is empty in every
   compartment, side bag slot and toolbox slot go inside a backpack.
@@ -96,7 +97,7 @@ Upgrades, compartments and slots are stored on the backpack in your save. Scaven
 Pack and Hauler's Pack are items of the mod.
 
 BEFORE YOU REMOVE THIS MOD
-Without the mod the game builds every backpack at its own size. What lies in extra
+Without the mod backpacks return to the game's usual sizes. What lies in extra
 rows, columns, compartments, side bag slots and toolbox slots is dropped when the save
 loads. Scavenger's Pack and Hauler's Pack disappear with everything in them.
 So empty those first. In the shop, open Options, find Off the Books: Backpacks, switch

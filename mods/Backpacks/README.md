@@ -7,7 +7,7 @@ Your backpack can grow. Drop materials on it and it gets bigger, gets compartmen
 | | |
 |---|---|
 | Mod id | `rnk.backpacks` |
-| Version | 1.8.2 |
+| Version | 1.8.3 |
 | Needs | Nothing. |
 
 ## What you get
@@ -16,8 +16,9 @@ Your backpack can grow. Drop materials on it and it gets bigger, gets compartmen
 - **Compartments:** drop a smaller, empty bag on a backpack and it becomes an extra page.
 - **Side bags and a toolbox slot:** small bags hang on the outside and can be taken off again. The first side bag slot costs 2 Wire and 1 Metal Screws, the toolbox slot 1 Metal Ingot and 2 Scrap Metal.
 - **Stack size:** four steps, paid in Wire, Metal Screws and a Metal Ingot.
-- **Two new packs:** the Scavenger's Pack (6x9, grows to 16x9) and the Hauler's Pack (7x11, grows to 17x11). They are rare. Dr. Jackson has the first from day 20 and the second from day 40, a couple of visits in a hundred, and with luck one turns up at the Dumping Grounds or with a scavenger.
-- **Two starting perks** that put one of the packs in your hands on day one.
+- **Two new packs:** the Scavenger's Pack (6x9, grows to 16x9) and the Hauler's Pack (7x11, grows to 17x11). They are rare. The Scavenger's Pack can be bought from Dr. Jackson from day 20 (2% a visit) and the Hauler's Pack from day 40 (1% a visit). Both have a small chance to be found at the Dumping Grounds or sold by scavenger sellers.
+- **Two starting perks:** Seasoned Courier and Quartermaster's Issue give you one of the packs on day one.
+- **Upgrades view:** right-click a backpack and choose Configure to see its upgrades and the materials needed for the next step. Use from backpack pays with materials inside it.
 - **Tabs:** hold a dragged item over a compartment tab to flip to it, and drop it there.
 
 ## The backpacks
@@ -45,7 +46,7 @@ In the Mods list and in Options, under **Off the Books: Backpacks**. Each kind o
 ## Other mods
 
 - **Compatible with** [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246): the stack size upgrade decides how high a stack may go inside the backpack.
-- **Compatible with** [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246) and [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344): both let materials stack. Drop a stack of material on a backpack and it takes one upgrade step after another until the stack runs out or the backpack is done.
+- **Compatible with** [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246) and [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344): both let materials stack. Drop a stack of material on a backpack and it takes one upgrade step after another until the stack runs out or the upgrade reaches its limit.
 - **Not compatible with** another mod that changes the size of backpacks or adds compartments to them.
 - Want to try it with another mod? Make a copy of your save first, and tell me on GitHub how it went.
 

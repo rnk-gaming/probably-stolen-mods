@@ -17,7 +17,7 @@ namespace ShopkeepingSuite
                     return;
                 }
 
-                if (OutsideShop || (ShutterClosed && !SearchPreview.Value) || !Settings.On("ownership_data"))
+                if (OutsideShop || Hidden || !Settings.On("ownership_data"))
                 {
                     RememberOriginal(__0, __result.HasValue);
                     return;
@@ -81,7 +81,7 @@ namespace ShopkeepingSuite
             try
             {
                 int kind = __instance != null && drawn.TryGetValue(__instance, out Drawn state) && !state.Engine
-                && (!ShutterClosed || SearchPreview.Value) && Settings.On("enabled") && Settings.On("marks_data")
+                && !Hidden && Settings.On("enabled") && Settings.On("marks_data")
                     ? (int)state.Kind : 0;
                 DrawVisual(__instance, kind, MarkArt.Size(Settings.Size()));
             }

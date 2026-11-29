@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.11.1
+Off the Books: Shopkeeping Suite 0.11.2
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
@@ -14,23 +14,24 @@ Drop your empty bottles on another container holding liquid to fill them. Both m
 yours. A stack fills one bottle at a time, placing each beside the stack, then in the
 main storage. With no room it pours that bottle back and stops. The last bottle fills
 where it lies. Several selected bottles are handled in turn when the container cannot
-take them inside itself. Droppers keep their usual behaviour. The game's own pour
-handles the liquid mixture and filters. You can draw from a container in a slot too.
+take them inside itself. Droppers keep their usual behaviour. Filling follows the usual
+rules for liquid mixtures and filters. You can draw from a container in a slot too.
 
 Search preview shows what a security search would find whenever you switch it on,
-even after closing time. Use the button on any page of the Suite window, or buy the
-Inspection Lamp research for 300 credits on the new Off the Books tab of the research
+even after closing time. Use the "Search preview: on" or "Search preview: off" button
+on any page of the Suite window, or buy the Inspection Lamp research for 300 credits
+on the new Off the Books tab of the research
 window, on the Shopkeeping Suite card, and click the lamp on the counter. Both
-share one switch, kept in your save. Existing item marks keep their colours while
-you serve customers. The inspection marks setting switches the whole aid off.
+share one switch, kept in your save. Preview shows light red diamonds in the top left
+corner of goods and containers a search would find. Existing item marks keep their
+colours while you serve customers. "Mark goods an inspection would find" switches the whole aid off.
 The research entry has its own desk-lamp picture.
-The lamp uses the game's black lamp pictures. Unlit means preview is off; the first
-light colour means preview is on. The second light colour warns that security is at
-the counter and a search would find goods, even with preview off. The warning takes
-priority without changing preview. The tooltip explains the light.
-Hide the button with search_preview_button, or the lamp and research with
-inspection_lamp. Move the lamp with inspection_lamp_x and inspection_lamp_y; their
-default offsets from the cassette player are -244 and 11 in 960 by 540 canvas units.
+The lamp changes colour. Unlit: preview is off. Violet light: preview is on. Teal light:
+security is at the counter and a search would find goods, also with preview off. Hover
+over the lamp to read what the light means.
+In Options, under Off the Books: Shopkeeping Suite, hide the button with "Search
+preview button", or the lamp and research with "Inspection Lamp". Move the lamp with
+"Inspection Lamp horizontal position" and "Inspection Lamp vertical position".
 
 Press F6 to open or close the window. You can change the key in Options. The window
 has four pages: Today, Run, Customer and Standing. The Today page opens when the
@@ -50,8 +51,10 @@ The ledger counts only what happens while it is on. It cannot recover earlier sa
 costs.
 
 Marks appear in an item's top left corner, with a dark outline. They are for the shop.
-- White dot: a container holding the same kind as the item you are dragging. Start a
-  new drag to find the containers again.
+- White dot: a container of yours that holds the same kind as the item you are
+  dragging, so you see where the rest of it lies. It shows while you drag, also with
+  the shutter closed, and counts what lies directly in the container. Start a new
+  drag to find the containers again.
 - Red triangle: stolen goods offered by someone else.
 - Purple triangle: contraband offered by someone else.
 - Light red diamond: your goods that a security search would find, and containers
@@ -76,10 +79,10 @@ Berry and expedition signs get no arrow.
 Tooltips can also show whether a buying customer wants your item, stolen goods with
 heat, contraband with its level, and, during an appraisal, the correct value.
 The counterfeit check names the issues of injectors, cigarette packs and food stamps in
-tooltips, in the magnifier window and on the tablet. It needs the game's three check
-panels to look as expected and is switched off otherwise.
+tooltips, in the magnifier window and on the tablet. The aid switches off if it cannot
+recognise the game's counterfeit-check panels.
 Changes in standing show as a notice with the amount, and on the shop's tablet. The
-notice also names bonuses and penalties crossed between readings.
+notice also names bonuses and penalties you gain or lose.
 
 SETTINGS
 All are in Options, under Off the Books: Shopkeeping Suite, and in the Mods list. All
@@ -88,12 +91,12 @@ effect the next time the window is opened.
 - Enable Shopkeeping Suite: switches all aids off together.
 - Open Shopkeeping Suite: the key for the window. Default F6.
 - Hands are emptied at home: the hands aid.
-- Fill empty bottles from a container: fill_from_container, on by default.
-- Appraisal customers are rolled first: the certificate aid.
+- Fill empty bottles from a container.
+- Check for appraisal customers first: the certificate aid.
 - Fill in the correct appraisal value: writes the answer into the appraisal panel.
 - Show the correct appraisal value: shows the answer in the tooltip.
 - Show what the counterfeit check would find: the counterfeit check.
-- Mark containers holding the same kind: the white dot.
+- Mark containers holding the same kind: the white dot while you drag.
 - Mark risky goods on offer: the red and purple triangles.
 - Mark goods an inspection would find: the light red diamond.
 - Mark goods the customer wants: the green and orange squares.
@@ -130,14 +133,13 @@ WHAT IT CHANGES
   and tries again every few seconds. An item in the outing backpack slot is only
   reported: take it out on your next outing. Some mods refuse to save while a hand holds
   an item.
-- Appraisal customers are rolled first moves the appraiser's certificate customer to
-  the front of the game's roll. The game rolls for showcase customers in a fixed order
-  and stops when the day is full, so several signs can keep the certificate from being
-  reached. On days an appraisal customer comes, the signs behind it share one customer
-  less.
-The other aids change no prices, cash, items, customers or outcomes. The ledger adds
-its own notes to the mod's save data. Items brought in from your hands are saved in
-their new places by the game.
+- Check for appraisal customers first: the game checks the appraiser's certificate
+  first when choosing showcase customers. Without the aid, several showcase signs can
+  fill the day before the game checks the certificate. On days an appraisal customer
+  comes, the other signs share one customer fewer.
+The other aids change no prices, cash, items, customers or outcomes. The ledger keeps
+its records in your save. Items brought in from your hands are saved in their new
+places by the game.
 
 BEFORE YOU REMOVE THIS MOD
 Nothing in a save needs this mod. Switch it off in the Mods menu, restart and remove its
