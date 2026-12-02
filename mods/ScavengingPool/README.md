@@ -7,7 +7,7 @@ Use all of a night's scavenging attempts in one trip to the dumping ground.
 | | |
 |---|---|
 | Mod id | `rnk.scavenging-pool` |
-| Version | 2.4.3 |
+| Version | 2.4.4 |
 | Needs | Nothing. Counts Transit Quota's trips when that mod runs. |
 
 ## What you get

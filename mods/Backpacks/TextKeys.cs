@@ -32,6 +32,7 @@ namespace Backpacks
         internal const string OptionBackpackToolboxEnabled = "option_backpack_toolbox_enabled";
         internal const string OptionBackpackViewEnabled = "option_backpack_view_enabled";
         internal const string OptionBackpackStackingEnabled = "option_backpack_stacking_enabled";
+        internal const string OptionBackpackStackingEnabledDesc = "option_backpack_stacking_enabled_desc";
         internal const string OptionOwnBackpacksEnabled = "option_own_backpacks_enabled";
         internal const string OptionOwnBackpacksEnabledDesc = "option_own_backpacks_enabled_desc";
         internal const string OptionOfferSeasonedCourier = "option_offer_seasoned_courier";

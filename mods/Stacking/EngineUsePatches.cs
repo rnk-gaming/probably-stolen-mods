@@ -9,7 +9,7 @@ namespace Stacking
     internal static class TargetPatch
     {
         private static bool Prepare() => GameShape.Ready;
-        private static void Prefix(GameItem __instance, out Use __state)
+        private static void Prefix(GameItem __instance, GameItem targetItem, out Use __state)
         {
             __state = null;
             if (!Runtime.Own)
@@ -19,6 +19,7 @@ namespace Stacking
                 __state = OneUnit.Begin(__instance);
                 if (__state != null)
                     __state.OnTarget = true;
+                BehaviourTargetPatch.BeginTarget(__instance, targetItem, ref __state);
             }
             catch (Exception error)
             {
@@ -33,14 +34,14 @@ namespace Stacking
                 return;
             try
             {
-                OneUnit.End(__state);
+                BehaviourTargetPatch.EndTarget(__state);
             }
             catch (Exception error)
             {
                 EngineRules.Fault("ending the use of a stack", error);
                 return;
             }
-            if (__state == null || __exception != null)
+            if (__state == null || __exception != null || __state.TargetOnly || __state.StopsTarget)
                 return;
             try
             {
@@ -59,7 +60,7 @@ namespace Stacking
     internal static class BehaviourTargetPatch
     {
         private static bool Prepare() => GameShape.Ready;
-        private static void Prefix(GameItem source, out Use __state)
+        private static void Prefix(GameItem source, GameItem target, out Use __state)
         {
             __state = null;
             if (!Runtime.Own)
@@ -67,6 +68,7 @@ namespace Stacking
             try
             {
                 __state = OneUnit.Begin(source);
+                BeginTarget(source, target, ref __state);
             }
             catch (Exception error)
             {
@@ -74,7 +76,49 @@ namespace Stacking
             }
         }
 
-        private static void Finalizer(Use __state) => FinishUse(__state, "ending the use of a stack");
+        private static void Finalizer(Use __state)
+        {
+            if (!Runtime.Own)
+                return;
+            try
+            {
+                EndTarget(__state);
+            }
+            catch (Exception error)
+            {
+                EngineRules.Fault("ending the use of a stack", error);
+            }
+        }
+
+        internal static void BeginTarget(GameItem source, GameItem target, ref Use use)
+        {
+            if (!EngineRules.On)
+                return;
+            Use targetUse = OneUnit.Begin(target);
+            if (targetUse == null)
+                return;
+            // A single source still needs a settlement for its stacked target.
+            if (use == null)
+                use = new Use { Stack = source, Count = 1, TargetOnly = true };
+            use.TargetUse = targetUse;
+        }
+
+        internal static void EndTarget(Use use)
+        {
+            if (use == null)
+                return;
+            try
+            {
+                OneUnit.End(use.TargetUse);
+            }
+            finally
+            {
+                if (!use.TargetOnly)
+                    OneUnit.End(use);
+                if (use.StopsTarget)
+                    WholeStack.StopAfterUse();
+            }
+        }
 
         internal static void FinishUse(Use use, string where)
         {
@@ -102,8 +146,11 @@ namespace Stacking
                 return true;
             try
             {
+                if (OneUnit.Completing(__instance))
+                    return true;
                 // Open uses settle at their end; remembered delayed uses take one now.
-                return !OneUnit.Intercept(__instance) && !Later.Take(__instance);
+                return !OneUnit.Intercept(__instance) && !ConfirmationGuard.Take(__instance)
+                    && !Later.Take(__instance);
             }
             catch (Exception error)
             {

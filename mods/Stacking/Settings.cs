@@ -18,6 +18,7 @@ namespace Stacking
             ("requests_take_units", TextKeys.OptionRequestsTakeUnits, TextKeys.OptionRequestsTakeUnitsDesc),
             ("barters_take_units", TextKeys.OptionBartersTakeUnits, TextKeys.OptionBartersTakeUnitsDesc),
             ("requests_refuse_stacks", TextKeys.OptionRequestsRefuseStacks, TextKeys.OptionRequestsRefuseStacksDesc),
+            ("economy_stacking", TextKeys.OptionEconomyStacking, TextKeys.OptionEconomyStackingDesc),
             ("ignore_visit_stamp", TextKeys.OptionIgnoreVisitStamp, TextKeys.OptionIgnoreVisitStampDesc),
             ("ignore_empty_stolen_mark",
                 TextKeys.OptionIgnoreEmptyStolenMark, TextKeys.OptionIgnoreEmptyStolenMarkDesc),

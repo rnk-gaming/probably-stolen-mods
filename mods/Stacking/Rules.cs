@@ -6,6 +6,21 @@ namespace Stacking
     // Only values: no game or mod calls, including settings.
     internal static partial class Rules
     {
+        internal static string IdentifierRefusal(string identifier)
+        {
+            if (string.IsNullOrEmpty(identifier))
+                return "missing identifier";
+            if (identifier.StartsWith("te_cigarette_", StringComparison.Ordinal))
+                return "a te_cigarette item";
+            if (identifier.StartsWith("wine_bottle", StringComparison.Ordinal)
+                || identifier.Contains("beer") || identifier.Contains("nutka"))
+                return "liquor";
+            if (identifier.StartsWith("scratcher", StringComparison.Ordinal)
+                || identifier.StartsWith("lottery_ticket", StringComparison.Ordinal))
+                return "a lottery item";
+            return null;
+        }
+
         internal static int RestLeft(int offered, int unplaced) =>
             Math.Max(0, Math.Min(Math.Max(0, offered), unplaced));
 

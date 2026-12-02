@@ -9,13 +9,22 @@ namespace Stacking
         internal bool Consumed;
         internal GameInventory Home;
         internal Use Outer;
-        // Target drops can be consumed later; activation has separate rules.
+        internal UnitState Before;
+        internal bool Changed;
+        internal Use TargetUse;
+        internal bool TargetOnly;
+
+        internal bool StopsTarget => Changed || (TargetUse != null && (TargetUse.Changed || TargetUse.Consumed));
+        // The caller identifies whether this is a drop or a slot activation.
         internal bool OnTarget;
+        internal bool OnActivation;
     }
 
     internal static class OneUnit
     {
         internal static Use Current;
+        [ThreadStatic] private static GameItem separating;
+        [ThreadStatic] private static GameItem completing;
         internal static Func<GameItem, int, GameItem> Split = (item, count) => item.GetSplitItem(count);
         internal static Action<GameInventory, GameItem> Accept =
             (inventory, item) => GraphUtils.TryAcceptAll(inventory, item);
@@ -23,14 +32,15 @@ namespace Stacking
 
         internal static Use Begin(GameItem source)
         {
-            if (!EngineRules.IsStack(source))
+            if (InUse(source) || !EngineRules.IsStack(source))
                 return null;
             Use use = new Use
             {
                 Stack = source,
                 Count = source.unitCount,
                 Home = source.parentInventory,
-                Outer = Current
+                Outer = Current,
+                Before = new UnitState(source, true)
             };
             source.unitCount = 1;
             Current = use;
@@ -38,11 +48,39 @@ namespace Stacking
         }
 
         internal static bool InUse(GameItem item)
+            => FindUse(item) != null;
+
+        internal static bool Separating(GameItem item) => item != null && ReferenceEquals(item, separating);
+
+        internal static bool Completing(GameItem item) => item != null && ReferenceEquals(item, completing);
+
+        private static void CompleteDestruction(GameItem item)
+        {
+            GameItem outer = completing;
+            completing = item;
+            try
+            {
+                // This is the destruction already requested by the handler. It must
+                // not pay a confirmation or drop debt, or be held as another use.
+                Destroy(item);
+            }
+            catch (Exception error)
+            {
+                string left = item.unitCount == 0 ? "an emptied item" : "an item with unplaced units";
+                EngineRules.Fault("destroying " + item.identifier + " after use (" + left + " was left behind)", error);
+            }
+            finally
+            {
+                completing = outer;
+            }
+        }
+
+        internal static Use FindUse(GameItem item)
         {
             for (Use use = Current; use != null; use = use.Outer)
                 if (ReferenceEquals(use.Stack, item))
-                    return true;
-            return false;
+                    return use;
+            return null;
         }
 
         // Repeated destruction within one use still consumes only one unit, just as
@@ -86,81 +124,59 @@ namespace Stacking
             int left = stack.unitCount < 1
                 ? use.Count - 1
                 : use.Count + (stack.unitCount - 1) - (use.Consumed ? 1 : 0);
-            bool consumed = left < use.Count;
+            use.Consumed |= stack.unitCount < 1;
             stack.unitCount = left;
-            bool moved = use.Home != null && !ReferenceEquals(stack.parentInventory, use.Home);
-            if (use.OnTarget && !consumed && !moved)
-            {
-                try
-                {
-                    Later.Note(stack);
-                }
-                catch (Exception error)
-                {
-                    EngineRules.Fault("noting a drop that used nothing", error);
-                }
-            }
-            if (!consumed && left > 1 && moved)
-                ReturnRest(use, left - 1);
+            GameItem outer = separating;
+            separating = stack;
             try
             {
-                Runtime.Redraw(stack);
+                Settle(use, left);
             }
             catch (Exception error)
             {
-                EngineRules.Fault("redrawing a stack after use", error);
+                // Count is restored before any comparison or state copy can fail.
+                // Stop whole-stack repetition when this use could not be settled.
+                use.Changed = true;
+                EngineRules.Fault("settling a stack after use", error);
+            }
+            finally
+            {
+                try
+                {
+                    if (!RestGuard.Gone(stack))
+                        Runtime.Redraw(stack);
+                }
+                catch (Exception error)
+                {
+                    EngineRules.Fault("redrawing a stack after use", error);
+                }
+                finally
+                {
+                    separating = outer;
+                }
             }
         }
 
-        // A target may take ownership instead of destroying its input. Return the
-        // remaining units individually so each move either succeeds or changes nothing.
-        private static void ReturnRest(Use use, int rest)
+        private static void Settle(Use use, int left)
         {
             GameItem stack = use.Stack;
-            for (int i = 0; i < rest; i++)
+            bool moved = use.Home != null && !ReferenceEquals(stack.parentInventory, use.Home);
+            bool changed = EngineRules.On
+                && UnitState.Difference(use.Before, new UnitState(stack, false)) != null;
+            use.Changed = moved || (!use.Consumed && changed);
+            if (use.Consumed && !moved)
             {
-                int before = stack.unitCount;
-                GameItem one;
-                try
-                {
-                    one = Split(stack, 1);
-                }
-                catch (Exception error)
-                {
-                    stack.unitCount = before; // A split can lower the count before failing.
-                    EngineRules.Fault("returning the rest of a moved stack", error);
-                    return;
-                }
-                if (one == null)
-                {
-                    stack.unitCount = before;
-                    return;
-                }
-                try
-                {
-                    Accept(use.Home, one);
-                }
-                catch (Exception error)
-                {
-                    EngineRules.Fault("returning the rest of a moved stack", error);
-                }
-                if (one.parentInventory != null)
-                    continue;
-                // No room: leave this unit and the rest on the moved item.
-                stack.unitCount = before;
-                one.unitCount = 0;
-                EngineRules.Report("no room",
-                    "the rest of a moved stack did not fit where it was and stayed with the moved item.");
-                try
-                {
-                    Destroy(one);
-                }
-                catch (Exception error)
-                {
-                    EngineRules.Fault("removing an emptied item", error);
-                }
-                return;
+                if (changed)
+                    use.Before.Apply(stack);
             }
+            else if (use.Changed && left > 0)
+            {
+                UseRest.Separate(use, use.Consumed ? left : Math.Max(0, use.Count - 1));
+                if (use.Consumed && (stack.unitCount == 0 || stack.parentInventory == null))
+                    CompleteDestruction(stack);
+            }
+            if (use.OnTarget && !use.Consumed && !use.Changed)
+                Later.Note(stack);
         }
     }
 }

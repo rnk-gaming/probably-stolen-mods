@@ -4,9 +4,7 @@ using UnityEngine;
 
 namespace Stacking
 {
-    // Faucet Filter destroys dropped inputs in its next update. Remember drops that
-    // consumed nothing, then take one unit per delayed destruction. Keep such items
-    // out of merges until the handler no longer holds a pending input.
+    // A drop can destroy its input in the next update.
     internal static class Later
     {
         private sealed class Debt
@@ -52,8 +50,7 @@ namespace Stacking
             return false;
         }
 
-        // Repeated destruction in the same frame is ignored while a stack remains.
-        // A final single unit and calls outside the remembered window belong to the game.
+        // Repeated destruction in the same frame still pays only the drop debt.
         internal static bool Take(GameItem item)
         {
             if (item == null || !owed.TryGetValue(item, out Debt debt))
@@ -73,6 +70,12 @@ namespace Stacking
                 return false;
             }
             debt.TakenIn = frame;
+            TakeUnit(item);
+            return true;
+        }
+
+        private static void TakeUnit(GameItem item)
+        {
             item.unitCount--;
             try
             {
@@ -82,7 +85,6 @@ namespace Stacking
             {
                 EngineRules.Fault("redrawing a stack after a later use", error);
             }
-            return true;
         }
     }
 }

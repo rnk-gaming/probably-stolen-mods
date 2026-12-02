@@ -13,6 +13,8 @@ namespace Stacking
         private const BindingFlags Own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly FieldInfo[] featureSchema = typeof(ItemFeature).GetFields(Own);
         private static readonly FieldInfo[] conditionSchema = typeof(ItemCondition).GetFields(Own);
+        private static readonly FieldInfo[] featureConditions = Array.FindAll(featureSchema,
+            field => field.FieldType == typeof(ItemCondition));
         private static readonly MethodInfo clone = typeof(object).GetMethod("MemberwiseClone", Own);
         private static FieldComparison[] featureFields, conditionFields;
         private static Func<object, object> copy;
@@ -20,13 +22,17 @@ namespace Stacking
 
         private abstract class FieldComparison
         {
+            internal readonly string Name;
+            protected FieldComparison(FieldInfo field) => Name = field.Name;
             internal abstract bool Equal(object left, object right);
+            internal abstract object Read(object value);
         }
 
         private sealed class PlainField<T> : FieldComparison
         {
             private readonly Func<object, T> read;
-            internal PlainField(FieldInfo field) => read = CachedFieldReader.Instance<object, T>(field);
+            internal PlainField(FieldInfo field) : base(field) => read = CachedFieldReader.Instance<object, T>(field);
+            internal override object Read(object value) => read(value);
             internal override bool Equal(object left, object right) =>
                 EqualityComparer<T>.Default.Equals(read(left), read(right));
         }
@@ -34,7 +40,9 @@ namespace Stacking
         private sealed class SingleField : FieldComparison
         {
             private readonly Func<object, float> read;
-            internal SingleField(FieldInfo field) => read = CachedFieldReader.Instance<object, float>(field);
+            internal SingleField(FieldInfo field) : base(field) =>
+                read = CachedFieldReader.Instance<object, float>(field);
+            internal override object Read(object value) => read(value);
             internal override bool Equal(object left, object right)
             {
                 float a = read(left), b = read(right);
@@ -46,7 +54,9 @@ namespace Stacking
         private sealed class DoubleField : FieldComparison
         {
             private readonly Func<object, double> read;
-            internal DoubleField(FieldInfo field) => read = CachedFieldReader.Instance<object, double>(field);
+            internal DoubleField(FieldInfo field) : base(field) =>
+                read = CachedFieldReader.Instance<object, double>(field);
+            internal override object Read(object value) => read(value);
             internal override bool Equal(object left, object right)
             {
                 // Equal bits avoid allocation; text equality also keeps signed zero
@@ -60,7 +70,8 @@ namespace Stacking
         private sealed class ObjectField<T> : FieldComparison
         {
             private readonly Func<object, T> read;
-            internal ObjectField(FieldInfo field) => read = CachedFieldReader.Instance<object, T>(field);
+            internal ObjectField(FieldInfo field) : base(field) => read = CachedFieldReader.Instance<object, T>(field);
+            internal override object Read(object value) => read(value);
             internal override bool Equal(object left, object right)
             {
                 return ObjectsEqual(read(left), read(right));
@@ -70,7 +81,8 @@ namespace Stacking
         private sealed class ReflectionField : FieldComparison
         {
             private readonly FieldInfo field;
-            internal ReflectionField(FieldInfo field) => this.field = field;
+            internal ReflectionField(FieldInfo field) : base(field) => this.field = field;
+            internal override object Read(object value) => field.GetValue(value);
             internal override bool Equal(object left, object right)
             {
                 object a = field.GetValue(left), b = field.GetValue(right);
@@ -105,13 +117,49 @@ namespace Stacking
 
         internal static ItemFeature Copy(ItemFeature source)
         {
+            ItemFeature result = (ItemFeature)CopyObject(source);
+            // Conditions are mutable too: a shallow feature clone would let a use
+            // rewrite both the unit and the recorded state of its remainder.
+            foreach (FieldInfo field in featureConditions)
+            {
+                object condition = field.GetValue(source);
+                if (condition != null)
+                    field.SetValue(result, CopyObject(condition));
+            }
+            return result;
+        }
+
+        internal static void Describe(ItemFeature a, ItemFeature b, string category, int index,
+            ref DifferenceDetail.Writer writer)
+        {
+            // Equal binds the readers, including their established reflection fallback.
+            Equal(a, b);
+            foreach (FieldComparison field in featureFields)
+            {
+                if (field.Equal(a, b))
+                    continue;
+                object first = field.Read(a), second = field.Read(b);
+                if (first is ItemCondition left && second is ItemCondition right && conditionFields != null)
+                {
+                    foreach (FieldComparison child in conditionFields)
+                        if (!child.Equal(left, right))
+                            writer.Add(category, field.Name, child.Read(left), child.Read(right), child.Name, index);
+                }
+                else
+                    writer.Add(category, field.Name, first is ItemCondition ? "present" : first,
+                        second is ItemCondition ? "present" : second, index: index);
+            }
+        }
+
+        private static object CopyObject(object source)
+        {
             if (!copyReflectionOnly)
             {
                 try
                 {
                     if (copy == null)
                         copy = BindCopy();
-                    return (ItemFeature)copy(source);
+                    return copy(source);
                 }
                 catch (Exception error)
                 {
@@ -120,13 +168,13 @@ namespace Stacking
                         + "to keep their price labels for the rest of this session. " + error.GetType().Name);
                 }
             }
-            return (ItemFeature)clone.Invoke(source, null);
+            return clone.Invoke(source, null);
         }
 
         private static Func<object, object> BindCopy() =>
             (Func<object, object>)Delegate.CreateDelegate(typeof(Func<object, object>), clone);
 
-        private static bool TextEqual(object left, object right) =>
+        internal static bool TextEqual(object left, object right) =>
             left == null || right == null ? left == null && right == null
                 : Convert.ToString(left, CultureInfo.InvariantCulture)
                     == Convert.ToString(right, CultureInfo.InvariantCulture);

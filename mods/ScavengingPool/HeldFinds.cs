@@ -20,6 +20,7 @@ namespace ScavengingPool
         internal static Action<object> Destroy = item =>
             GraphUtils.DestroyIfUnplaced((GameItem)item, "Scavenging Pool: find left at dumping ground");
         internal static Action Notice = FindProtection.Notice;
+        internal static Action<string> Say = message => Pool.Log(message);
         private static object scene, current;
         private static List<object> captured;
         private static readonly List<object> held = new List<object>();
@@ -122,17 +123,27 @@ namespace ScavengingPool
                 foreach (object item in items)
                     if (Unplaced(item) && !Contains(held, item))
                         held.Add(item);
+                int toBackpack = 0, toPocket = 0, noRoom = 0;
                 foreach (object item in items)
                 {
                     if (!Unplaced(item))
                         continue;
                     Backpack(item);
-                    if (Unplaced(item) && Pockets())
+                    if (!Unplaced(item))
+                        toBackpack++;
+                    else if (Pockets())
+                    {
                         Pocket(item);
+                        if (!Unplaced(item))
+                            toPocket++;
+                    }
                     Mark(item);
                     if (!Unplaced(item))
                         RemoveHeld(item);
+                    else
+                        noRoom++;
                 }
+                TellSearch(toBackpack, toPocket, noRoom);
                 if (held.Count != 0)
                     Notice();
             }
@@ -166,13 +177,42 @@ namespace ScavengingPool
 
         private static void Retry()
         {
+            int placed = 0;
             for (int i = held.Count - 1; i >= 0; i--)
             {
                 object item = held[i];
                 PlaceHeld(item, false);
                 if (!Unplaced(item))
+                {
                     held.RemoveAt(i);
+                    placed++;
+                }
             }
+            if (placed != 0)
+                Tell(placed, " waiting finds found room; ", held.Count, " still wait.");
+        }
+
+        // A stack placed in part still waits with what is left of it, and is counted as waiting.
+        private static void TellSearch(int toBackpack, int toPocket, int waiting)
+        {
+            int all = toBackpack + toPocket + waiting;
+            if (all == 0)
+                return;
+            try
+            {
+                Say("[Scavenging Pool] the ground had no room for " + all + " finds of this search: " + toBackpack
+                    + " went whole to the backpack, " + toPocket + " to a pocket, " + waiting
+                    + " wait for room, whole or in part.");
+            }
+            catch (Exception) { }
+        }
+
+        // A line in the log must never stop a find from being placed or cleaned up: the text is built inside.
+        private static void Tell(int first, string middle, int second, string end)
+        {
+            try
+            { Say("[Scavenging Pool] " + first + middle + (second < 0 ? "" : second.ToString()) + end); }
+            catch (Exception) { }
         }
 
         private static void PlaceHeld(object item, bool pockets)
@@ -195,18 +235,24 @@ namespace ScavengingPool
                 // Detach first; a failure or re-entry must not repeat destruction.
                 object[] abandoned = held.ToArray();
                 held.Clear();
+                int left = 0;
                 foreach (object item in abandoned)
                 {
                     try
                     {
                         if (Unplaced(item))
+                        {
+                            left++;
                             Destroy(item);
+                        }
                     }
                     catch (Exception error)
                     {
                         Pool.Fault("discarding a held find", error);
                     }
                 }
+                if (left != 0)
+                    Tell(left, " waiting finds were left behind.", -1, "");
             }
             catch (Exception error)
             {

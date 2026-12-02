@@ -16,7 +16,7 @@ namespace Stacking
 
         internal static string Missing(MethodInfo on, MethodInfo holder, MethodInfo own, MethodInfo sweep)
         {
-            if (!Fits(on, typeof(bool)))
+            if (!EconomySwitchGuard.GetterFits(on))
                 return "On";
             if (!Fits(holder, typeof(bool), typeof(GameInventory)))
                 return "OkHolder";

@@ -14,17 +14,17 @@ namespace Stacking
             builder.AddLine(text, true, RenderHandler.ColorPalette.LightYellow);
         private static readonly HashSet<string> reported = new HashSet<string>();
         private static readonly HashSet<string> reportedUnsafe = new HashSet<string>();
-        private static readonly HashSet<(string Id, string Difference)> reportedDifferences =
-            new HashSet<(string Id, string Difference)>();
+        private static readonly HashSet<string> reportedNotYours = new HashSet<string>();
         private static readonly Dictionary<string, string> tagDifferences = new Dictionary<string, string>();
-        private static readonly ConditionalWeakTable<GameItem, object> attached =
-            new ConditionalWeakTable<GameItem, object>();
+        private static readonly ConditionalWeakTable<GameItem, Eligibility> attached =
+            new ConditionalWeakTable<GameItem, Eligibility>();
 
         internal static void ResetReports()
         {
             reported.Clear();
             reportedUnsafe.Clear();
-            reportedDifferences.Clear();
+            reportedNotYours.Clear();
+            differenceReports.Clear();
         }
 
         internal static void Report(string key, string message) =>
@@ -51,21 +51,25 @@ namespace Stacking
         {
             try
             {
-                if (!On || !IsStackable(a) || !IsStackable(b) || ReferenceEquals(a, b))
-                    return false;
-                if (a.identifier != b.identifier)
+                if (!On || a == null || b == null || a.identifier != b.identifier || ReferenceEquals(a, b)
+                    || !CanStack(a, true) || !CanStack(b, true))
                     return false;
                 if (!GeneralHelper.IsItemOwned(a) || !GeneralHelper.IsItemOwned(b))
+                {
+                    if (reportedNotYours.Add(a.identifier))
+                        Report("not yours:" + a.identifier,
+                            a.identifier + " did not stack because one of the two items is not yours.");
                     return false;
-                // A dialog or a drop handler may still hold the item to consume later.
-                if (JustActivated(a) || JustActivated(b) || Later.Pending(a) || Later.Pending(b))
+                }
+                // A drop handler may still hold the item to consume next update.
+                if (Later.Pending(a) || Later.Pending(b)
+                    || DurabilityWear.Separating(a) || DurabilityWear.Separating(b)
+                    || OneUnit.Separating(a) || OneUnit.Separating(b) || OneUnit.InUse(a) || OneUnit.InUse(b))
                     return false;
                 string difference = Difference(a, b);
                 if (difference == null)
                     return true;
-                if (reportedDifferences.Add((a.identifier, difference)))
-                    Report("differs:" + a.identifier + ":" + difference,
-                        a.identifier + " did not stack because the two items differ in " + difference + ".");
+                ReportDifference(a, b, difference);
                 return false;
             }
             catch (Exception error)
@@ -75,31 +79,7 @@ namespace Stacking
             }
         }
 
-        private sealed class Stamp
-        {
-            internal long At;
-        }
-
-        private static readonly ConditionalWeakTable<GameItem, Stamp> activated =
-            new ConditionalWeakTable<GameItem, Stamp>();
-        private static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
-        internal const long ActivationHoldMs = 120000;
-
-        internal static void NoteActivation(GameItem item)
-        {
-            if (!HasState(item))
-                return;
-            activated.GetOrCreateValue(item).At = clock.ElapsedMilliseconds;
-        }
-
-        internal static bool JustActivated(GameItem item) =>
-            item != null && activated.TryGetValue(item, out Stamp stamp)
-                && clock.ElapsedMilliseconds - stamp.At < ActivationHoldMs;
-
-        internal static bool BlocksActivation(GameItem item) =>
-            (IsStack(item) && !ActivatesAsOne(item)) || OneUnit.InUse(item);
-
-        internal static bool ActivatesAsOne(GameItem item) => IsStack(item) && UsedAtOnce.Contains(item.identifier);
+        internal static bool BlocksActivation(GameItem item) => OneUnit.InUse(item);
 
         internal static int MaxFor(GameItem item, GameInventory inventory)
         {
@@ -138,42 +118,29 @@ namespace Stacking
         // The game's derived modifiedState is not saved. Compare the source state and
         // anything that keeping only one item would otherwise lose.
         internal static string Difference(GameItem a, GameItem b)
-        {
-            if (a.contentWindow != null || b.contentWindow != null)
-                return "contents";
-            if (!SameTypes(a.itemTypes, b.itemTypes))
-                return "item types";
-            if (!Features.Same(a.itemFeatures, b.itemFeatures))
-                return "price features";
-            if (a.name != b.name)
-                return "name";
-            if (a.customText != b.customText)
-                return "custom text";
-            if (a.shortDescription != b.shortDescription)
-                return "description";
-            if (a.spritePath != b.spritePath)
-                return "appearance";
-            if (a.unitValue != b.unitValue || a.unitBaseValue != b.unitBaseValue
-                || a.lateUnitValue != b.lateUnitValue || a.backupUnitValue != b.backupUnitValue)
-                return "value";
-            return TagDifference(a.state, b.state) ?? TagDifference(b.state, a.state);
-        }
+            => UnitState.Difference(new UnitState(a, false), new UnitState(b, false));
 
         // Types are a set: duplicate names and order do not distinguish goods.
-        private static bool SameTypes(List<string> left, List<string> right)
+        internal static bool SameTypes(List<string> left, List<string> right)
+            => CompareTypes(left, right, false);
+
+        internal static bool SameBottleTypes(List<string> left, List<string> right)
+            => CompareTypes(left, right, true);
+
+        private static bool CompareTypes(List<string> left, List<string> right, bool emptyBottles)
         {
             if (left != null)
                 foreach (string type in left)
-                    if (right == null || !right.Contains(type))
+                    if ((!emptyBottles || !Rules.BottleTypeKey(type)) && (right == null || !right.Contains(type)))
                         return false;
             if (right != null)
                 foreach (string type in right)
-                    if (left == null || !left.Contains(type))
+                    if ((!emptyBottles || !Rules.BottleTypeKey(type)) && (left == null || !left.Contains(type)))
                         return false;
             return true;
         }
 
-        private static string TagDifference(TagSystem left, TagSystem right)
+        internal static string TagDifference(TagSystem left, TagSystem right, ref EmptyBottlePair bottles)
         {
             if (left == null || left.dict == null)
                 return null;
@@ -185,16 +152,26 @@ namespace Stacking
                 if (pair.Key == Rules.StatedWear && Bridge.Switch("ignore_stated_wear")
                     && Bridge.SameWear(left, right, true))
                     continue;
-                TagState theirs = null;
-                if (right != null && right.dict != null)
-                    right.dict.TryGetValue(pair.Key, out theirs);
-                if (theirs == null || !theirs.IsEnabled())
-                    return TagReason(pair.Key);
-                if (mine.GetString() != theirs.GetString() || mine.GetInt() != theirs.GetInt()
+                TagState theirs = ComparisonTag(right, pair.Key);
+                if (theirs == null)
+                {
+                    if (!bottles.IgnoreTag(pair.Key))
+                        return TagReason(pair.Key);
+                }
+                else if ((mine.GetString() != theirs.GetString() || mine.GetInt() != theirs.GetInt()
                     || mine.GetLong() != theirs.GetLong() || mine.GetBool() != theirs.GetBool()
                     || !mine.GetFloat().Equals(theirs.GetFloat()) || !mine.GetDouble().Equals(theirs.GetDouble()))
+                    && !bottles.IgnoreTag(pair.Key))
                     return TagReason(pair.Key);
             }
+            return null;
+        }
+
+        internal static TagState ComparisonTag(TagSystem state, string key)
+        {
+            if (state?.dict != null && state.dict.TryGetValue(key, out TagState tag)
+                && tag != null && tag.IsEnabled())
+                return tag;
             return null;
         }
 
@@ -208,44 +185,26 @@ namespace Stacking
             return reason;
         }
 
-        // Creation callbacks are additive: the game accepts any stacking yes and uses
-        // the largest slot capacity. Each live item gets our callbacks only once.
+        // Read the factory's rules before adding ours. A live item is assessed once;
+        // settings and mutable state are still checked each time the callbacks run.
         internal static void Attach(GameItem item, string identifier)
         {
-            if (!Runtime.Own || item == null || identifier == null || !IsStackable(item))
+            if (!Runtime.Own || item == null || identifier == null)
                 return;
             if (attached.TryGetValue(item, out _))
                 return;
-            attached.Add(item, null);
+            Eligibility eligibility = Assess(item);
+            attached.Add(item, eligibility);
+            // Every item keeps our additive callbacks, including foreign and refused
+            // goods, so the extra list can enable our rule live. A refused callback
+            // answers no merge and capacity one; the game combines rules by OR and max.
             item.mayStackItemFunc += MayStack;
             item.maxSlotAmountItemFunc += (unit, inventory, slot) => MaxFor(unit, inventory);
         }
 
         // Splitting recreates an item from the directory; carry its changed state over.
         internal static void CopyUnit(GameItem from, GameItem to)
-        {
-            TagSystem state = from.state == null ? null : OwnTags(from.state);
-            TagSystem modified = from.modifiedState == null ? null : OwnTags(from.modifiedState);
-            List<string> types = from.itemTypes == null ? null : new List<string>(from.itemTypes);
-            if (state != null)
-                to.state = state;
-            if (modified != null)
-                to.modifiedState = modified;
-            to.itemTypes = types;
-            to.name = from.name;
-            to.customText = from.customText;
-            to.shortDescription = from.shortDescription;
-            // The picture is looked up by this flag, so a changed flag needs the picture set again too.
-            bool source = to.useSpriteFromMod != from.useSpriteFromMod;
-            to.useSpriteFromMod = from.useSpriteFromMod;
-            if (source || to.spritePath != from.spritePath || to.spriteAtlasPath != from.spriteAtlasPath)
-                to.SetSprite(from.spriteAtlasPath, from.spritePath);
-            to.unitValue = from.unitValue;
-            to.unitBaseValue = from.unitBaseValue;
-            to.lateUnitValue = from.lateUnitValue;
-            to.backupUnitValue = from.backupUnitValue;
-            to.itemFeatures = Features.CopiesFor(from.itemFeatures, to);
-        }
+            => new UnitState(from, false).Apply(to, true);
 
         // TagSystem.Clone shares tag objects. Selling a split unit would otherwise
         // switch off ownership on the stack too, because the game mutates tags in place.
