@@ -6,7 +6,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.13.4";
+        internal const string Version = "1.14.0";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -45,6 +45,7 @@ namespace Stacking
         public void OnEnable()
         {
             Incompatible.Enable();
+            EconomyStackingNote.Enable();
             Bridge.Reset();
             Bridge.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
@@ -59,6 +60,7 @@ namespace Stacking
         public void OnDisable()
         {
             Incompatible.Disable();
+            EconomyStackingNote.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Runtime.Start;
             ModHook.OnCreateTooltipLate -= Tooltip;

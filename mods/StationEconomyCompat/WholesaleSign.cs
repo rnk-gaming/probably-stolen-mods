@@ -25,8 +25,14 @@ namespace StationEconomyCompat
                 || !start.IsPublic || !start.IsStatic
                 || start.IsGenericMethod || start.ContainsGenericParameters || start.ReturnType != typeof(void))
                 return false;
-            return PatchShape.ParametersFit(start, typeof(StoreClient), typeof(Dialogue), typeof(string),
-                typeof(List<string>), typeof(int), typeof(string), typeof(string), typeof(Action<int>));
+            ParameterInfo[] parameters = start.GetParameters();
+            if (parameters.Length == 8)
+                return PatchShape.ParametersFit(start, typeof(StoreClient), typeof(Dialogue), typeof(string),
+                    typeof(List<string>), typeof(int), typeof(string), typeof(string), typeof(Action<int>));
+            return parameters.Length == 9 && parameters[8].IsOptional
+                && PatchShape.ParametersFit(start, typeof(StoreClient), typeof(Dialogue), typeof(string),
+                    typeof(List<string>), typeof(int), typeof(string), typeof(string), typeof(Action<int>),
+                    typeof(Action<List<GameItem>>));
         }
 
         internal static void TryInstall()

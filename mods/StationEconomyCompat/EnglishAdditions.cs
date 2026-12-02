@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 
 namespace StationEconomyCompat
@@ -9,23 +10,23 @@ namespace StationEconomyCompat
     {
         internal const string ModId = "rnk.station-economy-compat", TableName = "station_economy_additions";
         internal const string DataType = "StationEconomy.LocData", LocType = "StationEconomy.Loc";
-        internal const string PartsName = "Parts", LoadName = "Load", LoadedName = "loaded", CacheName = "cache";
+        internal const string TextName = "Text", LoadName = "Load", LoadedName = "loaded", CacheName = "cache";
         internal static bool Active;
         internal static Func<bool> On = () =>
             StationEconomyCompatMod.English == null || StationEconomyCompatMod.English.Value;
         internal static Func<IDictionary<string, string>> Rows = ReadRows;
         internal static Func<List<LoadedMod>> Mods = () => ModLoader.Mods;
-        internal static Func<FieldInfo> FindParts = () =>
-            AccessTools.Field(AccessTools.TypeByName(DataType), PartsName);
+        internal static Func<MethodInfo> FindText = () =>
+            AccessTools.Method(AccessTools.TypeByName(DataType), TextName, Type.EmptyTypes);
         internal static Func<FieldInfo> FindLoaded = () =>
             AccessTools.Field(AccessTools.TypeByName(LocType), LoadedName);
         internal static Func<FieldInfo> FindCache = () => AccessTools.Field(AccessTools.TypeByName(LocType), CacheName);
         internal static Func<MethodInfo> FindLoad = () =>
             AccessTools.Method(AccessTools.TypeByName(LocType), LoadName, Type.EmptyTypes);
-        private static bool installed, shapeSaid;
-        private static string[] installedParts;
-        private static int lastIndex;
-        private static string original, addition;
+        private static bool installed, enabled, wired, shapeSaid;
+        private static string addition;
+        private static MethodInfo textMethod, loadMethod;
+        private static Func<string> originalText;
         private static FieldInfo loadedField;
         private static Dictionary<string, string> translatorCache;
 
@@ -39,8 +40,9 @@ namespace StationEconomyCompat
         }
 
         // Metadata only: the offline real-DLL check must not initialise either type.
-        internal static bool Fits(FieldInfo parts, MethodInfo load, FieldInfo loaded, FieldInfo cache) =>
-            parts != null && parts.IsStatic && parts.FieldType == typeof(string[])
+        internal static bool Fits(MethodInfo text, MethodInfo load, FieldInfo loaded, FieldInfo cache) =>
+            text != null && text.IsStatic && !text.ContainsGenericParameters
+            && text.ReturnType == typeof(string) && text.GetParameters().Length == 0
             && load != null && load.IsStatic && !load.ContainsGenericParameters
             && load.ReturnType == typeof(bool) && load.GetParameters().Length == 0
             && loaded != null && loaded.IsStatic && !loaded.IsInitOnly && !loaded.IsLiteral
@@ -50,18 +52,17 @@ namespace StationEconomyCompat
         private static void SayShape() => Bridge.SayShape(ref shapeSaid,
             "[Station Economy Compat] Station Economy's English table has changed shape; it is left as it is.");
 
-        internal static void SettingChanged(bool value) => TryInstall();
+        internal static void SettingChanged(bool value)
+        {
+            Bridge.Guard("restoring the English table", Invalidate);
+            TryInstall();
+        }
 
         internal static void TryInstall()
         {
             try
             {
-                if (!Active || !On())
-                {
-                    Restore();
-                    return;
-                }
-                if (installed)
+                if (!Active || !On() || ResumePatch())
                     return;
                 IDictionary<string, string> rows = Rows();
                 if (rows == null || rows.Count == 0)
@@ -69,73 +70,156 @@ namespace StationEconomyCompat
                 string block = EnglishTable.Build(rows, out int count);
                 if (count == 0)
                     return;
-                FieldInfo parts = FindParts(), loaded = FindLoaded(), cache = FindCache();
-                MethodInfo load = FindLoad();
-                if (parts == null && load == null && loaded == null && cache == null)
+                FieldInfo loaded = FindLoaded(), cache = FindCache();
+                MethodInfo text = FindText(), load = FindLoad();
+                if (text == null && load == null && loaded == null && cache == null)
                     return; // Not loaded yet.
-                if (!Fits(parts, load, loaded, cache))
+                if (!Fits(text, load, loaded, cache))
                 {
                     SayShape();
                     return;
                 }
-                var values = (string[])parts.GetValue(null);
                 var answers = (Dictionary<string, string>)cache.GetValue(null);
-                if (values == null || values.Length == 0 || answers == null)
+                if (answers == null)
                 {
                     SayShape();
                     return;
                 }
-                bool wasLoaded = (bool)loaded.GetValue(null);
-                // Remember everything needed to undo before the first write. Load is never called.
-                installedParts = values;
-                lastIndex = values.Length - 1;
-                original = values[lastIndex];
-                addition = original + "\n" + block;
+                // Patch Load, since the small Text method may already have been inlined into it.
+                originalText = (Func<string>)text.CreateDelegate(typeof(Func<string>));
+                textMethod = text;
+                loadMethod = load;
+                addition = "\n" + block;
                 loadedField = loaded;
                 translatorCache = answers;
-                installed = true;
-                values[lastIndex] = addition;
-                if (wasLoaded)
-                    Invalidate();
-                Bridge.Log("[Station Economy Compat] added " + count + " English lines to Station Economy's table.");
+                InstallPatch(count);
             }
             catch (Exception error)
             {
-                Bridge.Guard("restoring the English table", Restore);
+                Bridge.Guard("removing the English table patch", RemovePatch);
                 Bridge.Fault("adding English", error);
             }
         }
 
         private static void Invalidate()
         {
+            if (loadedField == null || !(bool)loadedField.GetValue(null))
+                return;
             loadedField.SetValue(null, false);
             translatorCache.Clear();
         }
 
-        private static void Restore()
+        private static bool PatchPresent()
+        {
+            Patches patches = Harmony.GetPatchInfo(loadMethod);
+            if (patches != null)
+                foreach (Patch patch in patches.Transpilers)
+                    if (patch.owner == Bridge.HarmonyId
+                        && patch.PatchMethod == AccessTools.Method(typeof(EnglishAdditions), nameof(Transpiler)))
+                        return true;
+            return false;
+        }
+
+        private static bool ResumePatch()
         {
             if (!installed)
-                return;
-            // Another writer owns its replacement, even if it has the same text.
-            if (ReferenceEquals(installedParts[lastIndex], addition))
-                installedParts[lastIndex] = original;
-            try
-            { Invalidate(); }
-            finally
+                return false;
+            if (!PatchPresent())
             {
-                installed = false;
-                installedParts = null;
-                loadedField = null;
-                translatorCache = null;
-                original = null;
-                addition = null;
+                RemovePatch();
+                return false;
             }
+            if (!enabled)
+            {
+                Invalidate();
+                enabled = true;
+            }
+            return true;
+        }
+
+        private static void InstallPatch(int count)
+        {
+            wired = false;
+            new Harmony(Bridge.HarmonyId).Patch(loadMethod,
+                transpiler: new HarmonyMethod(typeof(EnglishAdditions), nameof(Transpiler)));
+            if (!wired)
+            {
+                RemovePatch();
+                SayShape();
+                return;
+            }
+            installed = true;
+            enabled = true;
+            Invalidate();
+            Bridge.Log("[Station Economy Compat] added " + count + " English lines to Station Economy's table.");
+        }
+
+        internal static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            wired = false;
+            try
+            {
+                if (textMethod == null || originalText == null)
+                    return instructions;
+                var code = new List<CodeInstruction>(instructions);
+                int index = -1, count = 0;
+                for (int i = 0; i < code.Count; i++)
+                    if (code[i].Calls(textMethod))
+                    {
+                        index = i;
+                        count++;
+                    }
+                if (count != 1)
+                {
+                    if (installed)
+                        SayShape();
+                    return code;
+                }
+                code[index] = new CodeInstruction(code[index])
+                {
+                    opcode = OpCodes.Call,
+                    operand = AccessTools.Method(typeof(EnglishAdditions), nameof(Text))
+                };
+                wired = true;
+                return code;
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("patching the English table", error);
+                return instructions;
+            }
+        }
+
+        internal static string Text()
+        {
+            // The other mod's own exception must propagate with its identity and stack intact.
+            string original = originalText();
+            try
+            {
+                if (installed && wired && Active && On() && !string.IsNullOrEmpty(addition))
+                    return original + addition;
+            }
+            catch (Exception error) { Bridge.Fault("adding English", error); }
+            return original;
+        }
+
+        private static void RemovePatch()
+        {
+            installed = false;
+            enabled = false;
+            wired = false;
+            Bridge.RemovePatch(loadMethod, AccessTools.Method(typeof(EnglishAdditions), nameof(Transpiler)));
+            loadedField = null;
+            translatorCache = null;
+            // A live wrapper or a later Harmony rebuild still needs the original binding if unpatching fails.
+            addition = null;
         }
 
         internal static void Disable()
         {
             Active = false;
-            Bridge.Guard("restoring the English table", Restore);
+            enabled = false;
+            Bridge.Guard("restoring the English table", Invalidate);
         }
     }
 }

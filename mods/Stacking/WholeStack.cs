@@ -16,10 +16,17 @@ namespace Stacking
         internal static Func<GameItem, bool> Gone = ItemAccess.Gone;
         internal static Func<GameItem, int> Held = HeldByDrag;
         private static bool running;
+        private static bool stopped;
         private static bool dragLooked;
         private static Func<ItemMouseDragHandler, GameItem> readItem;
         private static Func<ItemMouseDragHandler, int> readAmount;
         internal const int NotDragged = 0, Unknown = -1;
+
+        internal static void StopAfterUse()
+        {
+            if (running)
+                stopped = true;
+        }
 
         // A partial drag must never use more units than the player is holding. If the
         // handler cannot be read, only the first unit is allowed through.
@@ -78,6 +85,7 @@ namespace Stacking
             if (OneUnit.Current != null)
                 return; // An outer use decides which units follow.
             running = true;
+            stopped = false;
             try
             {
                 int held = Held(stack);
@@ -102,6 +110,7 @@ namespace Stacking
         }
 
         private static bool Stop(GameItem stack, GameItem target, GameInventory home) =>
-            Gone(stack) || Gone(target) || stack.unitCount < 1 || !ReferenceEquals(stack.parentInventory, home);
+            stopped || Gone(stack) || Gone(target) || stack.unitCount < 1
+                || (home != null && !ReferenceEquals(stack.parentInventory, home));
     }
 }

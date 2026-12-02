@@ -23,12 +23,12 @@ namespace Stacking
 
         private static bool IsEmptyBottle(TagSystem tags)
         {
-            if (tags?.dict == null || !tags.IsTag(Rules.LiquidContainer))
+            if (tags?.dict == null || !tags.IsTag(Rules.LiquidContainer) || tags.IsTag("WINE_CONTAINER_TAG"))
                 return false;
             // Read live amounts without constructing an iterator on every comparison.
             foreach (var tag in tags.dict)
                 if (tag.Key != null && tag.Value != null
-                    && tag.Key.StartsWith(Rules.PartPrefix, StringComparison.Ordinal) && tag.Value.GetInt() > 0)
+                    && tag.Key.StartsWith(Rules.PartPrefix, StringComparison.Ordinal) && tag.Value.GetInt() != 0)
                     return false;
             return true;
         }
@@ -154,7 +154,8 @@ namespace Stacking
                 else if (PairInstalled && pairKnown && Rules.StolenKey(key))
                     __result = Rules.EmptyStolenMark(Switch("enabled") && Switch("ignore_empty_stolen_mark"),
                         key, true, Stolen(pairA), Stolen(pairB));
-                else if (PairInstalled && pairKnown && Rules.SwitchedOffKey(key))
+                else if (PairInstalled && pairKnown && Rules.SwitchedOffKey(key)
+                    && (!Rules.BottleTypeKey(key) || (!TagOn(pairA, key) && !TagOn(pairB, key))))
                     __result = Rules.SwitchedOffMark(Switch("enabled")
                         && Switch(key == Rules.LockMark ? "ignore_lock_mark" : "ignore_empty_stolen_mark"),
                         key, true, TagOn(pairA, key), TagOn(pairB, key));

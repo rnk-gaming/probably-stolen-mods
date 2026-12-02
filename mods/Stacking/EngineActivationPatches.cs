@@ -3,16 +3,15 @@ using HarmonyLib;
 
 namespace Stacking
 {
-    // Unpacking can destroy the item after a confirmation dialog. Such a stack needs
-    // to be split first because an open one-unit use cannot span that dialog.
+    // An open use prevents re-entry while the handler sees only one unit.
     [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayActivateSlotItem))]
     internal static class MayActivatePatch
     {
         private static bool Prepare() => GameShape.Ready;
         private static void Postfix(GameItem __instance, ref bool __result) =>
-            RefuseStack(__instance, ref __result);
+            RefuseWhileInUse(__instance, ref __result);
 
-        internal static void RefuseStack(GameItem item, ref bool result)
+        internal static void RefuseWhileInUse(GameItem item, ref bool result)
         {
             if (!Runtime.Own)
                 return;
@@ -33,7 +32,7 @@ namespace Stacking
     {
         private static bool Prepare() => GameShape.Ready;
         private static void Postfix(GameItem __instance, ref bool __result) =>
-            MayActivatePatch.RefuseStack(__instance, ref __result);
+            MayActivatePatch.RefuseWhileInUse(__instance, ref __result);
     }
 
     [HarmonyPatch(typeof(GameItem), nameof(GameItem.ActivateSlotItem))]
@@ -50,10 +49,10 @@ namespace Stacking
             {
                 if (EngineRules.BlocksActivation(__instance))
                     return false;
-                if (EngineRules.ActivatesAsOne(__instance))
-                    __state = OneUnit.Begin(__instance);
-                else
-                    EngineRules.NoteActivation(__instance);
+                ConfirmationGuard.Forget(__instance);
+                __state = OneUnit.Begin(__instance);
+                if (__state != null)
+                    __state.OnActivation = true;
             }
             catch (Exception error)
             {
@@ -62,7 +61,22 @@ namespace Stacking
             return true;
         }
 
-        private static void Finalizer(Use __state) =>
+        private static void Finalizer(Use __state, Exception __exception)
+        {
             BehaviourTargetPatch.FinishUse(__state, "ending the activation of a stack");
+            if (!Runtime.Own || __state == null)
+                return;
+            try
+            {
+                if (__exception != null || __state.Consumed || __state.Changed
+                    || __state.Stack.unitCount < __state.Count)
+                    ConfirmationGuard.Forget(__state.Stack);
+            }
+            catch (Exception error)
+            {
+                ConfirmationGuard.Forget(__state.Stack);
+                EngineRules.Fault("ending a stack's activation dialog", error);
+            }
+        }
     }
 }

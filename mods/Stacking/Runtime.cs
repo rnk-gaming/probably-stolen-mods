@@ -21,6 +21,7 @@ namespace Stacking
                 || ReferenceEquals(inventory, shop.backInvinvElement)
                 || ReferenceEquals(inventory, shop.backInvinvElementCounter)
                 || ReferenceEquals(inventory, shop.frontInvinvElement)
+                || ReferenceEquals(inventory, shop.showcaseElement)
                 || ReferenceEquals(inventory, shop.afterhourInventory));
         };
 
@@ -35,6 +36,8 @@ namespace Stacking
             {
                 Bridge.TryInstall();
                 Mode = Decide(Bridge.Running(), Bridge.Installed, GameShape.Ready);
+                EconomySwitchGuard.TryInstall();
+                ConfirmationGuard.TryInstall();
                 ShowcaseGuard.TryInstall();
                 VarietyGuard.TryInstall();
                 RequestGuard.TryInstall();

@@ -8,6 +8,10 @@ namespace Stacking
         internal const string SectionLimits = "section_limits";
         internal const string OptionEnabled = "option_enabled";
         internal const string OptionEnabledDesc = "option_enabled_desc";
+        internal const string OptionEconomyStacking = "option_economy_stacking";
+        internal const string OptionEconomyStackingDesc = "option_economy_stacking_desc";
+        internal const string EconomyStackingNoteTitle = "economy_stacking_note_title";
+        internal const string EconomyStackingNoteBody = "economy_stacking_note_body";
         internal const string OptionShowcaseStackValue = "option_showcase_stack_value";
         internal const string OptionShowcaseStackValueDesc = "option_showcase_stack_value_desc";
         internal const string OptionSmugglerBays = "option_smuggler_bays";

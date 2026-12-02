@@ -46,8 +46,12 @@ namespace Stacking
         // Empty bottles retain temperature, scan, strip and component tags from their
         // last contents. None describes current contents when all amounts are zero.
         internal const string LiquidContainer = "LIQUID_CONTAINER_TAG", PartPrefix = "CURRENT_PART_";
+        internal static bool BottleTypeKey(string key) => key == "WATER" || key == "HOUSEHOLD_GOOD";
+        internal static bool BottleFeatureCategory(string category) =>
+            category == "CATEGORY_WATER_PURITY" || category == "WATER_PURITY_INCONCLUSIVE";
         internal static bool BottleStateKey(string key) => key != null
-            && (key == "CONTAINER_TEMP_TAG" || key == "LAST_SCAN_RESULT_TAG" || key == "STRIP_TESTED_TAG"
+            && (BottleTypeKey(key) || key == "CONTAINER_TEMP_TAG"
+                || key == "LAST_SCAN_RESULT_TAG" || key == "STRIP_TESTED_TAG"
                 || key.StartsWith(PartPrefix, StringComparison.Ordinal));
         internal static bool EmptyBottleState(bool ignore, string key, bool known, bool emptyA, bool emptyB) =>
             ignore && known && BottleStateKey(key) && emptyA && emptyB;

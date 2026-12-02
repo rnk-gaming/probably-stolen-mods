@@ -25,6 +25,10 @@ namespace Stacking
                     && typeof(GameItem).GetProperty("state")?.PropertyType == typeof(TagSystem)
                     && typeof(GameItem).GetProperty("modifiedState")?.PropertyType == typeof(TagSystem)
                     && typeof(GameItem).GetField("itemFeatures")?.FieldType == typeof(List<ItemFeature>)
+                    && EligibilityFits()
+                    && PatchSupport.MethodFits(AccessTools.Method(typeof(DurabilityHelper), "ChangeDurability",
+                        new[] { typeof(GameItem), typeof(int) }), typeof(void), true, true,
+                        typeof(GameItem), typeof(int))
                     && Fits(AccessTools.Method(typeof(DirectoryMaster), "Item",
                         new[] { typeof(string), typeof(bool) }), typeof(GameItem), true)
                     && Fits(AccessTools.Method(typeof(GameItem), "GetSplitItem",
@@ -47,7 +51,64 @@ namespace Stacking
             }
         }
 
+        private static bool EligibilityFits() =>
+            ItemValue("isDebugMenu", typeof(bool)) && ItemValue("isCombatBackpack", typeof(bool))
+                && ItemValue("onToggleSlotItemFunc", typeof(Action<GameItem, GameInventory, SlotMarker>))
+                && ItemValue("onConfigureSlotItemFunc", typeof(Action<GameItem, GameInventory, SlotMarker>))
+                && Fits(AccessTools.Method(typeof(GameItem), "IsGameItemType", new[] { typeof(string) }), typeof(bool))
+                && InventorySearchFits();
+
+        private static bool ItemValue(string name, Type expected)
+        {
+            PropertyInfo property = typeof(GameItem).GetProperty(name);
+            if (property != null)
+                return property.PropertyType == expected && property.CanRead && !property.GetMethod.IsStatic;
+            FieldInfo field = typeof(GameItem).GetField(name);
+            return field != null && field.FieldType == expected && !field.IsStatic;
+        }
+
+        private static bool InventorySearchFits()
+        {
+            foreach (MethodInfo method in typeof(GraphUtils).GetMethods())
+            {
+                if (method.Name != "FindChildrenType" || !method.IsGenericMethodDefinition
+                    || method.GetGenericArguments().Length != 1)
+                    continue;
+                MethodInfo search = method.MakeGenericMethod(typeof(GameInventory));
+                if (PatchSupport.MethodFits(search, typeof(List<GameInventory>), true, true, typeof(GraphNodeStorage),
+                    typeof(Func<GameInventory, bool>), typeof(Func<GameInventory, bool>)))
+                    return search.GetParameters()[1].IsOptional && search.GetParameters()[2].IsOptional;
+            }
+            return false;
+        }
+
         private static bool Fits(MethodInfo method, Type result, bool isStatic = false) =>
             MemberShape.Method(method, result, isStatic);
+
+        // Optional: a changed dialog disables only delayed activation protection.
+        internal static bool ConfirmationFits(Type type, PropertyInfo instance, MethodInfo open, MethodInfo single,
+            MethodInfo confirm, MethodInfo cancel)
+        {
+            if (type == null || !type.IsClass || type.ContainsGenericParameters || !ConfirmationInstanceFits(type, instance))
+                return false;
+            return open?.Name == "OpenPanel" && open.DeclaringType.IsAssignableFrom(type)
+                && PatchSupport.MethodFits(open, typeof(void), false, true,
+                typeof(string), typeof(string), typeof(string), typeof(Action), typeof(Action))
+                && single?.Name == "OpenPanelSingleButton" && single.DeclaringType.IsAssignableFrom(type)
+                && PatchSupport.MethodFits(single, typeof(void), false, true,
+                    typeof(string), typeof(string), typeof(Action))
+                && confirm?.Name == "ConfirmButtonPressed" && confirm.DeclaringType.IsAssignableFrom(type)
+                && PatchSupport.MethodFits(confirm, typeof(void), false, true)
+                && cancel?.Name == "CancelButtonPressed" && cancel.DeclaringType.IsAssignableFrom(type)
+                && PatchSupport.MethodFits(cancel, typeof(void), false, true);
+        }
+
+        private static bool ConfirmationInstanceFits(Type type, PropertyInfo member)
+        {
+            if (member?.Name != "Instance" || !member.DeclaringType.IsAssignableFrom(type))
+                return false;
+            return member.PropertyType == type && member.GetIndexParameters().Length == 0
+                && PatchSupport.MethodFits(member.GetGetMethod(), type, true, true);
+        }
     }
 }

@@ -36,6 +36,8 @@ namespace Stacking
 
         internal static void Reset()
         {
+            EconomySwitchGuard.Reset();
+            ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
             TypeGuard.Reset();
             RestGuard.Reset();

@@ -152,16 +152,43 @@ namespace Stacking
         }
 
         private static int PlaceStep(object snapshot, GameItem rest, int left, int step)
+            => PlaceStep(() => snapshot == null ? null : readInventory(snapshot), rest, left, step, false);
+
+        // The own engine uses the same destinations and checks as an Economy remainder.
+        internal static int PlaceRest(GameInventory home, GameItem rest, int left, out int placed)
+        {
+            placed = 0;
+            for (int step = 0; step < 4 && left > 0; step++)
+            {
+                int before = rest.unitCount;
+                try
+                {
+                    left = PlaceStep(() => home, rest, left, step, true);
+                }
+                finally
+                {
+                    // Credit units transferred out, even when placement faults. A
+                    // live placed remainder is counted separately by its caller.
+                    int remaining = Gone(rest) ? 0 : rest.unitCount;
+                    placed += Math.Max(0, before - remaining);
+                }
+            }
+            return left;
+        }
+
+        private static int PlaceStep(Func<GameInventory> home, GameItem rest, int left, int step, bool own)
         {
             try
             {
-                GameInventory destination = step == 0 ? (snapshot == null ? null : readInventory(snapshot))
+                GameInventory destination = step == 0 ? home()
                     : step == 1 ? Main() : step == 2 ? Back() : BackCounter();
                 if (destination != null)
                 {
                     int answer = Place(destination, rest, left);
                     if (answer < 0 || answer > left)
                         throw new InvalidOperationException("Unexpected unplaced unit count.");
+                    if (own && answer == 0 && !Gone(rest) && rest.parentInventory == null && rest.unitCount > 0)
+                        throw new InvalidOperationException("Placement left a live detached remainder.");
                     if (answer > 0 && (Gone(rest) || rest.parentInventory != null || rest.unitCount != answer))
                         throw new InvalidOperationException(
                             "The detached remainder does not match the unplaced unit count.");
@@ -186,7 +213,7 @@ namespace Stacking
             return left;
         }
 
-        private static void ReturnToStack(GameItem used, GameItem rest, int left)
+        internal static void ReturnToStack(GameItem used, GameItem rest, int left)
         {
             int before = used.unitCount, total = checked(before + left);
             try
@@ -214,7 +241,39 @@ namespace Stacking
             }
         }
 
-        private static void RestoreCount(GameItem item, int count)
+        internal static void RestoreSplit(GameItem item, GameItem rest, int total, int placed, bool placing,
+            string context)
+        {
+            try
+            {
+                if (!placing)
+                {
+                    if (rest != null && !ReferenceEquals(rest, item))
+                    {
+                        RestoreCount(rest, 0);
+                        if (rest.unitCount != 0)
+                            throw new InvalidOperationException("The invalid split remainder could not be emptied.");
+                    }
+                    RestoreCount(item, total);
+                }
+                // Only detached units may be returned; placement can have moved some
+                // before failing, and those units must not be credited twice.
+                else if (!Gone(rest) && rest.parentInventory == null && rest.unitCount > 0)
+                    ReturnToStack(item, rest, rest.unitCount);
+            }
+            finally
+            {
+                long accounted = (long)item.unitCount + placed;
+                if (rest != null && !ReferenceEquals(rest, item) && !Gone(rest))
+                    accounted += rest.unitCount;
+                if (accounted < total)
+                    EngineRules.Fault("accounting for " + item.identifier + " after " + context,
+                        new InvalidOperationException((total - accounted)
+                            + " units could not be accounted for after restoring the count."));
+            }
+        }
+
+        internal static void RestoreCount(GameItem item, int count)
         {
             // Retry a transient setter failure once, inspecting after each attempt.
             for (int attempt = 0; attempt < 2; attempt++)

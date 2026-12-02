@@ -50,6 +50,8 @@ namespace Backpacks
                 switches[key] = config.Define(key, true, TextTable.Early(TextKeys.SectionBackpacks),
                     () => SettingTitle(key),
                     () => key == "backpack_view_enabled" ? TextTable.Get(TextKeys.OptionBackpackViewEnabledDesc)
+                        : key == "backpack_stacking_enabled"
+                            ? TextTable.Get(TextKeys.OptionBackpackStackingEnabledDesc)
                         : TextTable.Get(TextKeys.OptionUpgradesDesc));
             }
         }
