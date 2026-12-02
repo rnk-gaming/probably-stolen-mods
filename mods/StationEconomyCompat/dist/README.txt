@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.9.5
+Off the Books: Station Economy Compatibility 2.9.6
 RnK Gaming
 
 WHAT IT DOES
@@ -84,6 +84,10 @@ stays off. A fault is reported once and the original behaviour continues.
 FOR STATION ECONOMY'S AUTHOR
 station-economy-english-additions.txt contains these English lines in your table's
 format. You are welcome to use them.
+
+THE ENGLISH LINES
+The English lines are translated with the help of AI, as I do not speak Chinese. If
+you do and a line reads wrong, a correction on GitHub is very welcome.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated

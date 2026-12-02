@@ -7,7 +7,7 @@ Your backpack can grow. Drop materials on it and it gets bigger, gets compartmen
 | | |
 |---|---|
 | Mod id | `rnk.backpacks` |
-| Version | 1.8.4 |
+| Version | 1.8.5 |
 | Needs | Nothing. |
 
 ## What you get
@@ -40,13 +40,14 @@ In the Mods list and in Options, under **Off the Books: Backpacks**. Each kind o
 ## Good to know
 
 - The extra space is saved in your save. Before you remove the mod, use "Before removing this mod: list what to move" in Options. What sits in the extra space is gone at the next load otherwise.
-- Stack size on a backpack has an effect when you also run a mod that stacks items, such as [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246).
+- Stack size on a backpack works with any mod that stacks items: a backpack slot holds one of each item without a step and up to five with all four. With [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246), that mod's options decide.
 - Works on its own.
 
 ## Other mods
 
 - **Compatible with** [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246): the stack size upgrade decides how high a stack may go inside the backpack.
 - **Compatible with** [Off the Books: Stacking](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399246) and [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344): both let materials stack. Drop a stack of material on a backpack and it takes one upgrade step after another until the stack runs out or the upgrade reaches its limit.
+- **Compatible with** [Backpack Slot Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3832013611): an upgraded backpack can hang on its hook.
 - **Not compatible with** another mod that changes the size of backpacks or adds compartments to them.
 - Want to try it with another mod? Make a copy of your save first, and tell me on GitHub how it went.
 

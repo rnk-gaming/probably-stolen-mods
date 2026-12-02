@@ -5,7 +5,7 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.8.4";
+        internal const string Version = "1.8.5";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
@@ -42,6 +42,12 @@ namespace Backpacks
         {
             Incompatible.Enable();
             Running = true;
+            BackpackStackPatch.Reset();
+            ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
+            ModHook.OnModAssetsLoaded += BackpackStackPatch.AssetsLoaded;
+            ModHook.OnGameLoadedEarly -= BackpackStackPatch.RefreshStacking;
+            ModHook.OnGameLoadedEarly += BackpackStackPatch.RefreshStacking;
+            BackpackStackPatch.RefreshStacking();
             TabHover.Enable();
             ModHook.OnModItemDirectoryInit -= OwnPackItems.Register;
             ModHook.OnModItemDirectoryInit += OwnPackItems.Register;
@@ -60,6 +66,9 @@ namespace Backpacks
         {
             Incompatible.Disable();
             Running = false;
+            ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
+            ModHook.OnGameLoadedEarly -= BackpackStackPatch.RefreshStacking;
+            BackpackStackPatch.Reset();
             UpgradeView.Disable();
             TabHover.Disable();
             ModHook.OnModItemDirectoryInit -= OwnPackItems.Register;

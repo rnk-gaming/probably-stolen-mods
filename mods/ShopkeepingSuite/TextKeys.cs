@@ -181,6 +181,8 @@ namespace ShopkeepingSuite
         internal const string WantedInside = "wanted_inside";
         internal const string MarkWantedInsideLabel = "mark_wanted_inside_label";
         internal const string MarkWantedInsideDescription = "mark_wanted_inside_description";
+        internal const string MarkWantedOutsideLabel = "mark_wanted_outside_label";
+        internal const string MarkWantedOutsideDescription = "mark_wanted_outside_description";
         internal const string SectionShopkeepingSuite = "section_shopkeeping_suite";
         internal const string FactionScavengers = "faction_scavengers";
         internal const string FactionDsi = "faction_dsi";

@@ -148,7 +148,10 @@ namespace ShopkeepingSuite
 
         internal static void Poll()
         {
-            if (!Available || Marks.Client == null || !Marks.Buyer || Marks.OutsideShop || Marks.ShutterClosed
+            bool outside = Marks.ReallyOutside();
+            if (!Available || Marks.Client == null || !Marks.Buyer || !Settings.On("location_data")
+                || outside && !Rules.WantedOutside(Marks.Buyer, Settings.RuleEnabled)
+                || !outside && Marks.ShutterClosed
             || !Settings.On("enabled") || !Settings.On("mark_wanted") || !Settings.On("mark_wanted_inside")
                 || !Settings.On("wanted_data"))
             {

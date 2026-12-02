@@ -18,6 +18,7 @@ namespace ShopkeepingSuite
             ("inspection_lamp", TextKeys.InspectionLampLabel, TextKeys.InspectionLampDescription),
             ("mark_wanted", TextKeys.MarkWantedLabel, TextKeys.MarkWantedDescription),
             ("mark_wanted_inside", TextKeys.MarkWantedInsideLabel, TextKeys.MarkWantedInsideDescription),
+            ("mark_wanted_outside", TextKeys.MarkWantedOutsideLabel, TextKeys.MarkWantedOutsideDescription),
             ("mark_price", TextKeys.MarkPriceLabel, TextKeys.MarkPriceDescription),
             ("tooltip_price", TextKeys.TooltipPriceLabel, TextKeys.TooltipPriceDescription),
             ("tooltip_wanted", TextKeys.TooltipWantedLabel, TextKeys.TooltipWantedDescription),

@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.8.4
+Off the Books: Backpacks 1.8.5
 
 WHAT IT DOES
 You upgrade your backpacks by dropping materials on them: more rows, more columns,
@@ -43,9 +43,11 @@ THE UPGRADES
   Scavenger's Pack follows Backpack (Basic), Hauler's Pack follows Backpack (Large).
   To keep a bag inside a backpack instead, open the backpack and drag it in.
 - Stack size, four steps: 2 Wire; 2 Wire and 1 Metal Screws; 3 Wire and 2 Metal
-  Screws; 1 Metal Ingot and 2 Metal Screws. The step sets how many matching goods one
-  slot of the backpack holds. It needs Off the Books: Stacking or another compatible
-  stacking mod. Without one it has no effect and still costs the materials.
+  Screws; 1 Metal Ingot and 2 Metal Screws. A step sets how many matching goods one
+  backpack slot holds: 1 without a step, up to 5 with all four. Works with any stacking
+  mod; with Off the Books: Stacking that mod's options decide instead. With Backpack
+  stack size off, backpacks set no limit of their own. Backpacks keep their steps.
+  Without a stacking mod the step has nothing to limit.
 - Side bag slots: 2 Wire and 1 Metal Screws for the first slot of Kid's Backpack, Kid's
   Backpack (Large), Backpack (Small), Backpack (Basic) and Scavenger's Pack. Each other
   slot needs a Module Bay Expansion Kit. A slot holds one small bag (Fanny Pack,
@@ -77,8 +79,9 @@ source settings are under Off the Books: Backpacks: Backpack sources.
 - Backpack upgrades: allows new upgrade steps. Each of the next seven settings switches
   one upgrade or the Configure view on or off: Backpack rows, Backpack width, Backpack
   compartments, Backpack stack size, Backpack side bag slots, Backpack toolbox slot,
-  Backpack upgrades view. Backpacks keep what they already have. Switch off Backpack
-  stack size without Off the Books: Stacking or another compatible stacking mod.
+  Backpack upgrades view. Backpacks keep what they already have. With Backpack stack
+  size off, backpacks set no limit of their own; with Off the Books: Stacking that
+  mod's options decide instead. Without a stacking mod the step has nothing to limit.
 - A dropped stack can complete several upgrade steps: one step per drop when off.
 - Compartment tabs take dragged items: the tab hover and drop described above.
 - Backpacks can carry empty bags: lets an owned bag that is empty in every

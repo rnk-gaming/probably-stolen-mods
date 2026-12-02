@@ -83,6 +83,7 @@ namespace Backpacks
                     Storage.Fault("using up backpack material", error);
                 }
                 StepOpen = plan.Open;
+                ShownContent.Committed(target);
                 return true;
             }
             catch (Exception error)

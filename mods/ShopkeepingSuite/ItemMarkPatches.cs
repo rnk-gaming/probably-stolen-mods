@@ -17,7 +17,8 @@ namespace ShopkeepingSuite
                     return;
                 }
 
-                if (OutsideShop || Hidden || !Settings.On("ownership_data"))
+                if (OutsideShop && !Rules.WantedOutside(Buyer, Settings.RuleEnabled)
+                    || Hidden || !Settings.On("ownership_data"))
                 {
                     RememberOriginal(__0, __result.HasValue);
                     return;

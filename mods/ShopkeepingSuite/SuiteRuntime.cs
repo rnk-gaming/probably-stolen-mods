@@ -244,7 +244,7 @@ namespace ShopkeepingSuite
             ReputationFeed.Poll();
             Prices.Poll();
             StoreClient client = Settings.On("customer_data") ? Marks.Current() : null;
-            bool away = !Settings.On("location_data") || Marks.Outside();
+            bool away = !Settings.On("location_data") || Marks.ReallyOutside(true);
             bool changed = Marks.ObserveCustomer(client, away);
             if (Settings.On("wanted_data"))
                 changed |= Wanted.Observe(client);

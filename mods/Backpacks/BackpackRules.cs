@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LocalMods;
 
 namespace Backpacks
 {
@@ -93,10 +94,13 @@ namespace Backpacks
         internal static bool Complete(int level, int[] progress) => UpgradeProgress.Complete(Ingredients(level),
             progress);
 
-        internal static int StackLimit(int category, int maximum, int level, bool needsUpgrade)
+        internal static int StackLimit(int result, int level, int already, bool empty)
         {
-            int cap = Math.Min(Math.Max(1, Math.Min(99, category)), Math.Max(1, Math.Min(5, maximum)));
-            return needsUpgrade ? Math.Min(cap, 1 + Math.Max(0, Math.Min(4, level))) : cap;
+            if (result <= 1)
+                return result;
+            int limit = 1 + StorageRules.Clamp(level, 0, 4);
+            int room = empty ? limit : limit - Math.Max(0, already);
+            return Math.Max(0, Math.Min(result, room));
         }
     }
 }
