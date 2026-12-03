@@ -18,14 +18,17 @@ namespace StationEconomyCompat
             string fullKey = !string.IsNullOrEmpty(giv) && full != null && full.Length > (sur?.Length ?? 0)
                 && full.IndexOf(giv, StringComparison.Ordinal) >= 0 ? full : null;
             PlayerForms = new[] { fullKey, sur + EnglishNameRules.Boss, sur + EnglishNameRules.Lord,
-                sur + EnglishNameRules.Gentleman, sur + EnglishNameRules.Proprietor, EnglishNameRules.Old + sur };
+                sur + EnglishNameRules.Gentleman, sur + EnglishNameRules.Proprietor, EnglishNameRules.Old + sur,
+                EnglishNameRules.Named + sur, sur + EnglishNameRules.Brother };
             bool defaultSur = sur == EnglishNameRules.DefaultSur, defaultGiv = giv == EnglishNameRules.DefaultGiv;
             string surE = defaultSur ? "Ma" : sur, givE = defaultGiv ? "Jake" : giv;
             bool latinSur = EnglishNameRules.Latin(sur), latinGiv = EnglishNameRules.Latin(giv);
             string englishFull = string.IsNullOrEmpty(giv) ? surE
                 : !defaultSur && !defaultGiv && !latinSur && !latinGiv ? sur + giv : givE + " " + surE;
             EnglishForms = new[] { englishFull, "Boss " + surE, "Mr. " + surE, "Old " + surE, surE };
-            ChineseForms = new[] { full, sur + EnglishNameRules.Boss, EnglishNameRules.Old + sur };
+            ChineseForms = new[] { full, sur + EnglishNameRules.Boss, EnglishNameRules.Old + sur,
+                EnglishNameRules.Named + sur, sur + EnglishNameRules.Gentleman, sur + EnglishNameRules.Brother,
+                sur + EnglishNameRules.Proprietor };
         }
 
         internal bool Matches(string sur, string giv, string full) => Sur == sur && given == giv && fullName == full;

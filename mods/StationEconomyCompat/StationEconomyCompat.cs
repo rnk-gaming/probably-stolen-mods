@@ -5,7 +5,7 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.9.6";
+        internal const string Version = "2.9.7";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
             Previews, Initials, Wholesale, FundedFounding;
         internal static ConfigEntry<int> FitShare;

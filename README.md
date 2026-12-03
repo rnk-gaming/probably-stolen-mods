@@ -32,7 +32,7 @@ Found a bug, or have an idea? Open an [issue](https://github.com/rnk-gaming/prob
 
 | | |
 |---|---|
-| [<img src="pictures/off-the-books-station-economy-compatibility-976x544.png" width="240" alt="">](mods/StationEconomyCompat/README.md) | **[Off the Books: Station Economy Compatibility](mods/StationEconomyCompat/README.md)** 2.9.6<br>Corrects Station Economy's phone on wide screens, its texts, its English, its Furnace feed and its whole-lot offers, in memory.<br>Needs: Station Economy.<br>[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399504) |
+| [<img src="pictures/off-the-books-station-economy-compatibility-976x544.png" width="240" alt="">](mods/StationEconomyCompat/README.md) | **[Off the Books: Station Economy Compatibility](mods/StationEconomyCompat/README.md)** 2.9.7<br>Corrects Station Economy's phone on wide screens, its texts, its English, its Furnace feed and its whole-lot offers, in memory.<br>Needs: Station Economy.<br>[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399504) |
 | [<img src="pictures/off-the-books-water-expanded-compatibility-976x544.png" width="240" alt="">](mods/ShelfCompat/README.md) | **[Off the Books: Water Expanded Compatibility (obsolete)](mods/ShelfCompat/README.md)** 1.3.0<br>Retired: Water Expanded 1.2.0 or later supports Shop Expansion's shelves itself; this mod does nothing.<br>Needs: nothing<br>[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3846399545) |
 
 ## Install

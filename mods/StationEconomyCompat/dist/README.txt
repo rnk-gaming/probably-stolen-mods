@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.9.6
+Off the Books: Station Economy Compatibility 2.9.7
 RnK Gaming
 
 WHAT IT DOES
