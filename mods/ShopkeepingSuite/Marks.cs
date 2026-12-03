@@ -71,8 +71,8 @@ namespace ShopkeepingSuite
         private static bool all;
         internal static StoreClient Client;
         internal static bool OutsideShop, Security, Buyer, ShutterClosed;
-        // A closed shop draws marks for the search preview and for a same-kind drag only.
-        internal static bool Hidden => ShutterClosed && !SearchPreview.Value && sorting.Count == 0;
+        // The shop's shutter does not hide goods carried to an outside buyer.
+        internal static bool Hidden => !ReallyOutside() && ShutterClosed && !SearchPreview.Value && sorting.Count == 0;
         internal static bool ObserveCustomer(StoreClient client, bool outside)
         {
             bool security = client != null && client.isSecurity, buyer = IsBuyer(client);
@@ -86,6 +86,7 @@ namespace ShopkeepingSuite
             {
                 InspectionWarning.Reset();
                 InspectionSearch.Reset();
+                Wanted.Reset();
                 WantedInside.Reset();
             }
 

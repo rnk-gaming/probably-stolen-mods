@@ -7,13 +7,18 @@ namespace StationEconomyCompat
         internal const string ReplyMarker = "[\u5f85\u56de\u590d] ";
 
         internal static bool Chinese(char c) => c >= '\u3400' && c <= '\u9fff';
-        internal static bool HasChinese(string text)
+        internal static int ChineseCount(string text)
         {
+            if (text == null)
+                return 0;
+            int count = 0;
             foreach (char c in text)
                 if (Chinese(c))
-                    return true;
-            return false;
+                    count++;
+            return count;
         }
+
+        internal static bool HasChinese(string text) => ChineseCount(text) != 0;
 
         internal static string Cut(string english, string shownMarker, float width, Func<string, float> measure)
             => CutMeasured(english, shownMarker, width, measure, (reader, text) => reader(text));

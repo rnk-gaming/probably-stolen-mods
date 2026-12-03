@@ -7,12 +7,12 @@ A bunch of small helpers for running the shop. Switch on the ones you like.
 | | |
 |---|---|
 | Mod id | `rnk.shopkeeping-suite` |
-| Version | 0.11.3 |
+| Version | 0.12.0 |
 | Needs | Nothing. Reads Station Economy, Scrapyard Expansion and Module Forge when they run. |
 
 ## What you get
 
-- **Marks on items:** a green square for what the customer wants and can afford, an orange one for what is over their budget, red and purple triangles for stolen goods and contraband on offer, a red diamond for what a search would find.
+- **Marks on items:** a green square for what the customer wants and can afford, an orange one for what is over their budget, red and purple triangles for stolen goods and contraband on offer, a red diamond for what a search would find. The green and orange squares also show for a buyer outside the shop, such as Dr. Jackson.
 - **Same kind:** while you drag an item, your containers that hold the same kind of item get a white dot in the corner.
 - **Price arrows:** on goods and supplier signs in the showcase, green up for more expensive than usual, red down for cheaper. One arrow from 5%, two from 20%, and the tooltip says why.
 - **The ledger:** a window with four pages on F6. Today's sales, purchases and costs, the whole run, the customer at the counter, and your standing with every faction. It also opens on Today when the shutter closes; switch this off with Open today's ledger when the shutter closes in Options.

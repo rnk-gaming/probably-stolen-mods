@@ -58,7 +58,11 @@ namespace Backpacks
             if (current == null)
                 return null;
             UpgradeState state = ReadUpgradeState(source, target, current);
-            return SelectPlan(source, target, selected, state);
+            Plan plan = SelectPlan(source, target, selected, state);
+            if (plan != null && (plan.Kind == 2 || (plan.Slots != null && plan.Slots.Complete))
+                && !ShownContent.CanUpgrade(target))
+                return null;
+            return plan;
         }
 
         private static int ChooseTrack(GameItem source, int selected, UpgradeState state)

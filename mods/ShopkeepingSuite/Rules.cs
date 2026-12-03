@@ -42,8 +42,10 @@ namespace ShopkeepingSuite
 
         internal static MarkKind Mark(ItemFacts f, Func<string, bool> on)
         {
-            if (!on("enabled") || f == null || f.Outside || f.EngineColour)
+            if (!on("enabled") || f == null || f.EngineColour)
                 return MarkKind.None;
+            if (f.Outside)
+                return WantedOutside(f.Buyer, on) ? WantedMark(f, on) : MarkKind.None;
             if (on("mark_same_kind") && f.Same)
                 return MarkKind.SameKind;
             if (on("mark_risk") && !f.Owned)
@@ -57,6 +59,20 @@ namespace ShopkeepingSuite
             if (on("mark_inspection") && f.Owned && f.Security && ((f.Flaggable && !f.Concealed)
                 || f.InspectionCount > 0))
                 return MarkKind.Inspection;
+            MarkKind wanted = WantedMark(f, on);
+            if (wanted != MarkKind.None)
+                return wanted;
+            if (on("mark_inspection") && f.Owned && f.Preview && !f.Security
+                && (f.Flaggable && !f.Concealed || f.InspectionCount > 0))
+                return MarkKind.Inspection;
+            return MarkKind.None;
+        }
+
+        internal static bool WantedOutside(bool buyer, Func<string, bool> on) => buyer && on("enabled")
+            && on("mark_wanted_outside") && on("wanted_data") && on("customer_data");
+
+        private static MarkKind WantedMark(ItemFacts f, Func<string, bool> on)
+        {
             if (on("mark_wanted") && f.Owned && f.Buyer)
             {
                 if (f.Demand == 2)
@@ -72,9 +88,6 @@ namespace ShopkeepingSuite
                 }
             }
 
-            if (on("mark_inspection") && f.Owned && f.Preview && !f.Security
-                && (f.Flaggable && !f.Concealed || f.InspectionCount > 0))
-                return MarkKind.Inspection;
             return MarkKind.None;
         }
 
@@ -83,13 +96,15 @@ namespace ShopkeepingSuite
         internal static List<string> Tooltip(ItemFacts f, Func<string, bool> on)
         {
             var result = new List<string>();
-            if (!on("enabled") || f.Outside)
+            if (!on("enabled") || f.Outside && !WantedOutside(f.Buyer, on))
                 return result;
             if (on("tooltip_wanted") && f.Owned && f.Buyer && f.Demand > 0)
                 result.Add(TextTable.Get(f.Demand == 2 ? TextKeys.Wanted : TextKeys.TooDear));
             if (on("tooltip_wanted") && on("mark_wanted") && on("mark_wanted_inside") && f.Owned && f.Buyer
                 && f.WantedCount > 0)
                 result.Add(TextTable.Get(TextKeys.WantedInside, f.WantedCount));
+            if (f.Outside)
+                return result;
             if (on("tooltip_risk") && !f.Owned)
             {
                 if (f.Stolen)

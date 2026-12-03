@@ -19,6 +19,7 @@ namespace Backpacks
                 throw new InvalidOperationException("Storage tab method differs");
             method.Invoke(null, new object[] { item, count });
         };
+
         // Backpack pages are called Compartments. A page
         // without a name gets one; a name the player has given is left alone.
         internal static string PageName(int index) => index == 0 ? TextTable.Get(TextKeys.TabMain)
@@ -29,6 +30,8 @@ namespace Backpacks
                 if (StorageExpansionHelper.GetTabName(item, i) == null)
                     StorageExpansionHelper.SetTabName(item, i, PageName(i));
         };
+
+        internal static void ExpandTabs(GameItem item, int count) => ShownContent.Run(item, () => AddTabs(item, count));
 
         internal static bool Fits(MethodInfo method)
         {
@@ -58,7 +61,7 @@ namespace Backpacks
                 return;
             if (!TabsAvailable())
                 throw new InvalidOperationException("Storage tab method differs");
-            AddTabs(item, missing);
+            ExpandTabs(item, missing);
             if (Current(item)[2] < extra + 1)
                 throw new InvalidOperationException("Backpack tabs did not grow");
             EmptyBagCarry.Prepare(item);

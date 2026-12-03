@@ -6,6 +6,8 @@ namespace ShopkeepingSuite
     internal static partial class Marks
     {
         internal static Func<bool> Outside = () => MapUIManager.Instance != null && MapUIManager.Instance.isOutside;
+        internal static bool ReallyOutside(bool live = false) => Settings.On("location_data")
+            && (live ? Outside() : OutsideShop);
         internal static Func<bool> StoreClosed = () => PlayerStore.Instance.storeState
             == PlayerStore.StoreState.CLOSED;
         internal static Func<StoreClient> Current = () => PlayerStore.HasInstance
@@ -22,8 +24,8 @@ namespace ShopkeepingSuite
         internal static Func<GameItem, bool, ItemFacts> ReadFacts = Facts;
         internal static ItemFacts Facts(GameItem item, bool tooltip)
         {
-            bool outside = tooltip ? Outside() : OutsideShop;
-            if (item == null || outside || (!tooltip && Hidden)
+            bool outside = ReallyOutside(tooltip);
+            if (item == null || !Settings.On("location_data") || (!tooltip && Hidden)
                 || !Settings.On("enabled") || !Settings.On("ownership_data"))
                 return tooltip ? new ItemFacts
                 {
@@ -31,12 +33,14 @@ namespace ShopkeepingSuite
                 }
 
                 : null;
+            StoreClient client = Settings.On("customer_data") ? (tooltip ? Current() : Client) : null;
+            bool buyer = client != null && (tooltip ? IsBuyer(client) : Buyer);
+            if (outside)
+                return ReadOutsideFacts(item, tooltip, client, buyer);
+            bool security = client != null && (tooltip ? client.isSecurity : Security);
             bool same = sorting.Contains(item), owned = Owned(item);
             if (!tooltip && ShutterClosed && !owned)
                 return null;
-            StoreClient client = Settings.On("customer_data") ? (tooltip ? Current() : Client) : null;
-            bool security = client != null && (tooltip ? client.isSecurity : Security), buyer = client != null
-                && (tooltip ? IsBuyer(client) : Buyer);
             bool preview = SearchPreview.Value && !security;
             if (!tooltip && ShutterClosed)
             {
@@ -46,13 +50,32 @@ namespace ShopkeepingSuite
             return ReadCoreFacts(item, tooltip, same, owned, client, security, buyer, preview);
         }
 
+        private static ItemFacts ReadOutsideFacts(GameItem item, bool tooltip, StoreClient client, bool buyer)
+        {
+            if (!Rules.WantedOutside(buyer, Settings.RuleEnabled)
+                || !Settings.On(tooltip ? "tooltip_wanted" : "mark_wanted"))
+                return tooltip ? new ItemFacts { Outside = true } : null;
+            var facts = new ItemFacts { Outside = true, Buyer = buyer, Owned = Owned(item) };
+            if (!facts.Owned)
+                return tooltip ? facts : null;
+            facts.Demand = Wanted.Get(client, item);
+            if ((tooltip || facts.Demand == 0) && Settings.On("mark_wanted") && Settings.On("mark_wanted_inside"))
+            {
+                WantedContents inside = WantedInside.Get(item, client, buyer);
+                facts.WantedCount = inside.Count;
+                facts.InsideDemand = inside.Demand;
+            }
+
+            return tooltip || facts.Demand > 0 || facts.InsideDemand > 0 ? facts : null;
+        }
+
         private static ItemFacts ReadCoreFacts(GameItem item, bool tooltip, bool same, bool owned,
             StoreClient client, bool security, bool buyer, bool preview)
         {
             bool stolen = false, contraband = false, flaggable = false, concealed = false;
             int demand = 0, inspectionCount = 0, wantedCount = 0, insideDemand = 0;
-            if ((!owned && Settings.On(tooltip ? "tooltip_risk" : "mark_risk")) || (owned && (security || preview)
-                && Settings.On("mark_inspection")))
+            if ((!owned && Settings.On(tooltip ? "tooltip_risk" : "mark_risk"))
+                || (owned && (security || preview) && Settings.On("mark_inspection")))
             {
                 stolen = Tag(item, "STOLEN_TAG");
                 contraband = Tag(item, "CONTRABAND_ITEM_TAG");

@@ -92,7 +92,7 @@ namespace Backpacks
             {
                 if (!Backpacks.TabsAvailable())
                     throw new InvalidOperationException("Storage tab method differs");
-                Backpacks.AddTabs(item, 0);
+                Backpacks.ExpandTabs(item, 0);
                 if (Layout(item)[0] == 0)
                     throw new InvalidOperationException("Backpack did not become a panel row");
             }

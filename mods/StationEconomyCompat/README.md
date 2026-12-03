@@ -7,14 +7,14 @@ A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/
 | | |
 |---|---|
 | Mod id | `rnk.station-economy-compat` |
-| Version | 2.9.5 |
+| Version | 2.9.7 |
 | Needs | Station Economy. |
 
 ## What you get
 
 - **The phone on wide screens:** on a screen wider than 16:9 the phone (F7) opens in the visible game area, and you can drag it over the black sides.
 - **Texts that fit:** a phone text that is too long gets smaller before it is cut.
-- **More English:** about 5,500 lines for texts Station Economy has not translated itself yet, and text that stays in English when you give your shopkeeper a name of your own.
+- **More English:** about 11,000 lines for texts Station Economy has not translated itself yet, and text that stays in English when you give your shopkeeper a name of your own.
 - **Previews and avatars:** shortened message previews are in English, and avatars show the first letter of the English name.
 - **Hoppers:** they can fill the Furnace again.
 - **Whole-lot offers:** a seller who says "half price" for the lot now charges less for it.
@@ -27,6 +27,7 @@ In the Mods list and in Options, under **Off the Books: Station Economy Compatib
 ## Good to know
 
 - The whole-lot fix makes the price match the discount the seller promises. It is on by default; switch it off in Options to keep Station Economy's own prices.
+- The English lines are translated with the help of AI, as I do not speak Chinese. If you do and a line reads wrong, a correction on GitHub is very welcome.
 - To Station Economy's author: the English lines are in the mod folder in your own table format. Take whatever is useful.
 - Needs Station Economy.
 

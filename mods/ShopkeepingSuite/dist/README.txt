@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.11.3
+Off the Books: Shopkeeping Suite 0.12.0
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
@@ -50,7 +50,8 @@ that off for a plain window.
 The ledger counts only what happens while it is on. It cannot recover earlier sales or
 costs.
 
-Marks appear in an item's top left corner, with a dark outline. They are for the shop.
+Marks appear in an item's top left corner, with a dark outline, in the shop.
+Wanted marks also show for a buyer outside the shop.
 - White dot: a container of yours that holds the same kind as the item you are
   dragging, so you see where the rest of it lies. It shows while you drag, also with
   the shutter closed, and counts what lies directly in the container. Start a new

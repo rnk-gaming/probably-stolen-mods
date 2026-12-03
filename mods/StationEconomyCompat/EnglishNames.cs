@@ -26,7 +26,10 @@ namespace StationEconomyCompat
         internal static Func<double> Clock = () =>
             System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
         private static Func<bool> inEnglish;
+        private static Func<string, string> translateLine;
         private static ShopkeeperNameCache cache;
+        [ThreadStatic]
+        private static bool tryingWritten;
 
         private static bool GetterFits(MethodInfo getter, string name, Type result) =>
             getter != null && getter.IsPublic && getter.IsStatic && !getter.ContainsGenericParameters
@@ -65,6 +68,7 @@ namespace StationEconomyCompat
                 new Harmony(Bridge.HarmonyId).Patch(translate,
                     prefix: new HarmonyMethod(typeof(EnglishNames), nameof(Prefix)),
                     postfix: new HarmonyMethod(typeof(EnglishNames), nameof(Postfix)));
+                translateLine = (Func<string, string>)translate.CreateDelegate(typeof(Func<string, string>));
                 Installed = true;
                 Bridge.Log("[Station Economy Compat] keeping Station Economy's English with your own shopkeeper name.");
             }
@@ -73,6 +77,7 @@ namespace StationEconomyCompat
                 Installed = false;
                 cache = null;
                 inEnglish = null;
+                translateLine = null;
                 Bridge.Guard("removing English name patches", () =>
                 {
                     Bridge.RemovePatch(translate, AccessTools.Method(typeof(EnglishNames), nameof(Prefix)));
@@ -88,6 +93,7 @@ namespace StationEconomyCompat
             Installed = false;
             cache = null;
             inEnglish = null;
+            translateLine = null;
         }
 
         internal static void Prefix(ref string __0, out NameTranslationState __state)
@@ -95,7 +101,8 @@ namespace StationEconomyCompat
             __state = null;
             try
             {
-                if (__0 == null || __0.Length < 2 || !Active || !Installed || !EnglishPreviewRules.HasChinese(__0)
+                if (tryingWritten || __0 == null || __0.Length < 2 || !Active || !Installed
+                    || !EnglishPreviewRules.HasChinese(__0)
                     || !On() || !inEnglish())
                     return;
                 ShopkeeperNames names = cache.Read();
@@ -112,15 +119,44 @@ namespace StationEconomyCompat
 
         internal static void Postfix(ref string __result, NameTranslationState __state)
         {
-            if (__state == null)
+            if (tryingWritten || __state == null)
                 return;
             try
             {
-                __result = string.Equals(__result, __state.Normalised, StringComparison.Ordinal) ? __state.Original
+                string answer = BetterAnswer(__result, __state, out string asked);
+                __result = string.Equals(answer, asked, StringComparison.Ordinal) ? __state.Original
                     : EnglishNameRules.RestoreChinese(
-                        EnglishNameRules.ToPlayer(__result, __state.Names), __state.Names);
+                        EnglishNameRules.ToPlayer(answer, __state.Names), __state.Names);
             }
             catch (Exception error) { Bridge.Fault("restoring English names", error); }
+        }
+
+        private static string BetterAnswer(string answer, NameTranslationState state, out string asked)
+        {
+            asked = state.Normalised;
+            if (!EnglishPreviewRules.HasChinese(answer) || translateLine == null)
+                return answer;
+            string written = EnglishNameRules.ToWrittenDefault(state.Original, state.Names);
+            if (written == asked)
+                return answer;
+            string writtenAnswer;
+            // This additional call is ours; a fault must fall back to the game's first answer.
+            tryingWritten = true;
+            try
+            {
+                writtenAnswer = translateLine(written);
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("looking up written English names", error);
+                return answer;
+            }
+            finally { tryingWritten = false; }
+            if (writtenAnswer == null || EnglishPreviewRules.ChineseCount(writtenAnswer)
+                >= EnglishPreviewRules.ChineseCount(answer))
+                return answer;
+            asked = written;
+            return writtenAnswer;
         }
     }
 }
