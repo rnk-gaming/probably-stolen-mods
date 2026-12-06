@@ -1,4 +1,4 @@
-Off the Books: Storage Upgrades 1.6.4
+Off the Books: Storage Upgrades 1.7.0
 
 WHAT IT DOES
 You enlarge containers you own by dropping upgrade material on them: Metal Ingots on
@@ -37,6 +37,8 @@ same material: both would try to upgrade the container from the same drop.
 SETTINGS
 All settings are in the Mods list and in Options, under Off the Books: Storage
 Upgrades.
+The settings window in the Mods list shows each slider's number after its name,
+and the game's Options menu shows it beside the slider.
 - A dropped stack can complete several upgrade steps: one step per drop when off.
 - Storage upgrades: allows new storage upgrades. Saved sizes are restored when it is off.
 - Machine storage upgrades: allows Metal Ingots to enlarge machine storage.

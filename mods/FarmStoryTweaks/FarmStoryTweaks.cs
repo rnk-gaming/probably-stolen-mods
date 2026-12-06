@@ -5,6 +5,7 @@ namespace FarmStoryTweaks
 {
     public class StockOddsMod : IMod
     {
+        internal const string Version = "3.4.0";
         internal static ConfigEntry<int> UnownedChance;
         internal static ConfigEntry<int> OwnedChance;
 
@@ -26,6 +27,7 @@ namespace FarmStoryTweaks
                     TextTable.Later(TextKeys.OwnedChance), 0, 100, TextTable.Later(TextKeys.OwnedChanceTip));
 
                 OptionsMenu.Register(manifest.ID, TextTable.Early(TextKeys.OptionsTitle), Faults.Report);
+                SettingsNumbers.Install(manifest.ID, "mod." + manifest.ID, Faults.Report);
             }
             catch (Exception error)
             {
@@ -40,6 +42,7 @@ namespace FarmStoryTweaks
         public void OnEnable()
         {
             Incompatible.Enable();
+            SettingsNumbers.Enable();
             Faults.Guard("enabling", SubscribeOffers);
         }
 
@@ -52,6 +55,7 @@ namespace FarmStoryTweaks
         public void OnDisable()
         {
             Incompatible.Disable();
+            SettingsNumbers.Disable();
             Faults.Guard("disabling", UnsubscribeOffers);
         }
 

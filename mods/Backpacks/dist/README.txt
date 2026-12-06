@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.8.5
+Off the Books: Backpacks 1.9.0
 
 WHAT IT DOES
 You upgrade your backpacks by dropping materials on them: more rows, more columns,
@@ -76,6 +76,8 @@ Neither gives anything while "Backpack upgrades" is switched off.
 SETTINGS
 All settings are in the Mods list and in Options, under Off the Books: Backpacks. The
 source settings are under Off the Books: Backpacks: Backpack sources.
+The settings window in the Mods list shows each slider's number after its name,
+and the game's Options menu shows it beside the slider.
 - Backpack upgrades: allows new upgrade steps. Each of the next seven settings switches
   one upgrade or the Configure view on or off: Backpack rows, Backpack width, Backpack
   compartments, Backpack stack size, Backpack side bag slots, Backpack toolbox slot,

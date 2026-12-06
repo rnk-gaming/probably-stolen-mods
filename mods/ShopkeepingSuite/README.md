@@ -7,7 +7,7 @@ A bunch of small helpers for running the shop. Switch on the ones you like.
 | | |
 |---|---|
 | Mod id | `rnk.shopkeeping-suite` |
-| Version | 0.12.0 |
+| Version | 0.13.0 |
 | Needs | Nothing. Reads Station Economy, Scrapyard Expansion and Module Forge when they run. |
 
 ## What you get

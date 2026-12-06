@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.12.0
+Off the Books: Shopkeeping Suite 0.13.0
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
@@ -89,6 +89,8 @@ SETTINGS
 All are in Options, under Off the Books: Shopkeeping Suite, and in the Mods list. All
 switches start on. Changes take effect at once, except the paper window, which takes
 effect the next time the window is opened.
+The settings window in the Mods list shows each slider's number after its name,
+and the game's Options menu shows it beside the slider.
 - Enable Shopkeeping Suite: switches all aids off together.
 - Open Shopkeeping Suite: the key for the window. Default F6.
 - Hands are emptied at home: the hands aid.

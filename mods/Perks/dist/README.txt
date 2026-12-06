@@ -1,4 +1,4 @@
-Off the Books: Perks 0.4.3
+Off the Books: Perks 0.4.4
 
 WHAT IT DOES
 It adds 29 starting perks to the new-game screen: trading, customers, appraisal,
@@ -26,7 +26,7 @@ With a certificate in the showcase, each day has a 25% chance of an extra apprai
 The customer still waits out the game's usual pause between visits.
 
 Cooling-Off Deal (costs 1 point)
-Stolen goods you buy have 15% less heat.
+Stolen goods you buy have 15% less heat. Rules out Marked Shop.
 Once per item, when you buy it.
 
 Lights-Out Premium (costs 1 point)
@@ -38,7 +38,7 @@ A luxury buyer visits once a week with twice the usual budget, and pays 10% unde
 The usual budget is the average of that day's ordinary customers who have one. The day is picked afresh each week.
 
 Trusted Wholesaler (costs 2 points)
-Suppliers charge 10% less. Rules out Greedy Wholesaler.
+Suppliers charge 10% less. Rules out Greedy Wholesaler and Premium Retailer.
 Ordinary suppliers only.
 
 Good Name (costs 1 point)
@@ -46,26 +46,26 @@ Trades earn 15% more reputation.
 Gains from trades with ordinary customers. Losses stay as they are.
 
 Hard Bargainer (costs 2 points)
-Any bargain of 10% or less that had a chance goes through.
+Any bargain of 10% or less that had a chance goes through. Rules out Awful Negotiator.
 
 Night Owl (costs 3 points)
-Three outings a night, and no lost customer the morning after.
+Three outings a night, and no lost customer the morning after. Rules out Short Sleeper.
 The game normally sends one customer fewer after a night out.
 
 Window Dresser (costs 2 points)
-A stocked showcase makes the shop 50 more attractive.
-Added after Shabby Front, if you have both.
+A stocked showcase makes the shop 50 more attractive. Rules out Shabby Front.
+In an older run with Shabby Front as well, the 50 is added after it.
 
 Thorough Search (costs 2 points)
 Each find at the Dumping Grounds has a 25% chance of a second item.
 The second item comes from the same list of possible finds and brings no extra risk of a wound.
 
 Friend on the Force (costs 3 points)
-Routine inspections come half as often.
-The wait between inspections is doubled. With Marked Shop as well, it ends up one and a half times as long.
+Routine inspections come half as often. Rules out Marked Shop.
+The wait between inspections is doubled. In an older run with Marked Shop as well, it ends up one and a half times as long.
 
 Wealthy Visitors (costs 3 points)
-Everyone who comes in has 25% more to spend.
+Everyone who comes in has 25% more to spend. Rules out Tight Regulars.
 Every visitor with a budget, story characters included.
 
 Brisk Trade (costs 3 points)
@@ -93,19 +93,19 @@ Goods of 6 squares or more sell for 15% more. Goods of 2 squares or fewer sell f
 Sales to ordinary buyers. Squares are the item's width times its height.
 
 Premium Retailer (free)
-You sell for 5% more, and suppliers charge you 10% more.
+You sell for 5% more, and suppliers charge you 10% more. Rules out Trusted Wholesaler and Greedy Wholesaler.
 Ordinary buyers and ordinary suppliers.
 
 Marked Shop (gives 2 points)
-Stolen goods have 25% more heat, and inspections come 25% sooner.
+Stolen goods have 25% more heat, and inspections come 25% sooner. Rules out Friend on the Force and Cooling-Off Deal.
 The heat is raised when an item first becomes stolen goods. The wait between inspections is a quarter shorter.
 
 Shabby Front (gives 2 points)
-The shop is 150 less attractive, and renovations cost 25% more.
+The shop is 150 less attractive, and renovations cost 25% more. Rules out Window Dresser.
 Attractiveness does not go below zero.
 
 Tight Regulars (gives 1 point)
-Returning customers have 15% less to spend.
+Returning customers have 15% less to spend. Rules out Wealthy Visitors.
 Ordinary customers who have been in before.
 
 Careless Digger (gives 1 point)
@@ -128,7 +128,7 @@ Skimmed Till (gives 1 point)
 Sales to ordinary buyers. Several items sold in one go count as one sale.
 
 Greedy Wholesaler (gives 2 points)
-Suppliers charge 10% more. Rules out Trusted Wholesaler.
+Suppliers charge 10% more. Rules out Trusted Wholesaler and Premium Retailer.
 Ordinary suppliers only.
 
 SETTINGS

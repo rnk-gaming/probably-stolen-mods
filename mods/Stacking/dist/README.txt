@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.14.0
+Off the Books: Stacking 1.15.0
 RnK Gaming
 
 WHAT IT DOES
@@ -75,6 +75,8 @@ Machines, single-item slots and the trash can hold one unit.
 Shop Expansion's separate shelves are not covered.
 
 SETTINGS
+The settings window in the Mods list shows each slider's number after its name,
+and the game's Options menu shows it beside the slider.
 All switches are on unless the text says otherwise.
 Stacking enabled: when off, disables new stacking and this mod's limits. Existing
 stacks keep their value and can still be split and used. Activating an existing

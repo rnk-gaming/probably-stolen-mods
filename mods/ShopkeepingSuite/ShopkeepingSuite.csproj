@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>ShopkeepingSuite</AssemblyName></PropertyGroup>
+  <PropertyGroup>
+    <AssemblyName>ShopkeepingSuite</AssemblyName>
+    <Version>0.13.0</Version>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
@@ -13,6 +16,7 @@
     <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
     <Compile Include="../Shared/ResearchTab.cs" Link="ResearchTab.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
+    <Compile Include="../Shared/SettingsNumbers.cs" Link="SettingsNumbers.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <Compile Include="../Shared/SaveRecord.cs" Link="SaveRecord.cs" />
     <Compile Include="../Shared/RecordSlot.cs" Link="RecordSlot.cs" />

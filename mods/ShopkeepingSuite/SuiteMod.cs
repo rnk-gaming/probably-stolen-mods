@@ -8,7 +8,7 @@ namespace ShopkeepingSuite
     public sealed class SuiteMod : IMod
     {
         internal const string Id = "rnk.shopkeeping-suite";
-        internal const string Version = "0.12.0";
+        internal const string Version = "0.13.0";
         public void Init(ModManifest manifest)
         {
             try
@@ -31,6 +31,7 @@ namespace ShopkeepingSuite
         public void OnEnable()
         {
             Incompatible.Enable();
+            SettingsNumbers.Enable();
             try
             {
                 Shapes.Apply();
@@ -66,6 +67,7 @@ namespace ShopkeepingSuite
         {
             PreviewLifecycle.Disable();
             Incompatible.Disable();
+            SettingsNumbers.Disable();
             Counterfeit.Reset();
             try
             {
@@ -134,6 +136,7 @@ namespace ShopkeepingSuite
             Settings.LampYEntry = config.Define("inspection_lamp_y", 11, section,
                 TextTable.Later(TextKeys.LampYLabel), -540, 540, TextTable.Later(TextKeys.LampYDescription));
             LocalMods.OptionsMenu.Register(Id, TextTable.Early(TextKeys.Title), Fault);
+            SettingsNumbers.Install(Id, Shapes.Owner + ".settings-numbers", Fault);
             ModHelper.AddGameOptionKeyBind(Id, ModHelper.OPTION_SECTION_KEYBIND, "open_key",
                 TextTable.Later(TextKeys.OpenKeyLabel), Settings.KeyCode, value =>
             {

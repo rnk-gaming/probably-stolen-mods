@@ -5,7 +5,7 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.8.5";
+        internal const string Version = "1.9.0";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
@@ -26,6 +26,7 @@ namespace Backpacks
             ModHook.OnPlaceInventorInventoryItemLate += BackpackSources.Jackson;
             ModHook.OnGenerateCustomerVeryLate += BackpackSources.Sellers;
             OptionsMenu.Register(manifest.ID, TextTable.Early(TextKeys.OptionsTitle), Storage.Fault);
+            SettingsNumbers.Install(manifest.ID, "mod." + manifest.ID, Storage.Fault);
             ModHook.OnCreateTooltipLate += AddTooltip;
         }
 
@@ -41,6 +42,7 @@ namespace Backpacks
         public void OnEnable()
         {
             Incompatible.Enable();
+            SettingsNumbers.Enable();
             Running = true;
             BackpackStackPatch.Reset();
             ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
@@ -65,6 +67,7 @@ namespace Backpacks
         public void OnDisable()
         {
             Incompatible.Disable();
+            SettingsNumbers.Disable();
             Running = false;
             ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
             ModHook.OnGameLoadedEarly -= BackpackStackPatch.RefreshStacking;
