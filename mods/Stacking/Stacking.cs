@@ -6,7 +6,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.14.0";
+        internal const string Version = "1.15.0";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -31,6 +31,7 @@ namespace Stacking
                 DefineLimits(config);
                 DefineItemLists(config);
                 OptionsMenu.Register(manifest.ID, TextTable.Early(TextKeys.OptionsTitle), Bridge.Fault);
+                SettingsNumbers.Install(manifest.ID, Bridge.HarmonyId, Bridge.Fault);
             }
             catch (Exception error)
             {
@@ -45,6 +46,7 @@ namespace Stacking
         public void OnEnable()
         {
             Incompatible.Enable();
+            SettingsNumbers.Enable();
             EconomyStackingNote.Enable();
             Bridge.Reset();
             Bridge.Active = true;
@@ -60,6 +62,7 @@ namespace Stacking
         public void OnDisable()
         {
             Incompatible.Disable();
+            SettingsNumbers.Disable();
             EconomyStackingNote.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Runtime.Start;

@@ -5,7 +5,7 @@ namespace StorageUpgrades
 {
     public class StorageUpgradesMod : IMod
     {
-        internal const string Version = "1.6.4";
+        internal const string Version = "1.7.0";
         internal static bool Running;
 
         public void Init(ModManifest manifest)
@@ -20,6 +20,7 @@ namespace StorageUpgrades
             Storage.Guard("storage version", () => Storage.Log?.Invoke(Storage.Prefix + " v" + Version));
             Storage.Guard("storage settings", () => Storage.Configure(manifest.ID));
             OptionsMenu.Register(manifest.ID, TextTable.Early(TextKeys.OptionsTitle), Storage.Fault);
+            SettingsNumbers.Install(manifest.ID, "mod." + manifest.ID, Storage.Fault);
             ModHook.OnCreateTooltipLate += AddTooltip;
         }
 
@@ -35,6 +36,7 @@ namespace StorageUpgrades
         public void OnEnable()
         {
             Incompatible.Enable();
+            SettingsNumbers.Enable();
             Running = true;
             Storage.Guard("adding tooltip hook", () =>
             {
@@ -53,6 +55,7 @@ namespace StorageUpgrades
         public void OnDisable()
         {
             Incompatible.Disable();
+            SettingsNumbers.Disable();
             Running = false;
             Storage.Guard("disabling Red Imp Beer Case picture", BeerCaseSprite.Disable);
             Storage.Guard("disabling bay trade", BayTrade.Disable);

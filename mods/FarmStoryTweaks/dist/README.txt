@@ -1,4 +1,4 @@
-Off the Books: Probably a Farm Story Tweaks 3.2.3
+Off the Books: Probably a Farm Story Tweaks 3.4.0
 RnK Gaming
 
 WHAT IT DOES
@@ -20,6 +20,8 @@ missing from their stock on any one visit.
 
 SETTINGS
 They are in the Mods list and in Options.
+The settings window in the Mods list shows each slider's number after its name,
+and the game's Options menu shows it beside the slider.
 Chance when you own none (%): the chance that a machine you do not own is offered,
 from 0 to 100. The default is 25.
 Chance when you already own one (%): the chance that a machine you already own is

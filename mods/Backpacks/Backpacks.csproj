@@ -2,6 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>Backpacks</AssemblyName>
+    <Version>1.9.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -19,6 +20,7 @@
     <Compile Include="../Shared/NoteRecords.cs" Link="NoteRecords.cs" />
     <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
+    <Compile Include="../Shared/SettingsNumbers.cs" Link="SettingsNumbers.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
     <!-- For the upgrade sound (EmporiumAudioPlayer holds AudioSource fields). -->

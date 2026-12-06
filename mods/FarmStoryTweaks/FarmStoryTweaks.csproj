@@ -2,6 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>FarmStoryTweaks</AssemblyName>
+    <Version>3.4.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -11,6 +12,8 @@
     <Compile Include="../Shared/NoteRecords.cs" Link="NoteRecords.cs" />
     <Compile Include="../Shared/NoteBuilder.cs" Link="NoteBuilder.cs" />
     <Compile Include="../Shared/OptionsMenu.cs" Link="OptionsMenu.cs" />
+    <Compile Include="../Shared/SettingsNumbers.cs" Link="SettingsNumbers.cs" />
+    <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <!-- A copy of every text table goes into the DLL, for the texts needed before the game has read the files. -->
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
