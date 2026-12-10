@@ -7,7 +7,7 @@ Matching goods stack in one slot, with a limit for each kind.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.15.0 |
+| Version | 1.15.1 |
 | Needs | Nothing. Works with Station Economy when it runs. |
 
 ## What you get
@@ -18,7 +18,7 @@ Matching goods stack in one slot, with a limit for each kind.
 - **Using a stack:** a stack sells and counts as the number of items in it. A machine takes what it needs, a lock takes one card, a request or a barter takes what it asks for and leaves the rest.
 - Activating a stack uses one unit. Using an item changes that one item, which then lies apart from the stack; the stack keeps the rest. Something used on a stack changes one item of it. If the use changes nothing, the stack stays together. Split the stack first if a mod's item asks for confirmation in a window of its own. When a use changes or moves an item, unused units go where the stack lay, then to the shop's storage. What finds no room stays on the used item and shares its change or move; the log says which goods and how many units stayed.
 - Goods with durability stack when their durability is equal. Using one wears one unit, which then lies beside the stack. If there is no room there, the unused units go to the shop's storage. What finds no room stays on the used item and takes the wear with it; the log says which goods and how many units stayed.
-- **Splitting:** scroll while you drag.
+- **Splitting:** scroll while you drag. An item split off a stack keeps its picture and size.
 - Clean and stolen goods stay apart, and so do different purities. Empty bottles and other empty liquid containers of one kind stack, whatever they held.
 
 ## What stacks

@@ -53,7 +53,6 @@ namespace StationEconomyCompat
         {
             FurnaceFeed.TryInstall();
             FurnaceHopper.TryInstall();
-            WholesaleSign.TryInstall();
             FundedShopFounding.TryInstall();
             EnglishAdditions.TryInstall();
             EnglishNames.TryInstall();

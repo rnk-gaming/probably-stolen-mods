@@ -46,6 +46,8 @@ namespace Stacking
         internal const string OptionIgnoreStatedWearDesc = "option_ignore_stated_wear_desc";
         internal const string OptionTypesFollowMarks = "option_types_follow_marks";
         internal const string OptionTypesFollowMarksDesc = "option_types_follow_marks_desc";
+        internal const string OptionAppraisalItemsApart = "option_appraisal_items_apart";
+        internal const string OptionAppraisalItemsApartDesc = "option_appraisal_items_apart_desc";
         internal const string OptionIgnorePhoneOrderMark = "option_ignore_phone_order_mark";
         internal const string OptionIgnorePhoneOrderMarkDesc = "option_ignore_phone_order_mark_desc";
         internal const string OptionSaveStackRest = "option_save_stack_rest";

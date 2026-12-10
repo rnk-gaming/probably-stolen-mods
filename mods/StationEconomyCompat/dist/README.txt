@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.9.7
+Off the Books: Station Economy Compatibility 2.9.8
 RnK Gaming
 
 WHAT IT DOES
@@ -18,10 +18,7 @@ It fixes the following things:
    contact's avatar shows the first letter of the translated name.
 5. Station Economy stops hoppers from filling a Furnace and feeds the Furnace itself.
    The mod lets hoppers fill it like any other inventory, and corrects the feeding.
-6. Some of Station Economy's visitors who sell off goods offer the whole lot at a
-   discount, such as "Half price", but the lot costs more than the items one by one.
-   The mod makes the lot cost less, as the seller says. This changes prices.
-7. When you lend to or invest in a resident's new shop, the resident gets the missing
+6. When you lend to or invest in a resident's new shop, the resident gets the missing
    start capital so the shop opens as agreed. If it still cannot open, a phone notice
    says so and your money is not taken.
 
@@ -62,13 +59,10 @@ cannot open, a notice on the phone says so and your money is not taken.
 Feed the Furnace in full through a hopper: when the input holds fewer than three pieces,
 Station Economy takes material from linked containers. The mod lets it take the full
 amount needed and returns unused pieces. This takes effect the next time it takes material.
-Wholesale offers of Station Economy's sellers are a discount: the whole lot costs less
-than the pieces, as the seller says. It applies to the next visitor.
 
 WHAT IT CHANGES
-In a save: nothing. In the economy: the whole-lot price of those sellers, when the
-last setting is on. It also supplies missing start capital when you lend to or invest
-in a resident's new shop. In Station Economy: its phone position and texts, its English,
+In a save: nothing. In the economy: it supplies missing start capital when you lend
+to or invest in a resident's new shop. In Station Economy: its phone position and texts, its English,
 and how its Furnace is fed. Each part stays off if it cannot work with your version
 of Station Economy.
 

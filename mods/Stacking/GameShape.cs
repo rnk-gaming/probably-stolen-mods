@@ -26,6 +26,7 @@ namespace Stacking
                     && typeof(GameItem).GetProperty("modifiedState")?.PropertyType == typeof(TagSystem)
                     && typeof(GameItem).GetField("itemFeatures")?.FieldType == typeof(List<ItemFeature>)
                     && EligibilityFits()
+                    && SplitLook.Fits()
                     && PatchSupport.MethodFits(AccessTools.Method(typeof(DurabilityHelper), "ChangeDurability",
                         new[] { typeof(GameItem), typeof(int) }), typeof(void), true, true,
                         typeof(GameItem), typeof(int))

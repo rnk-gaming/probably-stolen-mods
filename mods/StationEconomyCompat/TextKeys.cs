@@ -25,8 +25,6 @@ namespace StationEconomyCompat
         internal const string FurnaceFeedTip = "option_furnace_feed_desc";
         internal const string FurnaceHopper = "option_furnace_hopper";
         internal const string FurnaceHopperTip = "option_furnace_hopper_desc";
-        internal const string WholesaleSign = "option_wholesale_sign";
-        internal const string WholesaleSignTip = "option_wholesale_sign_desc";
         internal const string FundedFounding = "option_funded_shop_founding";
         internal const string FundedFoundingTip = "option_funded_shop_founding_desc";
         internal const string FundedFoundingFailed = "notice_funded_shop_founding_failed";
