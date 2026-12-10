@@ -1,21 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using LocalMods;
 
 namespace ScavengingPool
 {
-    // One gate covers all find targets and members. Game shapes are fixed for the assembly's lifetime.
+    // The core gate and optional late-capture gate are cached for the assembly's lifetime.
     internal static partial class FindProtection
     {
         private const BindingFlags Any =
             BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         internal static MethodInfo Search { get; private set; }
         internal static MethodInfo Loot { get; private set; }
+        internal static MethodInfo LateLoot { get; private set; }
         internal static MethodInfo Depart { get; private set; }
         internal static MethodInfo Tick { get; private set; }
         private static bool? shape;
+        private static bool? lateCaptureShape;
 
         private static bool FitsMethod(MethodInfo method, Type result, bool isStatic) =>
             MemberShape.Method(method, result, isStatic);
@@ -41,6 +44,37 @@ namespace ScavengingPool
             {
                 return false;
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static bool FitsLateCaptureMethod(MethodInfo method) =>
+            MemberShape.Method(method, typeof(void), true, true, typeof(List<GameItem>));
+
+        internal static bool SafeLateCaptureFits()
+        {
+            try
+            {
+                return SafeFits() && LateCaptureFits();
+            }
+            catch (Exception error)
+            {
+                lateCaptureShape = false;
+                Pool.Fault("checking late find capture shape", error);
+                return false;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool LateCaptureFits()
+        {
+            if (lateCaptureShape.HasValue)
+                return lateCaptureShape.Value;
+            LateLoot = AccessTools.Method(typeof(RunStats), "OnScavengedItems", new[] { typeof(List<GameItem>) });
+            lateCaptureShape = FitsLateCaptureMethod(LateLoot);
+            if (!lateCaptureShape.Value)
+                Pool.Report("late find capture shape",
+                    "the game's OnScavengedItems shape differs; only the earlier find capture is used.");
+            return lateCaptureShape.Value;
         }
 
         internal static bool Fits()

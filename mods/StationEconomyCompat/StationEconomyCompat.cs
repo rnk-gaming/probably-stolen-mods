@@ -5,9 +5,9 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.9.7";
+        internal const string Version = "2.9.8";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
-            Previews, Initials, Wholesale, FundedFounding;
+            Previews, Initials, FundedFounding;
         internal static ConfigEntry<int> FitShare;
 
         public void Init(ModManifest manifest)
@@ -48,7 +48,6 @@ namespace StationEconomyCompat
                 TextKeys.EnglishInitials, TextKeys.EnglishInitialsTip);
             Furnace = Toggle(config, section, "furnace_feed", TextKeys.FurnaceFeed, TextKeys.FurnaceFeedTip);
             Hoppers = Toggle(config, section, "furnace_hopper", TextKeys.FurnaceHopper, TextKeys.FurnaceHopperTip);
-            Wholesale = Toggle(config, section, "wholesale_sign", TextKeys.WholesaleSign, TextKeys.WholesaleSignTip);
             FundedFounding = Toggle(config, section, "funded_shop_founding",
                 TextKeys.FundedFounding, TextKeys.FundedFoundingTip);
         }
@@ -70,7 +69,6 @@ namespace StationEconomyCompat
             EnglishInitials.Active = true;
             FurnaceFeed.Active = true;
             FurnaceHopper.Active = true;
-            WholesaleSign.Active = true;
             FundedShopFounding.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
@@ -88,7 +86,6 @@ namespace StationEconomyCompat
             EnglishInitials.Disable();
             FurnaceFeed.Disable();
             FurnaceHopper.Disable();
-            WholesaleSign.Disable();
             FundedShopFounding.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;

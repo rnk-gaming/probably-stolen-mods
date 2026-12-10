@@ -29,6 +29,7 @@ namespace Stacking
             ("variety_one_unit", TextKeys.OptionVarietyOneUnit, TextKeys.OptionVarietyOneUnitDesc),
             ("ignore_stated_wear", TextKeys.OptionIgnoreStatedWear, TextKeys.OptionIgnoreStatedWearDesc),
             ("types_follow_marks", TextKeys.OptionTypesFollowMarks, TextKeys.OptionTypesFollowMarksDesc),
+            ("appraisal_items_apart", TextKeys.OptionAppraisalItemsApart, TextKeys.OptionAppraisalItemsApartDesc),
             ("save_stack_rest", TextKeys.OptionSaveStackRest, TextKeys.OptionSaveStackRestDesc),
             ("stack_use_live_target", TextKeys.OptionStackUseLiveTarget, TextKeys.OptionStackUseLiveTargetDesc),
             ("ignore_phone_order_mark", TextKeys.OptionIgnorePhoneOrderMark, TextKeys.OptionIgnorePhoneOrderMarkDesc),

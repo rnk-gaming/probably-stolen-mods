@@ -32,7 +32,9 @@ namespace Stacking
                 return;
             try
             {
-                if (__result == null || ReferenceEquals(__instance, __result) || !EngineRules.HasState(__instance))
+                if (__instance == null || __result == null || ReferenceEquals(__instance, __result)
+                    || __result.parentInventory != null || __instance.identifier != __result.identifier
+                    || !EngineRules.HasState(__instance))
                     return;
                 EngineRules.CopyUnit(__instance, __result);
             }

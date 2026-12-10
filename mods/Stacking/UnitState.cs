@@ -13,6 +13,7 @@ namespace Stacking
         private readonly bool contents, modSprite;
         private readonly string name, text, description, sprite, atlas;
         private readonly long value, baseValue, lateValue, backupValue;
+        private readonly GridShape shape;
 
         internal UnitState(GameItem item, bool own)
         {
@@ -27,6 +28,7 @@ namespace Stacking
             sprite = item.spritePath;
             atlas = item.spriteAtlasPath;
             modSprite = item.useSpriteFromMod;
+            shape = own ? item.shape?.Clone() : item.shape;
             value = item.unitValue;
             baseValue = item.unitBaseValue;
             lateValue = item.lateUnitValue;
@@ -50,7 +52,7 @@ namespace Stacking
                 return "custom text";
             if (a.description != b.description)
                 return "description";
-            if (a.sprite != b.sprite)
+            if (a.sprite != b.sprite || !SplitLook.SameShape(a.shape, b.shape))
                 return "appearance";
             if (a.value != b.value || a.baseValue != b.baseValue
                 || a.lateValue != b.lateValue || a.backupValue != b.backupValue)
@@ -70,14 +72,12 @@ namespace Stacking
             item.name = name;
             item.customText = text;
             item.shortDescription = description;
-            bool source = item.useSpriteFromMod != modSprite;
-            item.useSpriteFromMod = modSprite;
-            if (source || item.spritePath != sprite || item.spriteAtlasPath != atlas)
-                item.SetSprite(atlas, sprite);
             item.unitValue = value;
             item.unitBaseValue = baseValue;
             item.lateUnitValue = lateValue;
             item.backupUnitValue = backupValue;
+            // Last: the game validates the item when its shape is set, and a fault there costs only the look.
+            SplitLook.Apply(item, modSprite, atlas, sprite, shape);
         }
     }
 }

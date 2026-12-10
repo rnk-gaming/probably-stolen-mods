@@ -40,6 +40,8 @@ namespace Stacking
             ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
             TypeGuard.Reset();
+            AppraisalGuard.Reset();
+            SplitLook.Reset();
             RestGuard.Reset();
             TargetGuard.Reset();
             FaucetGuard.Reset();

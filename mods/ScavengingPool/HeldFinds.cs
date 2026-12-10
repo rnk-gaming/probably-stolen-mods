@@ -71,13 +71,22 @@ namespace ScavengingPool
             }
         }
 
+        // The game places exactly this list next, so it replaces the copy taken after the roll:
+        // a find another mod took out of the list is not held.
+        internal static void CaptureFinal(IEnumerable<object> items)
+        {
+            if (current != null && items != null && !failed)
+                captured = null;
+            Capture(items);
+        }
+
         internal static void Capture(IEnumerable<object> items)
         {
             try
             {
                 if (current == null || items == null || failed)
                     return;
-                // Copy the final list; keep object identity, and never use item equality.
+                // Copy the list handed in; keep object identity, and never use item equality.
                 if (captured == null)
                     captured = new List<object>();
                 // The game supplies a List<GameItem>; indexed access avoids boxing its enumerator.

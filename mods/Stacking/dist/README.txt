@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.15.0
+Off the Books: Stacking 1.15.1
 RnK Gaming
 
 WHAT IT DOES
@@ -19,7 +19,7 @@ HOW TO USE IT
 Drop matching items on each other. They also merge when the game puts an item
 in an inventory that has a matching stack with room.
 Scroll while dragging to change how many units you hold, and split those off.
-With this mod's own stacking, a split unit keeps a picture supplied by another mod.
+A split unit keeps the stack's picture and size.
 Only matching goods merge: name, value, labels and other properties must match.
 Clean and stolen goods stay apart. Different heat or purity stay apart.
 Empty liquid containers of one kind stack, whatever they held.
@@ -138,6 +138,8 @@ Look past a lock mark that is switched off: goods that were in a locked containe
 stack with equal goods once it is unlocked. Goods behind a lock now stay apart.
 An item split off a stack keeps its types: a genuine cigarette pack taken off a stack
 gets back its Luxury Item type when it meets a pack that kept it.
+Keep items for appraisal apart: items a customer brings for appraisal are not put
+in one stack, so each is appraised and paid for on its own.
 Stack goods ordered by phone with the same goods from elsewhere: the combined stack
 keeps the marks of the stack the items were added to. Station Economy pays no
 premium at a tender for goods with the phone-order mark.

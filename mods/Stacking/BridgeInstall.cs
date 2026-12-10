@@ -52,6 +52,7 @@ namespace Stacking
         internal static void TryInstall()
         {
             TypeGuard.TryInstall();
+            AppraisalGuard.TryInstall();
             RestGuard.TryInstall();
             TargetGuard.TryInstall();
             FaucetGuard.TryInstall();

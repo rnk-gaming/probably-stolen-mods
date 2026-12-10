@@ -27,6 +27,16 @@ namespace ScavengingPool
     }
 
     [HarmonyPatch]
+    [HarmonyPriority(Priority.Last)]
+    internal static class CaptureFinalScavengedFindsPatch
+    {
+        private static bool Prepare() => FindProtection.SafeLateCaptureFits();
+        private static MethodBase TargetMethod() => FindProtection.LateLoot;
+        // The game places this same list next; other mods can add finds after the loot roll.
+        private static void Postfix(List<GameItem> __0) => HeldFinds.CaptureFinal(__0);
+    }
+
+    [HarmonyPatch]
     internal static class RetryHeldFindsPatch
     {
         private static bool Prepare() => FindProtection.SafeFits();
