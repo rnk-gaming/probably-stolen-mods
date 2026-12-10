@@ -32,7 +32,7 @@ namespace Stacking
 
         internal static Use Begin(GameItem source)
         {
-            if (InUse(source) || !EngineRules.IsStack(source))
+            if (PackedMaterials.IsPack(source) || InUse(source) || !EngineRules.IsStack(source))
                 return null;
             Use use = new Use
             {

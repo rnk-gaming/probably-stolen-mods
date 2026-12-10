@@ -100,8 +100,7 @@ namespace FaucetUpgrades
     internal static class FaucetWaterPatch
     {
         [HarmonyPrepare] private static bool Prepare() => FaucetShapes.Fits();
-        internal static Func<int> Today = () => NetworkUpgrade.IsUnlocked("RUSTWATER_TAP")
-            ? StoreStation.Instance.todayRustwaterPurity : StoreStation.Instance.todayGutterflowPurity;
+        internal static Func<int> Today = FaucetSource.Today;
         internal static bool Signature(bool range, int low, int high, int today) =>
             range && low == today && high == today;
 

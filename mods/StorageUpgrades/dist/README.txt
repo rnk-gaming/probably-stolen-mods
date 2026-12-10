@@ -1,4 +1,4 @@
-Off the Books: Storage Upgrades 1.7.0
+Off the Books: Storage Upgrades 1.7.1
 
 WHAT IT DOES
 You enlarge containers you own by dropping upgrade material on them: Metal Ingots on

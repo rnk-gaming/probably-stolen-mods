@@ -8,15 +8,26 @@ namespace Stacking
     // Independent shape checks and installation for exchange and counter barters.
     internal static partial class BarterGuard
     {
-        internal static Func<MemberInfo[]> FindExchange = () => new MemberInfo[]
+        internal static Func<MemberInfo[]> FindExchange = ExchangeMembers;
+
+        private static MemberInfo[] ExchangeMembers()
         {
-            AccessTools.Method(typeof(ExchangeBarter), "IsRequiredItemPresent", Type.EmptyTypes),
-            AccessTools.Method(typeof(ExchangeBarter), "Accept", Type.EmptyTypes),
+            MethodInfo can = AccessTools.Method(typeof(ExchangeBarter), "CanPay");
+            MethodInfo take = AccessTools.Method(typeof(ExchangeBarter), "TryAccept");
+            bool modern = can != null || take != null;
+            if (modern && !(Method(can, typeof(bool), true, typeof(bool))
+                && Method(take, typeof(bool), true, typeof(bool))))
+                return null;
+            return new MemberInfo[]
+            {
+            modern ? can : AccessTools.Method(typeof(ExchangeBarter), "IsRequiredItemPresent", Type.EmptyTypes),
+            modern ? take : AccessTools.Method(typeof(ExchangeBarter), "Accept", Type.EmptyTypes),
             AccessTools.Field(typeof(ExchangeBarter), "conditions"),
             AccessTools.Field(typeof(ExchangeBarter), "currentBarterCounter"),
             AccessTools.Field(typeof(ExchangeBarter), "onAccept"), ValidMethod(),
             AccessTools.Property(typeof(EmporiumEntry), "trashcan"), ChildrenMethod(), SplitMethod()
-        };
+            };
+        }
         internal static Func<MemberInfo[]> FindOffer = () => new MemberInfo[]
         {
             AccessTools.Method(typeof(BarterOffer), "IsConditionAcceptabled", Type.EmptyTypes),
@@ -35,7 +46,8 @@ namespace Stacking
             AccessTools.Method(typeof(GameItem), "GetSplitItem", new[] { typeof(int) });
         private static MethodInfo ChildrenMethod() => AccessTools.Method(typeof(GraphUtils), "FindAllChildrenType");
         private static bool Method(MemberInfo member, Type result, bool isPublic, params Type[] types) =>
-            PatchSupport.MethodFits(member as MethodInfo, result, false, isPublic, types);
+            member is MethodInfo method && !method.IsGenericMethod && method.DeclaringType?.IsGenericType != true
+            && PatchSupport.MethodFits(method, result, false, isPublic, types);
         private static bool Field(MemberInfo member, Type type) => member is FieldInfo f && f.IsPublic && !f.IsStatic
             && !f.IsInitOnly && !f.IsLiteral && f.FieldType == type;
         private static bool Trash(MemberInfo member) => member is PropertyInfo p && p.PropertyType == typeof(GameItem)
@@ -60,10 +72,12 @@ namespace Stacking
         }
 
         internal static bool ExchangeFits(MemberInfo[] m) => m != null && m.Length == 9
-            && Method(m[0], typeof(bool), true) && Method(m[1], typeof(void), true)
+            && ((Method(m[0], typeof(bool), true) && Method(m[1], typeof(void), true)) || ModernExchangeFits(m))
             && Field(m[2], typeof(List<BarterCondition>)) && Field(m[3], typeof(int))
             && Field(m[4], typeof(Action<List<GameItem>>)) && Method(m[5], typeof(bool), true, typeof(GameItem))
             && Trash(m[6]) && Children(m[7]) && Method(m[8], typeof(GameItem), true, typeof(int));
+        private static bool ModernExchangeFits(MemberInfo[] m) =>
+            Method(m[0], typeof(bool), true, typeof(bool)) && Method(m[1], typeof(bool), true, typeof(bool));
         internal static bool OfferFits(MemberInfo[] m) => m != null && m.Length == 8
             && Method(m[0], typeof(bool), true) && Method(m[1], typeof(void), true)
             && Field(m[2], typeof(List<BarterCondition>)) && Field(m[3], typeof(bool))
@@ -98,6 +112,12 @@ namespace Stacking
                 if (!(exchange ? ExchangeFits(members) : OfferFits(members)))
                     throw new InvalidOperationException("Unexpected game shape.");
                 harmony = new Harmony(Bridge.HarmonyId);
+                if (exchange && ModernExchangeFits(members))
+                {
+                    InstallModern(harmony, members, patches);
+                    ExchangeInstalled = true;
+                    return;
+                }
                 MethodInfo can = exchange ? AccessTools.Method(typeof(BarterGuard), nameof(ExchangeCan))
                     : AccessTools.Method(typeof(BarterGuard), nameof(OfferCan));
                 MethodInfo take = exchange ? AccessTools.Method(typeof(BarterGuard), nameof(ExchangeTake))

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Mod id | `rnk.perks` |
-| Version | 0.4.4 |
+| Version | 0.4.5 |
 | Needs | Nothing. |
 
 ## What you get

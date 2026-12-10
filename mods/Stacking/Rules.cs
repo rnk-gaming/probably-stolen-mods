@@ -59,7 +59,8 @@ namespace Stacking
         }
 
         internal static readonly string[] Categories =
-            { "ACCESS_CARD", "AMMUNITION", "MEDICAL", "FOOD", "HOUSEHOLD_GOOD", "SUBSTANCE", "MATERIAL", "other" };
+            { "ACCESS_CARD", "AMMUNITION", "MEDICAL", "FOOD", "HOUSEHOLD_GOOD", "SUBSTANCE", "MATERIAL",
+                "packed_materials", "other" };
 
         internal static string Category(IList<string> types)
         {
@@ -75,6 +76,7 @@ namespace Stacking
             switch (category)
             {
                 case "MATERIAL":
+                case "packed_materials":
                     return 20;
                 case "AMMUNITION":
                     return 50;

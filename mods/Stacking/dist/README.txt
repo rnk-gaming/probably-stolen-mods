@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.15.1
+Off the Books: Stacking 1.16.0
 RnK Gaming
 
 WHAT IT DOES
@@ -102,6 +102,7 @@ seller's stated wear matches the real wear or is missing. This includes empty fi
 Stack empty bottles: empty liquid containers of one kind stack, whatever they held.
 A container with anything in it is compared as before. Name, value and other
 properties must still match. This setting applies with either stacking engine.
+Stack full packs of materials: full packs (20 units) of the same material stack, with a separate stack limit.
 Stack limit: access cards, and one setting for each other kind of goods: the most
 units one stack may hold, from 1 to 99. The defaults are access cards 10, ammunition
 50, medical 10, food 10, household goods 10, substances 10, materials 20 and other
@@ -169,12 +170,12 @@ Station Economy's "item operations" must be on when it starts for its stacking
 to work. If that setting was off, turn it on and restart.
 
 WHAT IT CHANGES IN YOUR SAVE
-It adds no data of its own. A stack is an item with a count above one, and that
+A pack held for lack of room is kept with your save. A stack is an item with a count above one, and that
 count is saved. Stacks made by Item Stacks keep working. The mod has its own
 settings; settings of Item Stacks are not carried over.
 
 REMOVING IT
-Split every stack into single items, save, then switch the mod off or remove it.
+Split every stack, including stacks of packs, into single items, save, then switch the mod off or remove it.
 Without a stacking mod, saved stacks keep their count but the game values and
 uses a stack as one item. That can lose goods. With Station Economy still running,
 its rules continue to apply; move stacks out of the places this mod added first.

@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.13.0
+Off the Books: Shopkeeping Suite 0.13.1
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on

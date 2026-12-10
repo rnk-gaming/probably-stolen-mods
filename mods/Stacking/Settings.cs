@@ -9,6 +9,7 @@ namespace Stacking
         private static readonly (string Key, string Label, string Tip)[] switchDefinitions =
         {
             ("enabled", TextKeys.OptionEnabled, TextKeys.OptionEnabledDesc),
+            ("packed_materials", TextKeys.OptionPackedMaterials, TextKeys.OptionPackedMaterialsDesc),
             ("showcase_stack_value", TextKeys.OptionShowcaseStackValue, TextKeys.OptionShowcaseStackValueDesc),
             ("smuggler_bays", TextKeys.OptionSmugglerBays, TextKeys.OptionSmugglerBaysDesc),
             ("machine_bays", TextKeys.OptionMachineBays, TextKeys.OptionMachineBaysDesc),
@@ -58,6 +59,7 @@ namespace Stacking
                 { "HOUSEHOLD_GOOD", TextKeys.CategoryHouseholdGood },
                 { "SUBSTANCE", TextKeys.CategorySubstance },
                 { "MATERIAL", TextKeys.CategoryMaterial },
+                { "packed_materials", TextKeys.CategoryPackedMaterials },
                 { "other", TextKeys.CategoryOther }
             };
             foreach (string category in Rules.Categories)

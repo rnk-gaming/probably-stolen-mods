@@ -1,4 +1,4 @@
-Off the Books: Perks 0.4.4
+Off the Books: Perks 0.4.5
 
 WHAT IT DOES
 It adds 29 starting perks to the new-game screen: trading, customers, appraisal,

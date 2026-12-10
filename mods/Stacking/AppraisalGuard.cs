@@ -62,7 +62,11 @@ namespace Stacking
         {
             try
             {
-                if (!__result || !Installed || !Bridge.On() || !Bridge.Switch("appraisal_items_apart"))
+                if (!__result || !Installed || !Bridge.On())
+                    return;
+                if (!PackedMaterials.Pair(__0, __1))
+                    __result = false;
+                if (!__result || !Bridge.Switch("appraisal_items_apart"))
                     return;
                 if ((!ReferenceEquals(__0, null) && Bridge.TagOn(__0.state, "APPRAISAL_ITEM"))
                     || (!ReferenceEquals(__1, null) && Bridge.TagOn(__1.state, "APPRAISAL_ITEM")))

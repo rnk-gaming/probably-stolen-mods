@@ -42,6 +42,7 @@ namespace Stacking
             TypeGuard.Reset();
             AppraisalGuard.Reset();
             SplitLook.Reset();
+            PackedMaterials.Reset();
             RestGuard.Reset();
             TargetGuard.Reset();
             FaucetGuard.Reset();
@@ -138,13 +139,14 @@ namespace Stacking
         {
             try
             {
+                PackedMaterials.Capacity(item, slot, ref result);
                 if (!On() || item == null || slot == null || slot.inventory == null
                     || HasOwnRule(item) || !OkHolder(slot.inventory))
                     return;
                 GameItem target = slot.targetItem;
                 if (target != null && HasOwnRule(target))
                     return;
-                string category = Rules.Category(item.itemTypes);
+                string category = PackedMaterials.LimitCategory(item);
                 bool backpack = IsBackpack(slot.inventory);
                 bool needsUpgrade = backpack && Switch("backpack_needs_upgrade");
                 int limit = backpack
@@ -163,6 +165,11 @@ namespace Stacking
         {
             try
             {
+                if (!request && BarterGuard.PaymentRefuses(item))
+                {
+                    result = false;
+                    return;
+                }
                 if (request && RequestGuard.Bypass)
                     return;
                 if (!request && BarterGuard.Bypass)
