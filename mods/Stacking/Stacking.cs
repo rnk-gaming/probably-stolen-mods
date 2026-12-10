@@ -6,7 +6,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.15.1";
+        internal const string Version = "1.16.0";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -52,9 +52,13 @@ namespace Stacking
             Bridge.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Runtime.Start;
+            ModHook.OnGameLoadedLate -= PackedMaterials.LoadHeld;
+            ModHook.OnNewGameStarted -= PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate -= Tooltip;
             ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly += Runtime.Start;
+            ModHook.OnGameLoadedLate += PackedMaterials.LoadHeld;
+            ModHook.OnNewGameStarted += PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate += Tooltip;
             Bridge.TryInstall();
         }
@@ -66,6 +70,8 @@ namespace Stacking
             EconomyStackingNote.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Runtime.Start;
+            ModHook.OnGameLoadedLate -= PackedMaterials.LoadHeld;
+            ModHook.OnNewGameStarted -= PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate -= Tooltip;
             Runtime.Mode = StackMode.Pending;
             Bridge.Reset(); // The loader removes all patches under HarmonyId afterwards.

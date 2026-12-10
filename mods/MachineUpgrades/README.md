@@ -7,7 +7,7 @@ Upgrade the following machines. Drag materials onto a machine, the way you alrea
 | | |
 |---|---|
 | Mod id | `rnk.machine-upgrades` |
-| Version | 3.4.0 |
+| Version | 3.4.1 |
 | Needs | Nothing. Skips the Integrated Farm of Probably a Farm Story when that mod runs. |
 
 ## What you get

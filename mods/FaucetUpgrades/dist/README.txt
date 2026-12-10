@@ -1,4 +1,4 @@
-Off the Books: Faucet Upgrades 0.2.1
+Off the Books: Faucet Upgrades 0.2.2
 
 WHAT IT DOES
 Upgrades the faucet in your shop. You add a pre-filter, filters, a UV lamp and tanks,

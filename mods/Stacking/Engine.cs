@@ -52,7 +52,7 @@ namespace Stacking
             try
             {
                 if (!On || a == null || b == null || a.identifier != b.identifier || ReferenceEquals(a, b)
-                    || !CanStack(a, true) || !CanStack(b, true))
+                    || !CanStack(a, true) || !CanStack(b, true) || !PackedMaterials.Pair(a, b))
                     return false;
                 if (!GeneralHelper.IsItemOwned(a) || !GeneralHelper.IsItemOwned(b))
                 {
@@ -87,7 +87,7 @@ namespace Stacking
             {
                 if (!On || !IsStackable(item) || !HoldsStacks(inventory))
                     return 1;
-                int limit = Bridge.Setting(Rules.Category(item.itemTypes));
+                int limit = Bridge.Setting(PackedMaterials.LimitCategory(item));
                 if (!Bridge.IsBackpack(inventory))
                     return Rules.Limit(limit, false, 5);
                 bool needs = Bridge.Switch("backpack_needs_upgrade");

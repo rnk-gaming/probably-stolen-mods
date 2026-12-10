@@ -2,7 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>FarmStoryTweaks</AssemblyName>
-    <Version>3.4.0</Version>
+    <Version>3.4.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />

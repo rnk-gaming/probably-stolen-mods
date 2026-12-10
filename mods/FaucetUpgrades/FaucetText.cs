@@ -7,7 +7,7 @@ namespace FaucetUpgrades
 {
     internal static class FaucetText
     {
-        internal static Func<bool> RustUnlocked = () => NetworkUpgrade.IsUnlocked("RUSTWATER_TAP");
+        internal static Func<bool> RustSelected = () => FaucetSource.Rust;
         internal static Func<int> RustPurity = () => StoreStation.Instance.todayRustwaterPurity;
         internal static Action<RichTextBuilder, string> Line =
             (builder, text) => builder.AddLine(text, true, RenderHandler.ColorPalette.LightCyan);
@@ -58,7 +58,7 @@ namespace FaucetUpgrades
             bool changing = false;
             try
             {
-                bool rust = RustUnlocked();
+                bool rust = RustSelected();
                 int purity = 0;
                 if (rust)
                 {

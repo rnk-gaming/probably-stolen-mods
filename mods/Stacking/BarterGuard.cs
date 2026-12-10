@@ -48,6 +48,10 @@ namespace Stacking
         {
             ExchangeInstalled = OfferInstalled = exchangeFailed = offerFailed = taking = false;
             checking = 0;
+            payment = null;
+            canPay = null;
+            paymentSearch = null;
+            paymentWired = false;
             stopped = new ConditionalWeakTable<object, object>();
             reported.Clear();
         }

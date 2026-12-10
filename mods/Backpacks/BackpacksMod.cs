@@ -5,7 +5,7 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.9.0";
+        internal const string Version = "1.9.1";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {

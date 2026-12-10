@@ -74,6 +74,8 @@ namespace Stacking
         {
             if (item == null || item.identifier == null)
                 return false;
+            if (!PackedMaterials.CanStack(item))
+                return false;
             string reason;
             try
             {
@@ -81,7 +83,7 @@ namespace Stacking
                     || !attached.TryGetValue(item, out Eligibility eligibility))
                     return false;
                 reason = Refusal(item);
-                if (reason == null && !Ids.Contains(item.identifier) && !IsCard(item)
+                if (reason == null && !PackedMaterials.IsPack(item) && !Ids.Contains(item.identifier) && !IsCard(item)
                     && !Listed(Runtime.Items("extra_items"), item.identifier))
                     reason = eligibility.Reason;
                 // An inventory may be added after creation. Search at merge time,

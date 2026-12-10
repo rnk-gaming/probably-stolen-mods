@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+
+namespace Stacking
+{
+    // Counts belong to the item object, not to each member of a stack.
+    internal static partial class PackedMaterials
+    {
+        internal const string Tag = "COMPACTED_MATERIAL_TAG";
+        internal const string CountTag = "COMPACTED_MATERIAL_COUNT_INT";
+        internal const string Category = "packed_materials";
+        internal static bool Installed;
+        internal static Func<GameInventory, GameItem, bool> Place = PlaceSeparate;
+        [ThreadStatic] private static GameItem placing;
+        [ThreadStatic] private static int extractionDepth;
+        [ThreadStatic] private static PackChange current;
+        private static readonly List<HeldPack> held = new List<HeldPack>();
+        private static bool returning;
+        internal static bool Extracting => extractionDepth > 0;
+
+        private sealed class HeldPack
+        {
+            internal GameItem Item;
+            internal GameInventory Home;
+        }
+
+        internal sealed class PackChange
+        {
+            internal int ExtractionDepth;
+            internal GameItem Original, Changed;
+            internal PackChange Outer;
+        }
+
+        private static bool Busy(GameItem item)
+        {
+            if (item == null)
+                return false;
+            for (PackChange change = current; change != null; change = change.Outer)
+                if (ReferenceEquals(item, change.Original) || ReferenceEquals(item, change.Changed))
+                    return true;
+            return false;
+        }
+
+        internal static bool IsPack(GameItem item) => item != null && Bridge.TagOn(item.state, Tag);
+
+        private static bool Full(GameItem item) => IsPack(item)
+            && EngineRules.ComparisonTag(item.state, CountTag)?.GetInt() == 20;
+
+        internal static bool CanStack(GameItem item) => !IsPack(item)
+            || (Installed && Bridge.Active && Bridge.Switch("enabled") && Bridge.Switch(Category) && Full(item));
+
+        internal static string LimitCategory(GameItem item) => IsPack(item) ? Category : Rules.Category(item.itemTypes);
+
+        internal static bool Pair(GameItem a, GameItem b)
+        {
+            if (Extracting || Busy(a) || Busy(b)
+                || (placing != null && (ReferenceEquals(a, placing) || ReferenceEquals(b, placing))))
+                return false;
+            if (!IsPack(a) && !IsPack(b))
+                return true;
+            return CanStack(a) && CanStack(b) && Full(a) && Full(b)
+                && EngineRules.Difference(a, b) == null;
+        }
+
+        // The game's MayStack is also where Economy adds its stacking answer.
+        internal static void MayStackPostfix(GameItem __instance, GameItem __0, ref bool __result)
+        {
+            try
+            {
+                if (__result && Bridge.Active && !Pair(__instance, __0))
+                    __result = false;
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("checking material packs", error);
+            }
+        }
+
+        internal static void Capacity(GameItem item, SlotMarker slot, ref int result)
+        {
+            ReturnHeld();
+            if (!Bridge.Active || item == null || slot?.inventory == null)
+                return;
+            if (Extracting)
+                result = Math.Min(result, slot.targetItem == null ? 1 : 0);
+            if (IsPack(item))
+            {
+                if (!CanStack(item) || !EngineRules.HoldsStacks(slot.inventory))
+                    result = Math.Min(result, slot.targetItem == null ? 1 : 0);
+                else
+                    result = Rules.Clamp(result, Bridge.Setting(Category),
+                        slot.targetItem?.unitCount ?? 0, slot.targetItem == null);
+            }
+        }
+
+        private static bool ChangePrefix(MethodBase __originalMethod, object[] __args, out PackChange __state)
+        {
+            __state = null;
+            try
+            {
+                __state = new PackChange { ExtractionDepth = extractionDepth, Outer = current };
+                if (!Installed)
+                    return true;
+                ReturnHeld();
+                if (__originalMethod.Name == "TakeOneOut")
+                {
+                    if (Extracting)
+                        return false;
+                    extractionDepth++;
+                }
+                int index = __originalMethod.Name == "TakeIn" || __originalMethod.Name == "AddLooseTo" ? 1 : 0;
+                GameItem pack = __args[index] as GameItem;
+                if (!IsPack(pack))
+                    return true;
+                if (__originalMethod.Name == "AddLooseTo" && Full(pack))
+                    return true;
+                __state.Original = __state.Changed = pack;
+                current = __state;
+                if (pack.unitCount > 1)
+                {
+                    GameItem single = Separate(pack, __originalMethod.Name == "ConsumeUnit");
+                    if (single == null)
+                        return false;
+                    __args[index] = single;
+                    __state.Changed = single;
+                }
+                return true;
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("separating a material pack before use", error);
+                // Continuing here would apply the change to the shared count.
+                return false;
+            }
+        }
+
+        // A void finalizer restores nested state and leaves the game's exception intact.
+        private static void ChangeFinalizer(PackChange __state)
+        {
+            if (__state == null)
+                return;
+            extractionDepth = __state.ExtractionDepth;
+            current = __state.Outer;
+            if (IsHeld(__state.Changed))
+                RememberHeld();
+        }
+
+        private static GameItem Separate(GameItem stack, bool consume)
+        {
+            int count = stack.unitCount;
+            var before = new UnitState(stack, true);
+            GameItem single = null, outer = placing;
+            try
+            {
+                single = OneUnit.Split(stack, 1);
+                if (single == null || ReferenceEquals(single, stack) || single.parentInventory != null
+                    || single.unitCount != 1 || stack.unitCount != count - 1 || single.identifier != stack.identifier)
+                    throw new InvalidOperationException("A material pack split did not preserve its units.");
+                before.Apply(single);
+                placing = single;
+                if (Place(stack.parentInventory, single) && single.parentInventory != null)
+                {
+                    Runtime.Redraw(stack);
+                    return single;
+                }
+                if (consume)
+                {
+                    // ConsumeInput has already credited the machine. It ignores the
+                    // ConsumeUnit result, so refusing here would give a free unit.
+                    held.Add(new HeldPack { Item = single, Home = stack.parentInventory });
+                    ReportHeld(stack);
+                    return single;
+                }
+                return null;
+            }
+            finally
+            {
+                placing = outer;
+                // Placement is non-destructive. No room means no change, with the
+                // untouched unit returned rather than discarded by the shop spill.
+                if (single == null || ReferenceEquals(single, stack)
+                    || (single.parentInventory == null && !IsHeld(single)))
+                {
+                    if (single != null && !ReferenceEquals(single, stack))
+                        single.unitCount = 0;
+                    stack.unitCount = count;
+                }
+            }
+        }
+
+        private static bool DestroyPrefix(GameItemElement __instance) =>
+            (!ReferenceEquals(__instance, placing) && !IsHeld(__instance)) || __instance.parentInventory != null;
+
+        private static bool IsHeld(GameItem item)
+        {
+            foreach (HeldPack pack in held)
+                if (ReferenceEquals(pack.Item, item))
+                    return true;
+            return false;
+        }
+
+        private static void ReportHeld(GameItem stack)
+        {
+            try
+            {
+                Bridge.Report("held material pack", "a machine used one unit from a stack of packs with no room "
+                    + "for the changed pack; its remaining units are held until a place is available.");
+            }
+            catch (Exception error) { Bridge.Fault("reporting a held material pack", error); }
+            try
+            { Runtime.Redraw(stack); }
+            catch (Exception error) { Bridge.Fault("redrawing a stack after machine input", error); }
+        }
+
+        private static void ReturnHeld()
+        {
+            if (returning || archiving || held.Count == 0)
+                return;
+            GameItem outer = placing;
+            int before = held.Count;
+            returning = true;
+            try
+            {
+                for (int i = held.Count - 1; i >= 0; i--)
+                {
+                    HeldPack pack = held[i];
+                    placing = pack.Item;
+                    if (pack.Item.parentInventory != null || (Place(pack.Home, pack.Item)
+                        && pack.Item.parentInventory != null))
+                        held.RemoveAt(i);
+                }
+            }
+            catch (Exception error) { Bridge.Fault("placing a held material pack", error); }
+            finally
+            {
+                placing = outer;
+                returning = false;
+                if (held.Count != before)
+                    RememberHeld();
+            }
+        }
+
+        private static bool PlaceSeparate(GameInventory home, GameItem item)
+        {
+            // Use the game's own spill, including hoppers. DestroyPrefix keeps an
+            // unplaced split alive so Separate can return it when every place is full.
+            if (home == null)
+                GraphUtils.EmporiumTryAdd(item);
+            else
+                GraphUtils.EmporiumTryAdd(home, item);
+            return item.parentInventory != null;
+        }
+    }
+}

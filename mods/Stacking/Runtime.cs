@@ -36,8 +36,11 @@ namespace Stacking
             {
                 Bridge.TryInstall();
                 Mode = Decide(Bridge.Running(), Bridge.Installed, GameShape.Ready);
+                PackedMaterials.TryInstall();
                 if (Mode != StackMode.Blocked)
+                {
                     SplitLook.TryInstall();
+                }
                 EconomySwitchGuard.TryInstall();
                 ConfirmationGuard.TryInstall();
                 ShowcaseGuard.TryInstall();

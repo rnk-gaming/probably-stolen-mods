@@ -87,7 +87,7 @@ namespace FaucetUpgrades
                 Active = true;
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.2.1: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.2.2: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });
@@ -185,7 +185,13 @@ namespace FaucetUpgrades
         internal static void Unlocked(string id)
         {
             if (id == "GUTTERFLOW_TAP" || id == "RUSTWATER_TAP")
-                Guard("tap research", Attach);
+            {
+                Guard("tap research", () =>
+                {
+                    Attach();
+                    Current?.Refresh();
+                });
+            }
             if (id?.StartsWith(FaucetMod.Id + ".level", StringComparison.Ordinal) == true)
                 Guard("faucet research", () =>
                 {
@@ -193,6 +199,14 @@ namespace FaucetUpgrades
                     Current?.RefreshUpgradeTooltip();
                 });
         }
+
+        internal static void WaterChanged() => Guard("faucet water switch", () =>
+        {
+            if (!Running || Current == null)
+                return;
+            Tooltip(Current.Faucet);
+            Current.Refresh();
+        });
 
         internal static void Leaving() => Guard("leaving faucet", () => Current?.Hide());
         internal static void Night() => Guard("faucet night", () =>

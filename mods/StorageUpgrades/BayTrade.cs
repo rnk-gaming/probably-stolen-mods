@@ -45,8 +45,9 @@ namespace StorageUpgrades
             MethodInfo accept = acceptTarget;
             if (Harmony.GetPatchInfo(accept)?.Owners.Contains(Owner) == true)
                 return;
-            harmony.Patch(accept, prefix: new HarmonyMethod(typeof(Hooks), nameof(Hooks.Prefix)),
-                postfix: new HarmonyMethod(typeof(Hooks), nameof(Hooks.Postfix)));
+            harmony.Patch(accept,
+                prefix: new HarmonyMethod(typeof(Hooks), modern ? nameof(Hooks.TryPrefix) : nameof(Hooks.Prefix)),
+                postfix: new HarmonyMethod(typeof(Hooks), modern ? nameof(Hooks.TryPostfix) : nameof(Hooks.Postfix)));
         }
 
         internal static void Disable()
@@ -58,14 +59,28 @@ namespace StorageUpgrades
         internal static class Hooks
         {
             internal static Func<ExchangeBarter, bool> CanAccept = barter => barter.CanAccept();
+            internal static Func<ExchangeBarter, bool, bool> CanPay;
 
-            internal static void Prefix(ExchangeBarter __instance, out State __state)
+            internal static void TryPrefix(ExchangeBarter __instance, bool __0, out State __state) =>
+                Capture(__instance, true, __0, out __state);
+
+            internal static void TryPostfix(bool __result, State __state)
+            {
+                if (__result)
+                    Postfix(__state);
+            }
+
+            internal static void Prefix(ExchangeBarter __instance, out State __state) =>
+                Capture(__instance, false, false, out __state);
+
+            private static void Capture(ExchangeBarter barter, bool useCanPay, bool wildcard, out State __state)
             {
                 __state = null;
                 try
                 {
-                    if (!Active || !Storage.Switch("storage_enabled") || __instance == null
-                        || __instance.identifier != "smuggler_barter" || !CanAccept(__instance))
+                    if (!Active || !Storage.Switch("storage_enabled") || barter == null
+                        || barter.identifier != "smuggler_barter"
+                        || !(useCanPay ? CanPay(barter, wildcard) : CanAccept(barter)))
                         return;
                     List<GameItem> buffer = Buffer();
                     if (buffer == null)

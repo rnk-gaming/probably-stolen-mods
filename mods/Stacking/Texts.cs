@@ -1,6 +1,6 @@
 namespace Stacking
 {
-    // Every player text is in dist/Localization/en.csv. Existing keys stay stable for translators.
+    // Localization/en.csv is the source table; dist/ keeps the last released text snapshot.
     internal static class TextKeys
     {
         internal const string OptionsTitle = "options_title";
@@ -8,6 +8,9 @@ namespace Stacking
         internal const string SectionLimits = "section_limits";
         internal const string OptionEnabled = "option_enabled";
         internal const string OptionEnabledDesc = "option_enabled_desc";
+        internal const string OptionPackedMaterials = "option_packed_materials";
+        internal const string OptionPackedMaterialsDesc = "option_packed_materials_desc";
+        internal const string CategoryPackedMaterials = "category_packed_materials";
         internal const string OptionEconomyStacking = "option_economy_stacking";
         internal const string OptionEconomyStackingDesc = "option_economy_stacking_desc";
         internal const string EconomyStackingNoteTitle = "economy_stacking_note_title";

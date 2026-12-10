@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.9.0
+Off the Books: Backpacks 1.9.1
 
 WHAT IT DOES
 You upgrade your backpacks by dropping materials on them: more rows, more columns,

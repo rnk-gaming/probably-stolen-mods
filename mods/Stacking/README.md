@@ -7,7 +7,7 @@ Matching goods stack in one slot, with a limit for each kind.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.15.1 |
+| Version | 1.16.0 |
 | Needs | Nothing. Works with Station Economy when it runs. |
 
 ## What you get
@@ -30,11 +30,11 @@ Matching goods stack in one slot, with a limit for each kind.
 
 ## Options
 
-In the Mods list and in Options, under **Off the Books: Stacking**. Category limits run from 1 to 99 and apply to food, ammunition, household goods, substances and other items as well. Choose where stacking is allowed. Extra items override the usual item refusals; containers and items with contents are still refused. Extra items can use this mod's rule alongside an existing stack rule. Excluded items form no new stacks and take no more units, including items on the extra list. These two lists apply when [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344) is not running.
+In the Mods list and in Options, under **Off the Books: Stacking**. Category limits run from 1 to 99 and apply to food, ammunition, household goods, substances and other items as well. Choose where stacking is allowed. Stack full packs of materials: full packs (20 units) of the same material stack, with a separate stack limit. Extra items override the usual item refusals; containers and items with contents are still refused. Extra items can use this mod's rule alongside an existing stack rule. Excluded items form no new stacks and take no more units, including items on the extra list. These two lists apply when [Station Economy](https://steamcommunity.com/sharedfiles/filedetails/?id=3838352344) is not running.
 
 ## Good to know
 
-- Split your stacks before you remove the mod. Without it a stack is one item.
+- Split your stacks, including stacks of packs, before you switch off or remove the mod. Without it a stack is one item.
 - It works alone. With Station Economy it lets that mod do the stacking and adds its own places and limits.
 - Apart from Station Economy, run one stacking mod at a time.
 

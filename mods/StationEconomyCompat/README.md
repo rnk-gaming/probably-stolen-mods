@@ -7,7 +7,7 @@ A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/
 | | |
 |---|---|
 | Mod id | `rnk.station-economy-compat` |
-| Version | 2.9.8 |
+| Version | 2.9.9 |
 | Needs | Station Economy. |
 
 ## What you get

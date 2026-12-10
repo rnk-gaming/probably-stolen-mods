@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using LocalMods;
 using UnityEngine;
 
-[assembly: AssemblyVersion("2.4.5.0")]
+[assembly: AssemblyVersion("2.4.6.0")]
 
 namespace ScavengingPool
 {
