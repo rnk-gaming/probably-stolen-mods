@@ -11,6 +11,8 @@ namespace MachineUpgrades
         internal const string Section = "section_machine_upgrades";
         internal const string StackSteps = "option_stack_steps";
         internal const string StackStepsTip = "option_stack_steps_desc";
+        internal const string NativeSteps = "option_native_compacted_steps";
+        internal const string NativeStepsTip = "option_native_compacted_steps_desc";
         internal const string CageBars = "option_cage_reinforced_bars";
         internal const string CageBarsTip = "option_cage_reinforced_bars_desc";
         internal const string ReinforcedBars = "effect_reinforced_bars";
@@ -38,6 +40,7 @@ namespace MachineUpgrades
         internal const string StorageRowsPower = "tooltip_storage_rows_power";
         internal const string SpareMachine = "tooltip_spare_machine";
         internal const string Hydroponic = "tooltip_hydroponic";
+        internal const string Recycler = "tooltip_recycler";
     }
 
     internal static partial class Upgrades
@@ -79,6 +82,8 @@ namespace MachineUpgrades
                 lines.Add(TextTable.Get(TextKeys.SpareMachine));
             if (item.identifier == Hydroponic)
                 lines.Add(TextTable.Get(TextKeys.Hydroponic));
+            if (item.identifier == Recycler)
+                lines.Add(TextTable.Get(TextKeys.Recycler));
             return lines;
         }
 

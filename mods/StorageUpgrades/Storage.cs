@@ -32,9 +32,10 @@ namespace LocalMods
         private static bool On(string id) => Switch("storage_enabled")
             && (StorageRules.Bays.ContainsKey(id) || Switch(id == "beerCase" ? "beer_case_enabled" : "crates_enabled"));
 
-        private static StorageSize Current(GameItem item)
+        private static StorageSize Current(GameItem item) => Current(Sizes(item));
+
+        private static StorageSize Current(int[][] pages)
         {
-            int[][] pages = Sizes(item);
             if (pages == null || pages.Length == 0)
                 return default;
             int width = 0, height = 0;

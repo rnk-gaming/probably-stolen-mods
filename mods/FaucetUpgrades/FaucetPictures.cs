@@ -157,5 +157,16 @@ namespace FaucetUpgrades
                 Redraw(faucet);
             }
         }
+
+        internal void Forget()
+        {
+            // The callback is a managed field; removing it needs no live sprite or element.
+            if (FaucetShapes.PictureFits() && ReferenceEquals(faucet.getItemSpriteModifierForItemFunc, callback))
+                faucet.getItemSpriteModifierForItemFunc = null;
+            ready.Clear();
+            level = -1;
+            lamp = default;
+            shown = false;
+        }
     }
 }

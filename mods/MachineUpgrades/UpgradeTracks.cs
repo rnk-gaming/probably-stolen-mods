@@ -32,6 +32,8 @@ namespace MachineUpgrades
     {
         internal const string Furnace = "furnace";
         internal const string Printer = "printer";
+        internal const string Recycler = "recycler";
+        internal const string Deconstructor = "deconstructor";
         internal const string Hydroponic = "hydroponic";
         internal const string MoistureFarm = "moisture_farm";
         internal const string WaterPurifier = "water_purifier";
@@ -78,6 +80,24 @@ namespace MachineUpgrades
                     Efficiency40(),
                     new Track(Effect.Performance, Wire, WireName, 20, 5),
                     new Track(Effect.Quality, "gun_part", "item_gun_part_name", 25, 4),
+                }
+            },
+            {
+                Recycler, new[]
+                {
+                    new Track(Effect.Storage, Ingot, IngotName, 7),
+                    Efficiency40(),
+                    new Track(Effect.Performance, Wire, WireName, 8, 25),
+                    new Track(Effect.Quality, "glass_cullet", "item_glass_cullet_name", 20, 5),
+                }
+            },
+            {
+                Deconstructor, new[]
+                {
+                    new Track(Effect.Storage, Ingot, IngotName, 8),
+                    Efficiency40(),
+                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    new Track(Effect.Quality, "module_extractor", "item_module_extractor_name", 20, 10),
                 }
             },
             {

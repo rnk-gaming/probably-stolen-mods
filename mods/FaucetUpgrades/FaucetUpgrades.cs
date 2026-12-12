@@ -4,8 +4,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using LocalMods;
 
-[assembly: AssemblyVersion("0.2.2.0")]
-[assembly: AssemblyFileVersion("0.2.2.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyFileVersion("0.3.0.0")]
 [assembly: InternalsVisibleTo("Harness")]
 
 namespace FaucetUpgrades
@@ -21,6 +21,7 @@ namespace FaucetUpgrades
         internal static Action<string, string> RegisterTakeOut = RegisterRemoval;
         private static readonly HashSet<string> reported = new HashSet<string>();
         private static readonly Action<string, Exception> writeFault = GameFault;
+        internal static long Faults;
 
         internal static void ResetFaults()
         {
@@ -36,8 +37,12 @@ namespace FaucetUpgrades
             catch (Exception) { }
         }
 
-        internal static void Fault(string where, Exception error) =>
+        internal static void Fault(string where, Exception error)
+        {
+            unchecked
+            { Faults++; }
             FaultGuard.Report(reported, where, writeFault, error);
+        }
 
         public void Init(ModManifest manifest)
         {
@@ -105,6 +110,7 @@ namespace FaucetUpgrades
             {
                 Incompatible.Enable();
                 Start();
+                FaucetCompactedMaterial.Install();
             }
             catch (Exception error)
             {

@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.13.1
+Off the Books: Shopkeeping Suite 0.13.2
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
@@ -6,7 +6,7 @@ items, price arrows, tooltip lines, a notice of changes in standing, a ledger of
 day's money and a window with four pages. Some give answers away: the appraisal value
 and the counterfeit check. Four aids change what happens in your game and are listed
 under WHAT IT CHANGES. Each aid has its own switch. The mod needs no other mod. It
-reads Station Economy, Scrapyard Expansion and Module Forge when they are installed and
+reads Scrapyard Expansion and Module Forge when they are installed and
 works without them.
 
 HOW TO USE IT
@@ -69,12 +69,12 @@ The game's own animal mark keeps its colour.
 
 Price arrows appear in the top right corner of goods, also outside the shop: green up
 means dearer than usual, red down means cheaper than usual. One arrow starts at a
-change of 5%, two at 20%. Events of the game and of mods count, and Station Economy's
-market counts when that mod runs. The tooltip gives the reason. Only event and market
+change of 5%, two at 20%. Events of the game and of mods count.
+The tooltip gives the reason. Only event and market
 changes are shown, not bargaining, condition or other price adjustments.
 A supplier sign shows the price level of its kind of goods: water, food, material,
 medical, household, both firearm signs and the ruined-machine sign. The level comes from
-events and, with Station Economy and goods of that kind in the shop, from the market.
+events and any supported market changes for goods of that kind in the shop.
 Berry and expedition signs get no arrow.
 
 Tooltips can also show whether a buying customer wants your item, stolen goods with
@@ -151,9 +151,9 @@ folder.
 WHEN SOMETHING SEEMS WRONG
 Player.log has a line starting [Shopkeeping Suite] loaded. It lists each aid as on, off
 or unavailable. Faults appear as lines starting with [Shopkeeping Suite]. A fault in
-the price aid switches it off for the session; a fault in the Station Economy reading
+the price aid switches it off for the session; a fault in reading the market
 switches off only the market part.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/62

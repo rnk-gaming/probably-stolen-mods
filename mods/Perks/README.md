@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Mod id | `rnk.perks` |
-| Version | 0.4.5 |
+| Version | 0.4.6 |
 | Needs | Nothing. |
 
 ## What you get
@@ -49,6 +49,8 @@ In the Mods list and in Options, under **Off the Books: Perks**. There is a swit
 ## Good to know
 
 - A perk only works in runs that were started with it.
+- Each perk has its own icon. The run summary after buying the shop or ending a run shows the starting perks in rows of eight.
+- In the list above, ordinary customers and suppliers are the everyday visitors who come back: not security, wanted persons, story characters or customers sent by an event.
 - If you remove the mod, a run keeps its perks in the list, but they stop doing anything.
 - Works on its own.
 
@@ -66,4 +68,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Open an [issue](https://github.com/rnk-gaming/probably-stolen-mods/issues). That is where I keep track of things.
+Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/63). That is where I keep track of things.

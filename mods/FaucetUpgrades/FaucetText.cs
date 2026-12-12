@@ -11,8 +11,10 @@ namespace FaucetUpgrades
         internal static Func<int> RustPurity = () => StoreStation.Instance.todayRustwaterPurity;
         internal static Action<RichTextBuilder, string> Line =
             (builder, text) => builder.AddLine(text, true, RenderHandler.ColorPalette.LightCyan);
-        private static readonly ConditionalWeakTable<RichTextBuilder, HashSet<GameItem>> shown =
+        private static ConditionalWeakTable<RichTextBuilder, HashSet<GameItem>> shown =
             new ConditionalWeakTable<RichTextBuilder, HashSet<GameItem>>();
+
+        internal static void Reset() => shown = new ConditionalWeakTable<RichTextBuilder, HashSet<GameItem>>();
 
         internal static void BeginTooltip(RichTextBuilder builder, GameItem item) =>
             FaucetRuntime.Guard("starting Kotton tooltip", builder, value =>

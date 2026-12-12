@@ -27,13 +27,16 @@ namespace Backpacks
         }
 
         internal static Plan Prepare(GameItem source, GameItem target, bool toolbox)
+            => PrepareMaterial(source.identifier, target, toolbox);
+
+        internal static Plan PrepareMaterial(string material, GameItem target, bool toolbox)
         {
             if (!Backpacks.Switch(toolbox ? "backpack_toolbox_enabled" : "backpack_pockets_enabled"))
                 return null;
             string tag = toolbox ? ToolboxTag : PocketsTag;
             int count = Math.Max(0, Storage.Read(target, tag));
             int[] recipe = PocketRules.Recipe(target.identifier, count, toolbox);
-            int ingredient = Array.IndexOf(PocketRules.Materials, source.identifier);
+            int ingredient = Array.IndexOf(PocketRules.Materials, material);
             if (recipe == null || ingredient < 0 || recipe[ingredient] == 0)
                 return null;
             string[] progressTags = toolbox ? ToolboxProgressTags : PocketProgressTags;
@@ -42,7 +45,7 @@ namespace Backpacks
             // read as the nearest sound value.
             for (int i = 0; i < progress.Length; i++)
                 progress[i] = StorageRules.Clamp(progress[i], 0, recipe[i]);
-            int[] next = PocketRules.Drop(recipe, progress, source.identifier);
+            int[] next = PocketRules.Drop(recipe, progress, material);
             if (next == null)
                 return null;
             bool complete = PocketRules.Complete(recipe, next);
@@ -65,7 +68,7 @@ namespace Backpacks
             {
                 Complete = complete,
                 Needed = recipe[ingredient] - progress[ingredient],
-                Open = !complete && PocketRules.Drop(recipe, next, source.identifier) != null,
+                Open = !complete && PocketRules.Drop(recipe, next, material) != null,
                 Keys = keys,
                 Values = values
             };

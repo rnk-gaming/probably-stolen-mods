@@ -6,6 +6,10 @@ namespace Stacking
     // Only values: no game or mod calls, including settings.
     internal static partial class Rules
     {
+        // Another mod's storage bay: the same test Station Economy uses for its places.
+        internal static bool StorageBay(string identifier) =>
+            identifier != null && identifier.Contains("storage_bay");
+
         internal static string IdentifierRefusal(string identifier)
         {
             if (string.IsNullOrEmpty(identifier))

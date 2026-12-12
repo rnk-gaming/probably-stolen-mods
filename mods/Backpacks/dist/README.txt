@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.9.1
+Off the Books: Backpacks 1.10.0
 
 WHAT IT DOES
 You upgrade your backpacks by dropping materials on them: more rows, more columns,
@@ -8,13 +8,21 @@ turn up, and adds two starting perks. It needs no other mod.
 
 HOW TO USE IT
 Drop a material on a closed backpack that is yours.
+An upgrade material dropped on a backpack is used for the upgrade first. To store
+such a material in the backpack, drop it in the backpack's window.
 - A single item takes one step of one upgrade. It uses what the step needs, from the
   item you dropped and from the same material inside the backpack.
 - A stack adds as many upgrade steps as it has material for, one after the other, and
   the rest stays a stack.
-  This holds for a whole stack dragged from inside the backpack as well. Switch it off
-  with "A dropped stack can complete several upgrade steps" to get one step per drop.
-- Several selected items take one step.
+  This holds for a whole stack dragged from inside the backpack as well.
+- A compacted material (block, tray, box or spool) is used for every upgrade step it
+  covers, including steps that need several pieces of one material.
+  Tinkerer applies too. What is not consumed stays in the block, tray, box or spool,
+  and the drop continues.
+  The setting "A dropped stack or compacted material can complete several upgrade
+  steps" controls this. Off: one step per drop.
+- Several selected items take one step each. With Off the Books: Stacking,
+  they give the steps they cover and leave the rest where it was.
 The backpack's tooltip shows what it has and what the next step needs. Right-click a
 backpack and choose Configure for the full list. The button "Use from backpack" there
 uses materials inside the backpack for the next upgrade step.
@@ -32,7 +40,7 @@ THE UPGRADES
   Backpack (Large) and the two new packs have no row upgrades.
 - Width: Kotton Fabric for the first columns of Backpack (Basic), Backpack (Large),
   Scavenger's Pack and Hauler's Pack, then 3D Printing Filament. The smaller backpacks
-  use 3D Printing Filament throughout. Backpack (Basic) grows to 12x9 and Backpack
+  use 3D Printing Filament throughout. Backpack (Basic) expands to 12x9 and Backpack
   (Large) to 15x9.
 - Compartments: more pages in the same backpack. Drop a smaller, empty bag on it and
   the bag is used up.
@@ -58,8 +66,8 @@ THE UPGRADES
 The side bag slots and the toolbox slot share a panel called ATTACHED.
 
 TWO NEW BACKPACKS
-Scavenger's Pack: mid-sized, 6x9 to start with, grows to 16x9. It takes 4x5 squares.
-Hauler's Pack: large, 7x11 to start with, grows to 17x11. It takes 4x6 squares.
+Scavenger's Pack: mid-sized, 6x9 to start with, expands to 16x9. It takes 4x5 squares.
+Hauler's Pack: large, 7x11 to start with, expands to 17x11. It takes 4x6 squares.
 They take every upgrade that fits their size and have pictures of their own.
 
 WHERE BACKPACKS TURN UP
@@ -84,7 +92,8 @@ and the game's Options menu shows it beside the slider.
   Backpack upgrades view. Backpacks keep what they already have. With Backpack stack
   size off, backpacks set no limit of their own; with Off the Books: Stacking that
   mod's options decide instead. Without a stacking mod the step has nothing to limit.
-- A dropped stack can complete several upgrade steps: one step per drop when off.
+- A dropped stack or compacted material can complete several upgrade steps: when off,
+  a loose stack takes one step and a compacted material supplies one piece per drop.
 - Compartment tabs take dragged items: the tab hover and drop described above.
 - Backpacks can carry empty bags: lets an owned bag that is empty in every
   compartment, side bag slot and toolbox slot go inside a backpack.
@@ -118,4 +127,4 @@ Player.log shows a line starting with [Backpacks] when the mod meets a fault.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/57

@@ -5,7 +5,7 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.9.1";
+        internal const string Version = "1.10.0";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
@@ -44,6 +44,8 @@ namespace Backpacks
             Incompatible.Enable();
             SettingsNumbers.Enable();
             Running = true;
+            CompactedMaterial.Install("mod.rnk.backpacks",
+                Backpacks.CanApplyCompacted, () => Backpacks.Switch("stack_steps"), Backpacks.CompactedProgress);
             BackpackStackPatch.Reset();
             ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
             ModHook.OnModAssetsLoaded += BackpackStackPatch.AssetsLoaded;
@@ -69,6 +71,7 @@ namespace Backpacks
             Incompatible.Disable();
             SettingsNumbers.Disable();
             Running = false;
+            CompactedMaterial.Uninstall();
             ModHook.OnModAssetsLoaded -= BackpackStackPatch.AssetsLoaded;
             ModHook.OnGameLoadedEarly -= BackpackStackPatch.RefreshStacking;
             BackpackStackPatch.Reset();

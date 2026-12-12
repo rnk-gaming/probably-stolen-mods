@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace MachineUpgrades
 {
@@ -9,12 +10,17 @@ namespace MachineUpgrades
         internal const int MaxRows = 12;
         private static readonly Action<GameItem> RestoreStorage = ApplyStorage;
         private static readonly Action<GameItem> Loaded = OnMachineLoaded;
+        private static readonly ConditionalWeakTable<GameItem, object> attached =
+            new ConditionalWeakTable<GameItem, object>();
+        private static readonly object attachment = new object();
 
         // Body storage index, width and base height from the game's machine factories.
         private static readonly Dictionary<string, int[][]> Grids = new Dictionary<string, int[][]>
         {
             { Furnace, new[] { new[] { 2, 9, 6 }, new[] { 3, 9, 6 } } },
             { Printer, new[] { new[] { 2, 9, 6 }, new[] { 4, 9, 5 } } },
+            { Recycler, new[] { new[] { 2, 7, 5 }, new[] { 3, 7, 5 } } },
+            { Deconstructor, new[] { new[] { 2, 6, 4 }, new[] { 3, 13, 8 } } },
             { Hydroponic, new[] { new[] { 4, 9, 6 } } },
             { ChemFinisher, new[] { new[] { 2, 6, 4 } } },
         };
@@ -53,9 +59,10 @@ namespace MachineUpgrades
         // The game assigns the identifier after the factory returns: do not test it here.
         internal static void Attach(GameItem machine)
         {
-            if (machine == null)
+            if (machine == null || attached.TryGetValue(machine, out _))
                 return;
             machine.onLoaded = (Action<GameItem>)Delegate.Combine(machine.onLoaded, Loaded);
+            attached.Add(machine, attachment);
         }
 
         private static void OnMachineLoaded(GameItem item)

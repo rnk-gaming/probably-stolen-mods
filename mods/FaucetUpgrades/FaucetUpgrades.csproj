@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>FaucetUpgrades</AssemblyName>
-    <Version>0.2.2</Version>
-    <AssemblyVersion>0.2.2.0</AssemblyVersion>
-    <FileVersion>0.2.2.0</FileVersion>
+    <Version>0.3.0</Version>
+    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <FileVersion>0.3.0.0</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -23,6 +23,8 @@
     <Compile Include="../Shared/RecordText.cs" Link="RecordText.cs" />
     <Compile Include="../Shared/UpgradeSupport.cs" Link="UpgradeSupport.cs" />
     <Compile Include="../Shared/Material.cs" Link="Material.cs" />
+    <Compile Include="../Shared/CompactedMaterial.cs" Link="CompactedMaterial.cs" />
+    <Compile Include="../Shared/CompactedMaterialShape.cs" Link="CompactedMaterialShape.cs" />
     <Compile Include="../Shared/GridWalk.cs" Link="GridWalk.cs" />
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
   </ItemGroup>

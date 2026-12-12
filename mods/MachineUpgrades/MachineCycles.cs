@@ -56,15 +56,15 @@ namespace MachineUpgrades
             }
         }
 
-        // Vanilla removes input items; Ironfruit smelting can lower only a stack's
-        // unit count. Both counts are needed to detect a batch that made no progress.
+        // Loose inputs disappear; Ironfruit lowers unitCount and compacted inputs
+        // lower only their internal count. All three can show batch progress.
         private static (int, long) InputState(GameItem furnace)
         {
             if (!(MachineHelper.GetBodyStorage(furnace, 2) is GameInventory input))
                 return (0, 0);
             long units = 0;
             foreach (GameItem child in GraphUtils.FindAllChildrenType<GameItem>(input))
-                units += Math.Max(0, child.unitCount);
+                units += Math.Max(0, child.unitCount) + (long)CompactedMaterial.ContainedUnits(child);
             return (input.childItems.Count, units);
         }
 

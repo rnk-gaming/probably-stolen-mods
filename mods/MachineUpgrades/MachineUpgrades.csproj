@@ -2,6 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>MachineUpgrades</AssemblyName>
+    <Version>3.5.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -17,6 +18,8 @@
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
     <Compile Include="../Shared/UpgradeSupport.cs" Link="UpgradeSupport.cs" />
     <Compile Include="../Shared/Material.cs" Link="Material.cs" />
+    <Compile Include="../Shared/CompactedMaterial.cs" Link="CompactedMaterial.cs" />
+    <Compile Include="../Shared/CompactedMaterialShape.cs" Link="CompactedMaterialShape.cs" />
     <Compile Include="../Shared/GridWalk.cs" Link="GridWalk.cs" />
     <!-- For the upgrade sound (EmporiumAudioPlayer holds AudioSource fields). -->
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameManaged)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>

@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using LocalMods;
 
 namespace FaucetUpgrades
 {
@@ -61,6 +62,7 @@ namespace FaucetUpgrades
     [HarmonyPatch(typeof(GameItem), nameof(GameItem.MayTarget), new[] { typeof(GameItem) })]
     internal static class FaucetMayTargetPatch
     {
+        internal static bool Suppress;
         [HarmonyPrepare] private static bool Prepare() => FaucetShapes.Fits();
 
         internal static void Postfix(GameItem __instance, GameItem __0, ref bool __result) =>
@@ -68,9 +70,11 @@ namespace FaucetUpgrades
 
         internal static void AllowUpgrade(GameItem source, GameItem target, ref bool result)
         {
+            if (Suppress)
+                return;
             try
             {
-                if (!result && CanPay(source, target))
+                if (!result && (CanPay(source, target) || CompactedMaterial.CanTarget(source, target)))
                     result = true;
             }
             catch (Exception error)
@@ -80,7 +84,11 @@ namespace FaucetUpgrades
         }
 
         internal static bool CanPay(GameItem source, GameItem target) => FaucetRuntime.Running
-            && FaucetRuntime.Current != null && ReferenceEquals(FaucetRuntime.Current.Faucet, target)
+            && FaucetRuntime.Current != null && target != null
+            // The Core inherits the wall faucet's ownership refusal through its holder.
+            // Target's prefix uses this same rule and skips the Core callback after paying.
+            && (ReferenceEquals(FaucetRuntime.Current.Faucet, target)
+                || ReferenceEquals(FaucetRuntime.Current.core?.Item, target))
             && FaucetRuntime.Current.CanPayUpgrade(source);
     }
 

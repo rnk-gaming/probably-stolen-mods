@@ -54,6 +54,7 @@ namespace StationEconomyCompat
             FurnaceFeed.TryInstall();
             FurnaceHopper.TryInstall();
             FundedShopFounding.TryInstall();
+            BulkStackUse.TryInstall();
             EnglishAdditions.TryInstall();
             EnglishNames.TryInstall();
             EnglishPreviews.TryInstall();

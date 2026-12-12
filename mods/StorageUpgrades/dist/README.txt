@@ -1,8 +1,9 @@
-Off the Books: Storage Upgrades 1.7.1
+Off the Books: Storage Upgrades 1.8.0
 
 WHAT IT DOES
 You enlarge containers you own by dropping upgrade material on them: Metal Ingots on
-bays and machines, an empty crate on another crate of the same kind, an empty Red Imp
+bays, machines, the Scrap Compactor, Parts Organizer and Wire Spooler, an empty crate
+on another crate of the same kind, an empty Red Imp
 Beer Case on another Red Imp Beer Case. A container does not get smaller. The mod needs
 no other mod. A separate option lets Hypertech Storage Bays take Machine Bays,
 including their contents, on every tab.
@@ -13,18 +14,20 @@ Drop the material on a closed container. The tooltip shows its size and the next
   Storage Bay or Chemist Storage Bay. Each ingot adds one column or one row, up to a limit per bay
   (for example Smuggler's Bay (Modified) 16x16, Storage Bay (Extended) 20x20).
 - Loot crates: drop an empty, unlocked crate on another crate of the same kind. The
-  crate you drop on grows and keeps its look; the other is used up. A crate can grow
+  crate you drop on expands and keeps its look; the other is used up. A crate can expand
   to six times its size: 7x5 becomes 19x11. Two enlarged crates can be joined. Every
   crate of the game and every 8x8 crate ends at 19x11 (an 8x8 crate takes three
   crates, not six). Crates of other base shapes can end on a different size.
-- Red Imp Beer Case: drop an empty Red Imp Beer Case on another. It grows to three
+- Red Imp Beer Case: drop an empty Red Imp Beer Case on another. It expands to three
   wide first (24x4), and the second row (24x8) comes with the sixth case. An enlarged
   case shows how full it is with the game's own pictures.
-- Fridge, Wine Rack, Aquaculture and Rat Cage grow further with Metal Ingots once
+- Fridge, Wine Rack, Aquaculture and Rat Cage expand further with Metal Ingots once
   their own upgrades in the game are complete (Fridge chill zone 9x13 and freeze zone
-  7x13, Wine Rack 12x8, Aquaculture and Rat Cage 24x16). The Water Tank's capacity grows
+  7x13, Wine Rack 12x8, Aquaculture and Rat Cage 24x16). The Water Tank's capacity increases
   from 12 to 48 million units in six steps.
-With a mod that stacks the materials, a stack dropped on a bay, a crate or a machine
+- Scrap Compactor, Parts Organizer and Wire Spooler: each Metal Ingot adds one row,
+  from 6x3 up to 6x12.
+With a mod that stacks the materials, a stack dropped on a bay, crate, machine or tool
 adds as many upgrade steps as it has material for, one after the other, and the rest
 of the stack stays where it was. Switch this off with "A dropped stack can complete
 several upgrade steps" to get one step per drop.
@@ -42,6 +45,8 @@ and the game's Options menu shows it beside the slider.
 - A dropped stack can complete several upgrade steps: one step per drop when off.
 - Storage upgrades: allows new storage upgrades. Saved sizes are restored when it is off.
 - Machine storage upgrades: allows Metal Ingots to enlarge machine storage.
+- Scrap Compactor, Parts Organizer and Wire Spooler storage upgrades: each Metal Ingot
+  adds one row, up to 12 rows. Saved sizes are restored when this is off.
 - Drop an empty crate on another of the same kind to enlarge it: switches the crate
   upgrade.
 - Red Imp Beer Case upgrades: switches the Red Imp Beer Case upgrade.
@@ -78,4 +83,4 @@ Player.log shows a line starting with [Storage Upgrades] when the mod meets a fa
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/58

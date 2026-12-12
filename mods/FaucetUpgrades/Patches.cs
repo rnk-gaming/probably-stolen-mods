@@ -34,6 +34,8 @@ namespace FaucetUpgrades
         internal static bool Prefix(GameItem __instance, GameItem __0, out TapFrame __state)
         {
             __state = null;
+            if (FaucetCompactedMaterial.UseTarget(__instance, __0))
+                return false;
             try
             {
                 if (!FaucetRuntime.Running)

@@ -158,6 +158,11 @@ namespace FaucetUpgrades
 
         internal void Detach()
         {
+            if (SceneGone)
+            {
+                ForgetScene();
+                return;
+            }
             FaucetRuntime.Guard("destroying faucet instruction", () => instruction?.Destroy());
             instruction = null;
             FaucetRuntime.Guard("destroying faucet core", () => core?.Destroy());
@@ -167,6 +172,18 @@ namespace FaucetUpgrades
             if (Window != null && ReferenceEquals(Faucet.contentWindow, Window))
                 Faucet.SetContentWindow(null);
             Hide();
+        }
+
+        internal void ForgetScene()
+        {
+            // GameItem is managed, but Destroy, redraw and window calls reach its destroyed Unity parts.
+            Broken = true;
+            instruction?.Forget();
+            instruction = null;
+            core?.Forget();
+            core = null;
+            pictures.Forget();
+            Window = null;
         }
     }
 }

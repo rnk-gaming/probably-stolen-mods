@@ -6,7 +6,9 @@ namespace MachineUpgrades
     internal static partial class Upgrades
     {
         private static ConfigEntry<bool> stackSteps;
+        private static ConfigEntry<bool> nativeSteps;
         internal static Func<bool> StackSteps = () => stackSteps == null || stackSteps.Value;
+        internal static Func<bool> NativeSteps = () => nativeSteps == null || nativeSteps.Value;
         internal static Func<GameItem, GameItem, bool> Owns =
             (source, target) => GeneralHelper.IsItemOwned(source, target);
         internal static Action<GameItem> Update = RecomputeStats;
@@ -18,11 +20,15 @@ namespace MachineUpgrades
         {
             stackSteps = ModConfig.For(id).Define("stack_steps", true, TextTable.Early(TextKeys.Section),
                 TextTable.Later(TextKeys.StackSteps), TextTable.Later(TextKeys.StackStepsTip));
+            nativeSteps = ModConfig.For(id).Define("native_compacted_steps", true, TextTable.Early(TextKeys.Section),
+                TextTable.Later(TextKeys.NativeSteps), TextTable.Later(TextKeys.NativeStepsTip));
             CageWear.Configure(id);
         }
 
         internal static bool IsUpgradeable(GameItem item) =>
-            item?.identifier != null && Machines.ContainsKey(item.identifier);
+            item?.identifier != null && Machines.ContainsKey(item.identifier)
+            && (item.identifier != Recycler || RecyclerCreatedStorageRestorePatch.Available)
+            && (item.identifier != Deconstructor || DeconstructorCreatedStorageRestorePatch.Available);
 
         internal static Track FindTrack(GameItem machine, Effect effect)
         {
@@ -35,13 +41,16 @@ namespace MachineUpgrades
         }
 
         internal static Track FindTrack(GameItem material, GameItem machine)
+            => FindMaterialTrack(material?.identifier, machine);
+
+        private static Track FindMaterialTrack(string material, GameItem machine)
         {
-            if (material?.identifier == null || !IsUpgradeable(machine))
+            if (material == null || !IsUpgradeable(machine))
                 return null;
             Track first = null;
             foreach (Track track in Machines[machine.identifier])
             {
-                if (track.Material != material.identifier)
+                if (track.Material != material)
                     continue;
                 if (first == null)
                     first = track;
@@ -94,10 +103,25 @@ namespace MachineUpgrades
             source != null && target != null && source != target && FindTrack(source, target) != null;
 
         internal static bool CanApply(GameItem source, GameItem target)
+            => CanApplyMaterial(source, target, source?.identifier);
+
+        internal static bool CanApplyCompacted(GameItem source, GameItem target) => MachineUpgradesMod.Running
+            && CanApplyMaterial(source, target, CompactedMaterial.Kind(source));
+
+        internal static int[] CompactedProgress(GameItem target)
+        {
+            int total = 0;
+            if (IsUpgradeable(target))
+                foreach (Track track in Machines[target.identifier])
+                    total += Level(target, track);
+            return new[] { total };
+        }
+
+        private static bool CanApplyMaterial(GameItem source, GameItem target, string material)
         {
             if (source == null || target == null || source == target)
                 return false;
-            Track track = FindTrack(source, target);
+            Track track = FindMaterialTrack(material, target);
             if (track == null || Level(target, track) >= track.Max)
                 return false;
             if (track.Effect == Effect.ReinforcedBars

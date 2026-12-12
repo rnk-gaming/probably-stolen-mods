@@ -36,12 +36,14 @@ namespace Stacking
 
         internal static void Reset()
         {
+            UpgradeDropTargets.Reset();
             EconomySwitchGuard.Reset();
             ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
             TypeGuard.Reset();
             AppraisalGuard.Reset();
             SplitLook.Reset();
+            SortMerge.Reset();
             PackedMaterials.Reset();
             RestGuard.Reset();
             TargetGuard.Reset();
@@ -64,10 +66,14 @@ namespace Stacking
             PatchSupport.Report(reported, key, message, Log);
 
         internal static void Fault(string where, Exception error)
+            => Fault(where, error, false);
+
+        internal static void Fault(string where, Exception error, bool details)
         {
             try
             {
-                Report(where, "a fault in " + where + "; leaving the original answer. " + error.GetType().Name);
+                Report(where, "a fault in " + where + "; leaving the original answer. "
+                    + (details ? error.ToString() : error.GetType().Name));
             }
             catch (Exception) { }
         }

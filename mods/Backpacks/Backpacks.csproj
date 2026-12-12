@@ -2,7 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>Backpacks</AssemblyName>
-    <Version>1.9.1</Version>
+    <Version>1.10.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -11,6 +11,8 @@
     <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
     <Compile Include="../Shared/UpgradeSupport.cs" Link="UpgradeSupport.cs" />
     <Compile Include="../Shared/Material.cs" Link="Material.cs" />
+    <Compile Include="../Shared/CompactedMaterial.cs" Link="CompactedMaterial.cs" />
+    <Compile Include="../Shared/CompactedMaterialShape.cs" Link="CompactedMaterialShape.cs" />
     <Compile Include="../Shared/GridWalk.cs" Link="GridWalk.cs" />
     <Compile Include="../Shared/RemovalSupport.cs" Link="RemovalSupport.cs" />
     <Compile Include="../Shared/RemovalList.cs" Link="RemovalList.cs" />

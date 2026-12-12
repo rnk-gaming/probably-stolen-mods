@@ -2,12 +2,12 @@
 
 ![Off the Books: Scavenging Pool](../../pictures/off-the-books-scavenging-pool-976x544.png)
 
-Use all of a night's scavenging attempts in one trip to the dumping ground.
+Use all of a night's scavenging attempts in one trip to the Dumping Grounds.
 
 | | |
 |---|---|
 | Mod id | `rnk.scavenging-pool` |
-| Version | 2.4.6 |
+| Version | 2.4.7 |
 | Needs | Nothing. Counts Transit Quota's trips when that mod runs. |
 
 ## What you get
@@ -21,7 +21,7 @@ Use all of a night's scavenging attempts in one trip to the dumping ground.
 
 ## Options
 
-In the Mods list and in Options, under **Off the Books: Scavenging Pool**. Automatic counting stops at four trips from the start. You can raise or lower that limit, set a fixed number of trips, or let wound chances keep rising through the whole pool.
+In the Mods list and in Options, under **Off the Books: Scavenging Pool**. Automatic counting stops at four trips from the start. You can raise or lower that limit, set a fixed number of trips, count just one trip's attempts, or let wound chances keep rising through the whole pool. Keeping finds when the ground is full and putting overflow finds in empty pockets each have their own switch.
 
 ## Good to know
 
@@ -43,4 +43,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Open an [issue](https://github.com/rnk-gaming/probably-stolen-mods/issues). That is where I keep track of things.
+Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/64). That is where I keep track of things.

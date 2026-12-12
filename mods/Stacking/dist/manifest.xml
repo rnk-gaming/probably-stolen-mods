@@ -3,7 +3,7 @@
   <ID>rnk.stacking</ID>
   <Name>Off the Books: Stacking</Name>
   <Author>RnK Gaming</Author>
-  <ModVersion>1.16.0</ModVersion>
+  <ModVersion>1.17.0</ModVersion>
   <Description>Lets matching goods stack, with a stack limit for each kind of goods. Glass Shards stack. Goods with durability stack when their durability is equal. Using an item changes that one item, which then lies apart from the stack; the stack keeps the rest. Something used on a stack changes one item of it. It works alone; Station Economy and Faucet Filter are optional. With Station Economy, showcase stacks count towards buyer tiers. It changes item counts and stack values in saves: split stacks before removing the mod, or goods can be lost. Do not run it beside another stacking mod, such as Item Stacks.</Description>
   <GameVersions><Version>0.46</Version><Version>1.0</Version></GameVersions>
   <Prerequisites />

@@ -1,10 +1,24 @@
 using System;
+using System.Linq;
 using LocalMods;
 
 namespace Backpacks
 {
     internal static partial class Backpacks
     {
+        private static string[] compactedProgressTags;
+
+        // Completing a recipe clears its ingredient tags and raises its upgrade tag.
+        internal static int[] CompactedProgress(GameItem target)
+        {
+            compactedProgressTags ??= new[]
+            {
+                Storage.RowsTag, Storage.ColumnsTag, TabsTag, StackTag, Pockets.PocketsTag, Pockets.ToolboxTag,
+                RowProgressTag, ColumnProgressTag
+            }.Concat(ProgressTags).Concat(Pockets.PocketProgressTags).Concat(Pockets.ToolboxProgressTags).ToArray();
+            return UpgradeProgress.Read(target, compactedProgressTags);
+        }
+
         private sealed class Plan
         {
             internal Pockets.Plan Slots;
@@ -22,7 +36,7 @@ namespace Backpacks
             internal string NextTab;
         }
 
-        private static UpgradeState ReadUpgradeState(GameItem source, GameItem target, int[] current)
+        private static UpgradeState ReadUpgradeState(string material, GameItem target, int[] current)
         {
             var state = new UpgradeState { Current = current };
             state.Bag = BackpackRules.Bags[OwnPacks.Canonical(target.identifier)];
@@ -40,7 +54,7 @@ namespace Backpacks
             state.ColumnProgress = StorageRules.Clamp(Storage.Read(target, ColumnProgressTag), 0,
                 Math.Max(0, state.ColumnCost.Units - 1));
             state.NextTab = BackpackRules.NextTab(target.identifier, Math.Max(state.Tabs, current[2] - 1));
-            state.Progress = BackpackRules.Drop(state.Level, Progress(target), source.identifier);
+            state.Progress = BackpackRules.Drop(state.Level, Progress(target), material);
             return state;
         }
 
@@ -48,6 +62,9 @@ namespace Backpacks
 
         // Zero preserves drop priority; a view payment may only select its own track.
         private static Plan PrepareFor(GameItem source, GameItem target, int selected)
+            => PrepareMaterial(source, target, selected, source?.identifier);
+
+        private static Plan PrepareMaterial(GameItem source, GameItem target, int selected, string material)
         {
             if (!BackpacksMod.Running || !Pair(source, target) || Material.Spent(source) || source.unitCount < 1
                 || !Switch("backpacks_enabled") || Storage.InCombat()
@@ -57,37 +74,38 @@ namespace Backpacks
             int[] current = Current(target);
             if (current == null)
                 return null;
-            UpgradeState state = ReadUpgradeState(source, target, current);
-            Plan plan = SelectPlan(source, target, selected, state);
+            UpgradeState state = ReadUpgradeState(material, target, current);
+            Plan plan = SelectPlan(source, target, selected, state, material);
             if (plan != null && (plan.Kind == 2 || (plan.Slots != null && plan.Slots.Complete))
                 && !ShownContent.CanUpgrade(target))
                 return null;
             return plan;
         }
 
-        private static int ChooseTrack(GameItem source, int selected, UpgradeState state)
+        private static int ChooseTrack(string material, int selected, UpgradeState state)
         {
             // Full ingredients fall through to later tracks, even in an incomplete recipe.
             bool Selected(int track) => selected == 0 || selected == track;
             return BackpackRules.Choose(
-                Selected(1) && Switch("backpack_rows_enabled") && source.identifier == "kotton_fabric"
+                Selected(1) && Switch("backpack_rows_enabled") && material == "kotton_fabric"
                     && state.NextRow > 0 && state.RowProgress >= 0
                     && state.RowProgress < state.NextRow - state.Bag[1],
-                Selected(4) && Switch("backpack_width_enabled") && source.identifier == state.ColumnCost.Material
+                Selected(4) && Switch("backpack_width_enabled") && material == state.ColumnCost.Material
                     && state.NextColumn > 0 && state.ColumnProgress < state.ColumnCost.Units,
                 Selected(2) && Switch("backpack_tabs_enabled") && state.NextTab != null
-                    && source.identifier == state.NextTab,
+                    && material == state.NextTab,
                 Selected(3) && Switch("backpack_stacking_enabled") && state.Progress != null);
         }
 
-        private static Plan SelectPlan(GameItem source, GameItem target, int selected, UpgradeState state)
+        private static Plan SelectPlan(GameItem source, GameItem target, int selected, UpgradeState state,
+            string material)
         {
-            int kind = ChooseTrack(source, selected, state);
+            int kind = ChooseTrack(material, selected, state);
             Pockets.Plan pockets = null, toolbox = null;
             if (kind == 0)
             {
-                pockets = selected == 0 || selected == 5 ? Pockets.Prepare(source, target, false) : null;
-                toolbox = selected == 0 || selected == 6 ? Pockets.Prepare(source, target, true) : null;
+                pockets = selected == 0 || selected == 5 ? Pockets.PrepareMaterial(material, target, false) : null;
+                toolbox = selected == 0 || selected == 6 ? Pockets.PrepareMaterial(material, target, true) : null;
                 kind = PocketRules.Choose(kind, pockets != null, toolbox != null);
             }
             if (kind == 0)
@@ -123,7 +141,7 @@ namespace Backpacks
                 plan.Values = new[] { plan.Tabs };
             }
             else
-                PlanStack(plan, source.identifier, state);
+                PlanStack(plan, material, state);
             return plan;
         }
 
@@ -173,6 +191,9 @@ namespace Backpacks
         }
 
         // Targeting and payment use the same priority and cost table.
+        internal static bool CanApplyCompacted(GameItem source, GameItem target) =>
+            PrepareMaterial(source, target, 0, CompactedMaterial.Kind(source)) != null;
+
         internal static int Needed(GameItem source, GameItem target) => Prepare(source, target)?.Needed ?? 0;
         internal static bool Verdict(GameItem source, GameItem target, bool original) => original || CanApply(source,
             target);

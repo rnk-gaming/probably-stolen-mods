@@ -51,6 +51,8 @@ namespace LocalMods
             Bool(config, "storage_enabled", true, TextKeys.OptionStorageEnabled, TextKeys.OptionStorageEnabledDesc);
             Bool(config, "machine_storage_enabled", true,
                 TextKeys.OptionMachineStorageEnabled, TextKeys.OptionMachineStorageEnabledDesc);
+            Bool(config, "compactor_storage_enabled", true,
+                TextKeys.OptionCompactorStorageEnabled, TextKeys.OptionCompactorStorageEnabledDesc);
             Bool(config, "crates_enabled", true, TextKeys.OptionCratesEnabled, TextKeys.OptionCratesEnabledDesc);
             Bool(config, "beer_case_enabled", true, TextKeys.OptionBeerCaseEnabled, TextKeys.OptionBeerCaseEnabledDesc);
             Bool(config, "smuggler_takes_machine_bays", false,

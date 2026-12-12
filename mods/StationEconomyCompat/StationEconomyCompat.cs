@@ -5,9 +5,9 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.9.9";
+        internal const string Version = "2.9.10";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
-            Previews, Initials, FundedFounding;
+            Previews, Initials, FundedFounding, BulkMaterials;
         internal static ConfigEntry<int> FitShare;
 
         public void Init(ModManifest manifest)
@@ -50,6 +50,9 @@ namespace StationEconomyCompat
             Hoppers = Toggle(config, section, "furnace_hopper", TextKeys.FurnaceHopper, TextKeys.FurnaceHopperTip);
             FundedFounding = Toggle(config, section, "funded_shop_founding",
                 TextKeys.FundedFounding, TextKeys.FundedFoundingTip);
+            BulkMaterials = Toggle(config, section, "bulk_stack_materials",
+                TextKeys.BulkMaterials, TextKeys.BulkMaterialsTip);
+            BulkMaterials.OnChanged += BulkStackUse.SettingChanged;
         }
 
         private static ConfigEntry<bool> Toggle(ModConfig config, string section,
@@ -70,6 +73,7 @@ namespace StationEconomyCompat
             FurnaceFeed.Active = true;
             FurnaceHopper.Active = true;
             FundedShopFounding.Active = true;
+            BulkStackUse.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
             ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
@@ -87,6 +91,7 @@ namespace StationEconomyCompat
             FurnaceFeed.Disable();
             FurnaceHopper.Disable();
             FundedShopFounding.Disable();
+            BulkStackUse.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
             // The loader removes all patches under HarmonyId afterwards.

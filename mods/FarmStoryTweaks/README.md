@@ -2,19 +2,18 @@
 
 ![Off the Books: Probably a Farm Story Tweaks](../../pictures/off-the-books-probably-a-farm-story-tweaks-976x544.png)
 
-The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfiles/filedetails/?id=3832249311) (the mod that used to be called Agri Expansion) show up less often at the sellers.
+The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfiles/filedetails/?id=3832249311) have a chance to show up at Dr. Jackson and the Hypertech Smuggler on each visit.
 
 | | |
 |---|---|
 | Mod id | `rnk.farm-story-tweaks` |
-| Version | 3.4.1 |
+| Version | 3.4.2 |
 | Needs | Probably a Farm Story. |
 
 ## What you get
 
-- **Before:** Dr. Jackson and the Hypertech Smuggler offer every one of its machines on every visit.
-- **Now:** each machine has a chance to show up. 25% while you own none of that kind, 5% once you have one.
-- **Unchanged:** research requirements, the Integrated Farm and the perfume manual.
+- **Machine chances:** 25% while you own none of that kind, 5% once you have one.
+- **Research:** Cooking is needed for the cooking machine and takeaway terminal; Perfumery for the four perfume machines.
 
 ## Options
 
@@ -39,4 +38,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Open an [issue](https://github.com/rnk-gaming/probably-stolen-mods/issues). That is where I keep track of things.
+Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/65). That is where I keep track of things.

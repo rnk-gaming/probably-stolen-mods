@@ -18,8 +18,14 @@ namespace FaucetUpgrades
             }
         }
 
-        private static readonly ConditionalWeakTable<GameInventory, ContentGuard> guarded =
+        private static ConditionalWeakTable<GameInventory, ContentGuard> guarded =
             new ConditionalWeakTable<GameInventory, ContentGuard>();
+
+        internal static void Reset()
+        {
+            guarded = new ConditionalWeakTable<GameInventory, ContentGuard>();
+            Releasing = null;
+        }
 
         internal static FaucetSession Session()
         {
