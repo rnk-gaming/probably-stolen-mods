@@ -29,6 +29,9 @@ namespace FaucetUpgrades
             && upgradePanel != null && !upgradePanel.isHidden && CanPayUpgrade(item);
 
         internal bool CanPayUpgrade(GameItem item)
+            => CanPayMaterial(item, item?.identifier);
+
+        internal bool CanPayMaterial(GameItem item, string material)
         {
             try
             {
@@ -37,10 +40,10 @@ namespace FaucetUpgrades
                     || !FaucetResearch.MayBuild(Record.State.Level + 1))
                     return false;
                 int next = Record.State.Level + 1;
-                if (!GameAccess.UpgradeMaterial(next, item))
+                if (!GameAccess.UpgradeMaterialFor(next, item, material))
                     return false;
-                int paid = Record.State.Materials.TryGetValue(item.identifier, out int count) ? count : 0;
-                return paid >= 0 && paid < Levels.At(next).Materials[item.identifier];
+                int paid = Record.State.Materials.TryGetValue(material, out int count) ? count : 0;
+                return paid >= 0 && paid < Levels.At(next).Materials[material];
             }
             catch (Exception error)
             {

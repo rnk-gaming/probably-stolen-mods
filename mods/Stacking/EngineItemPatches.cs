@@ -49,8 +49,23 @@ namespace Stacking
     internal static class CurrentValuePatch
     {
         private static bool Prepare() => GameShape.Ready;
-        private static void Postfix(GameItem __instance, ref long __result) =>
-            StackValue(__instance, ref __result);
+
+        // A void prefix whose only out argument is its own state also runs after a rival skips the original.
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(GameItem __instance, out bool __state) =>
+            __state = ValueCalls.Begin(ref ValueCalls.Current, __instance);
+
+        private static void Postfix(GameItem __instance, ref long __result)
+        {
+            if (ValueCalls.IsOnly(ValueCalls.Current, __instance))
+                StackValue(__instance, ref __result);
+        }
+
+        private static void Finalizer(GameItem __instance, bool __state)
+        {
+            if (__state)
+                ValueCalls.End(ref ValueCalls.Current, __instance);
+        }
 
         internal static void StackValue(GameItem item, ref long result)
         {
@@ -72,7 +87,21 @@ namespace Stacking
     internal static class NegotiatedValuePatch
     {
         private static bool Prepare() => GameShape.Ready;
-        private static void Postfix(GameItem __instance, ref long __result) =>
-            CurrentValuePatch.StackValue(__instance, ref __result);
+
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(GameItem __instance, out bool __state) =>
+            __state = ValueCalls.Begin(ref ValueCalls.Negotiated, __instance);
+
+        private static void Postfix(GameItem __instance, ref long __result)
+        {
+            if (ValueCalls.IsOnly(ValueCalls.Negotiated, __instance))
+                CurrentValuePatch.StackValue(__instance, ref __result);
+        }
+
+        private static void Finalizer(GameItem __instance, bool __state)
+        {
+            if (__state)
+                ValueCalls.End(ref ValueCalls.Negotiated, __instance);
+        }
     }
 }

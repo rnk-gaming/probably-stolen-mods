@@ -22,7 +22,7 @@ namespace FaucetUpgrades
         internal static object Token = new object();
         private static bool conflictReported;
         private static bool started, tooltipsSubscribed;
-        private static readonly ConditionalWeakTable<GameItem, FaucetSession> windows =
+        private static ConditionalWeakTable<GameItem, FaucetSession> windows =
             new ConditionalWeakTable<GameItem, FaucetSession>();
 
         internal static void Remember(FaucetSession session)
@@ -87,7 +87,7 @@ namespace FaucetUpgrades
                 Active = true;
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.2.2: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.3.0: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });
@@ -97,6 +97,7 @@ namespace FaucetUpgrades
         {
             Guard("stopping faucet research", FaucetResearch.Disable);
             Active = false;
+            LocalMods.CompactedMaterial.Uninstall();
             started = false;
             DurabilityMending.Active = false;
             Guard("saving stopped faucet", () => Current?.Save());
@@ -164,8 +165,22 @@ namespace FaucetUpgrades
             FaucetMod.ResetFaults();
             ResetSaveNotice();
             DurabilityMending.Reset();
-            Guard("starting faucet load", () => previous?.Detach());
+            Guard("resetting faucet windows", ResetWindows);
+            Guard("resetting faucet tooltip items", ResetTooltipItems);
+            Guard("resetting faucet slot protection", ResetSlotProtection);
+            // The game has already destroyed the old scene before this callback.
+            Guard("starting faucet load", () => previous?.ForgetScene());
         }
+
+        // Keep runtime member resolution within each guard, including on Unity's older Mono.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ResetWindows() => windows = new ConditionalWeakTable<GameItem, FaucetSession>();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ResetTooltipItems() => FaucetText.Reset();
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ResetSlotProtection() => SlotProtection.Reset();
 
         internal static void Loaded()
         {
@@ -236,7 +251,7 @@ namespace FaucetUpgrades
                 Token = new object();
                 TapTargetPatch.Clear();
             }
-            if (!TapUnlocked())
+            if (FaucetSession.Destroyed(faucet) || !TapUnlocked())
                 return;
             if (Current == null && !RestoreWindow(faucet))
                 CreateSession(faucet);
@@ -247,6 +262,12 @@ namespace FaucetUpgrades
         {
             if (!windows.TryGetValue(faucet, out var known))
                 return false;
+            if (known.SceneGone)
+            {
+                known.ForgetScene();
+                windows.Remove(faucet);
+                return false;
+            }
             if (ReferenceEquals(known.Token, Token) && !known.Broken)
             {
                 if (faucet.contentWindow != null && !ReferenceEquals(faucet.contentWindow, known.Window))

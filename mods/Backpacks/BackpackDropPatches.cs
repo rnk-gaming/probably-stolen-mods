@@ -46,6 +46,7 @@ namespace Backpacks
                 Storage.Fault("reading the dragged amount", error);
             }
             __state = Drops.Begin(___lastItem, new GameItem[] { ___currentItem }, cancelled, whole);
+            __state.SingleSource = ___currentItem;
         }
 
         private static Exception Finalizer(Drops.Drop __state, Exception __exception) => Drops.Finish(__state,

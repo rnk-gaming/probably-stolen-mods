@@ -16,7 +16,7 @@ namespace MachineUpgrades
         {
             if (Suppress)
                 return;
-            if (!result && Upgrades.CanApplySafely(source, target))
+            if (!result && (Upgrades.CanApplySafely(source, target) || CompactedMaterial.CanTarget(source, target)))
                 result = true;
         }
     }
@@ -52,6 +52,13 @@ namespace MachineUpgrades
 
         private static bool Prefix(GameItem __instance, GameItem targetItem)
         {
+            if (CompactedMaterial.NeedsTargetUse(__instance, targetItem))
+            {
+                if (OtherAllows(__instance, targetItem))
+                    return true;
+                CompactedMaterial.UseOn(__instance, targetItem);
+                return false;
+            }
             if (!Upgrades.CanApplySafely(__instance, targetItem))
                 return true;
 

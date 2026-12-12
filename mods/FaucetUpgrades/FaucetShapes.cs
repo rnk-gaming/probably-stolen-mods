@@ -58,7 +58,9 @@ namespace FaucetUpgrades
 
         // Keep typeof(...) at each reflection lookup: the game's scanner rejects a computed Type lookup.
         private static bool CheckTapMethods() =>
-            Method(typeof(EmporiumEntry).GetMethod("ApplyFaucetState", Any, null, new[] { typeof(bool) }, null),
+            MemberShape.Method(typeof(GameItemElement).GetMethod("IsDestroyed", Type.EmptyTypes),
+                typeof(bool), false, true, Type.EmptyTypes)
+            && Method(typeof(EmporiumEntry).GetMethod("ApplyFaucetState", Any, null, new[] { typeof(bool) }, null),
                 typeof(EmporiumEntry), "ApplyFaucetState", false, typeof(void), typeof(bool))
             && Method(typeof(GameItem).GetMethod("Target", Any, null, new[] { typeof(GameItem) }, null),
                 typeof(GameItem), "Target", false, typeof(void), typeof(GameItem))

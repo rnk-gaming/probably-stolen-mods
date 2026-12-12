@@ -1,4 +1,4 @@
-Off the Books: Probably a Farm Story Tweaks 3.4.1
+Off the Books: Probably a Farm Story Tweaks 3.4.2
 RnK Gaming
 
 WHAT IT DOES
@@ -43,4 +43,4 @@ as "[Farm Story Tweaks] a fault in ..." and the game goes on.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/65

@@ -58,6 +58,10 @@ namespace StorageUpgrades
                     return rows <= 0 || rows > 8 ? null : new[] { new[] { 10, rows } };
                 case "wine_rack":
                     return new[] { new[] { 6, 4 } };
+                case "scrap_compactor":
+                case "parts_organizer":
+                case "wire_spooler":
+                    return new[] { new[] { 6, 3 } };
                 // A water tank holds liquid, which this list cannot count.
                 default:
                     return null;

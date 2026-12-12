@@ -1,4 +1,4 @@
-Off the Books: Faucet Upgrades 0.2.2
+Off the Books: Faucet Upgrades 0.3.0
 
 WHAT IT DOES
 Upgrades the faucet in your shop. You add a pre-filter, filters, a UV lamp and tanks,
@@ -32,8 +32,10 @@ LEVELS 2 TO 4
 Research on Wild's Network, on the Off the Books tab, under Faucet Upgrades. Each
 research needs the rust-water tap research and the level before it. Then build the
 level by dropping the materials on the Faucet Core or on the faucet. Hover over the Faucet
-Core to see which materials you have supplied and which are still needed. A stack
-gives only the missing units, with the Tinkerer chance for each unit.
+Core to see which materials you have supplied and which are still needed. A stack or
+compacted material (block, tray, box or spool) supplies what the current level needs.
+Tinkerer applies too. What is not consumed stays in the block, tray, box or spool,
+and the drop continues.
 - Level 2, Filter Housing (research: 150 credits): 4 Scrap Metal, 2 Wire. Two filter slots, a mineral
   tank and a scanner slot.
 - Level 3, UV Chamber (research: 450 credits): 2 Electronic Parts (Common), 2 Wire. A slot for a UV Lamp,
@@ -126,4 +128,4 @@ again before you take it out.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/60

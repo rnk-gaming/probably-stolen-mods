@@ -61,9 +61,15 @@ namespace FaucetUpgrades
         internal void Destroy()
         {
             var item = Item;
-            Item = null;
+            Forget();
             if (item != null)
                 Remove(item);
+        }
+
+        internal void Forget()
+        {
+            Item = null;
+            Slot = null;
         }
     }
 

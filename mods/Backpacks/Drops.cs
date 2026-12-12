@@ -7,7 +7,7 @@ using Material = LocalMods.Material;
 
 namespace Backpacks
 {
-    internal static class Drops
+    internal static partial class Drops
     {
         // Unity/game boundaries, replaced by the offline harness.
         internal static Func<GameItem, bool> Alive = item => item is GameItemElement element && !element.IsDestroyed();
@@ -37,6 +37,11 @@ namespace Backpacks
             internal string[] Ids = Array.Empty<string>();
             internal int StackUnits;
             internal bool Finished;
+            internal bool GroupTargeted;
+            internal GameItem SingleSource;
+            internal GameInventory SourceHome;
+            internal int SourceUnits, SourceCount;
+            internal List<Drop> GroupPayments;
         }
 
         // Each invocation owns its frame, including cancelled/no-target calls.
@@ -82,6 +87,20 @@ namespace Backpacks
 
         internal static bool Handles(GameItem target) => current != null && current.Target == target;
 
+        // Stacking prepares source payment before the game's insertion stage.
+        // The finalizer discounts any units inserted, including on a partial drag.
+        internal static bool KeepAtSource(GameItem source, GameItem target, int held)
+        {
+            if (current == null || current.Finished || current.Target != target
+                || current.SingleSource != source || source == null || source.parentInventory == null
+                || held < 1 || source.unitCount < 1 || !Backpacks.CanApply(source, target))
+                return false;
+            current.SourceHome = source.parentInventory;
+            current.SourceUnits = Math.Min(held, source.unitCount);
+            current.SourceCount = source.unitCount;
+            return true;
+        }
+
         internal static Exception Finish(Drop drop, Exception error)
         {
             if (drop == null || drop.Finished)
@@ -94,6 +113,13 @@ namespace Backpacks
                 {
                     bool Usable(GameItem item) => Alive(item) && !Material.Spent(item) && Material.Units(item) > 0
                         && Storage.Owned(item);
+                    if (drop.GroupPayments != null)
+                        PayGroupAtSource(drop, Usable);
+                    if (drop.SourceUnits > 0)
+                    {
+                        PayAtSource(drop, Usable);
+                        return error;
+                    }
                     if (drop.StackUnits > 1 && Backpacks.Switch("stack_steps"))
                     {
                         PayStack(drop, Usable);
@@ -116,6 +142,34 @@ namespace Backpacks
                 current = drop.Previous;
             }
             return error;
+        }
+
+        private static void PayAtSource(Drop drop, Func<GameItem, bool> usable)
+        {
+            bool previousGone = Material.Gone, previousOpen = Backpacks.StepOpen;
+            try
+            {
+                // Insertion may have used part of the drag before targeting was allowed.
+                // Units removed from the source must not also pay in this finalizer.
+                int removed = Math.Max(0, drop.SourceCount - drop.SingleSource.unitCount);
+                int remaining = Math.Max(0, drop.SourceUnits - removed);
+                for (int n = 0; n < remaining; n++)
+                {
+                    GameItem source = drop.SingleSource;
+                    if (!usable(source) || source.parentInventory != drop.SourceHome)
+                        break;
+                    Material.Gone = false;
+                    long faults = Storage.Faults;
+                    if (!Material.Step(source, drop.Target, Backpacks.CanApply, Backpacks.Apply)
+                        || Storage.Faults != faults || (!Backpacks.Switch("stack_steps") && !Backpacks.StepOpen))
+                        break;
+                }
+            }
+            finally
+            {
+                Material.Gone = previousGone;
+                Backpacks.StepOpen = previousOpen;
+            }
         }
 
         private static void PayStack(Drop drop, Func<GameItem, bool> usable)

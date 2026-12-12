@@ -1,25 +1,27 @@
-Off the Books: Stacking 1.16.0
+Off the Books: Stacking 1.17.0
 RnK Gaming
 
 WHAT IT DOES
 Lets matching goods stack in one inventory slot, with a stack limit for each
 kind of goods. A stack is valued, sold and used by its count.
-It works alone. If Station Economy is running, Station Economy does the stacking
-and this mod adds places and limits to it. Goods stack whether Station Economy's
-own item stacking switch is on or off; its switch shows on while this mod keeps
-stacking on. Switch off "Keep stacking on with Station Economy" to stop that.
+It works alone. With Station Economy it requires Off the Books: Station Economy Compatibility, which also tells what differs: https://steamcommunity.com/sharedfiles/filedetails/?id=3846399504
 If Faucet Filter is also installed,
 a stack dropped on its faucet loses one unit.
-With Station Economy, showcase stacks count in full towards the buyer's tier.
-The setting "Showcase stacks count towards buyer tiers" is on by default.
-Do not run it beside another mod that stacks items, such as Item Stacks.
+Not compatible with other stacking mods. Run one at a time, except with Station Economy: see the line above.
 Restart after you change which mods are enabled.
 
 HOW TO USE IT
 Drop matching items on each other. They also merge when the game puts an item
 in an inventory that has a matching stack with room.
 Scroll while dragging to change how many units you hold, and split those off.
+With this mod's own stacking, selected items dropped together on a Storage Bay, machine
+or backpack give the upgrade steps that Storage Upgrades, Machine Upgrades or Backpacks
+allow there; the rest stays where it was.
 A split unit keeps the stack's picture and size.
+Use the inventory's sort buttons to stack matching items first, under the same
+rules and stack limits as dropping one item on another. The count on each stack
+shows the result. Pinned items stay as they are. Undo moves items back; it does
+not split the stacks again.
 Only matching goods merge: name, value, labels and other properties must match.
 Clean and stolen goods stay apart. Different heat or purity stay apart.
 Empty liquid containers of one kind stack, whatever they held.
@@ -48,6 +50,8 @@ Marketplace requests and barters take only the units they ask for and leave the
 rest of the stack. A customer who wants variety takes one unit of a stack.
 
 WHAT STACKS
+With this mod's own stacking, goods also stack in both zones of an owned fridge,
+under the category limits. Drop matching goods on each other there or sort a zone.
 On its own the mod stacks goods in general, including food, ammunition,
 household goods, substances, materials, medicine and key cards.
 Glass Shards stack. Wrapping one shard in a stack makes one shiv.
@@ -61,13 +65,14 @@ its rule to the materials and medicine it already stacked, key cards and Extra i
 Medicine and key cards stack although they are used from their slot.
 An existing item with a count above one is still valued, sold and used as a stack,
 except for containers and items with contents.
-With Station Economy running, its own rules apply instead.
 
 WHERE
 The shop grid, the showcase, the back room, both counters and the after-hours
 inventory. In the showcase the game counts a stack as one item of its kind,
 and its value in full.
 Your Storage Bays, including the Makeshift, Gunsmith, Chemist and Hypertech bays.
+With this mod's own stacking, storage bays added by other mods too.
+With this mod's own stacking, goods stack in the Module Forge Order Crate.
 Your Smuggler's Bays, Machine Bays and engineering, medical, security, service
 and evidence crates.
 Your backpacks. By default a backpack needs its stacking upgrade.
@@ -102,7 +107,10 @@ seller's stated wear matches the real wear or is missing. This includes empty fi
 Stack empty bottles: empty liquid containers of one kind stack, whatever they held.
 A container with anything in it is compared as before. Name, value and other
 properties must still match. This setting applies with either stacking engine.
-Stack full packs of materials: full packs (20 units) of the same material stack, with a separate stack limit.
+Stack full compacted materials: full compacted materials (blocks, trays, boxes and spools with 20 pieces) of the same kind stack, with a separate stack limit.
+Sorting stacks matching items: on. The inventory's sort buttons stack matching
+items first. Switch this off to sort without merging stacks. Undo moves items
+back; it does not split the stacks again.
 Stack limit: access cards, and one setting for each other kind of goods: the most
 units one stack may hold, from 1 to 99. The defaults are access cards 10, ammunition
 50, medical 10, food 10, household goods 10, substances 10, materials 20 and other
@@ -121,76 +129,36 @@ are still refused. Extra items can use this mod's rule alongside an existing sta
 rule. Extra items have not been checked against
 every use the game or other mods have for them; start with a copy of your save.
 
-Settings that apply only with Station Economy doing the stacking:
 Keep stacking on with Station Economy: when Station Economy's own item stacking
-is off, goods still stack by its rules, with this mod's places and limits, and its
-switch shows on. Switch this setting off to have no new stacks while Station
+is off, goods still stack by its rules, with this mod's places and limits;
+its switch shows on. Switch this setting off to have no new stacks while Station
 Economy's item stacking is off. Stacking's main switch also stops this override.
 When the override first keeps stacking on, a note arrives on the counter at the
 next shutter opening with no customer there. It explains which mod keeps stacking
 on and names this setting. The note comes once per game session.
-Stack goods from different sellers: with this on, equal goods from different visits
-in Probably a Farm Story can stack.
-Stack goods with a mark that is switched off: the game leaves some marks on goods
-after switching them off (stolen on goods too cheap to count, challenged after you
-bought them, water or household good on a bottle). With this on they no longer keep
-equal goods apart. Goods that really are stolen stay apart.
-Look past a lock mark that is switched off: goods that were in a locked container
-stack with equal goods once it is unlocked. Goods behind a lock now stay apart.
-An item split off a stack keeps its types: a genuine cigarette pack taken off a stack
-gets back its Luxury Item type when it meets a pack that kept it.
-Keep items for appraisal apart: items a customer brings for appraisal are not put
-in one stack, so each is appraised and paid for on its own.
-Stack goods ordered by phone with the same goods from elsewhere: the combined stack
-keeps the marks of the stack the items were added to. Station Economy pays no
-premium at a tender for goods with the phone-order mark.
-The rest of a used stack is not lost: when one unit of a stack is used, for
-example a jug filled from a stack of empty jugs, the others go back as a new stack.
-If neither the place of the stack nor the back inventory has room, this setting puts
-them in the main inventory, the back inventory or on the back counter, wherever
-there is room. If nothing has room they stay on the stack itself.
+The other compatibility settings are described in the linked mod's README.
 Faucet Filter: a dropped stack gives one unit: a stack dropped on Faucet Filter's
 faucet loses one unit and keeps the rest. A single item is destroyed as usual. With
 the mod's own stacking, a dropped stack also uses one unit and keeps the rest. It
 connects only if Faucet Filter is present when the game starts.
 
-WITH STATION ECONOMY
-Station Economy decides which items stack and how stacks are shown and used.
-This mod's own stacking is inactive. By default this mod keeps Station Economy's
-stacking on when its own item stacking switch is off; that switch then shows on.
-Switch off "Keep stacking on with Station Economy" to leave that choice to Station
-Economy. This mod adds Smuggler's Bays, Machine Bays, the five crates and upgraded
-backpacks as places,
-and its category and backpack limits only lower what Station Economy allows.
-Station Economy's automatic stacking in the shop can exceed the category limits;
-it does not run in the places this mod adds. Items with their own stacking
-rule, from another mod, are left to that mod. With Station Economy running,
-this mod stays inactive if it cannot connect to its stacking.
-Station Economy's "item operations" must be on when it starts for its stacking
-to work. If that setting was off, turn it on and restart.
-
 WHAT IT CHANGES IN YOUR SAVE
-A pack held for lack of room is kept with your save. A stack is an item with a count above one, and that
+A compacted material held for lack of room is kept with your save. A stack is an item with a count above one, and that
 count is saved. Stacks made by Item Stacks keep working. The mod has its own
 settings; settings of Item Stacks are not carried over.
 
 REMOVING IT
-Split every stack, including stacks of packs, into single items, save, then switch the mod off or remove it.
+Split every stack, including stacks of compacted materials, into single items, save, then switch the mod off or remove it.
 Without a stacking mod, saved stacks keep their count but the game values and
-uses a stack as one item. That can lose goods. With Station Economy still running,
-its rules continue to apply; move stacks out of the places this mod added first.
+uses a stack as one item. That can lose goods.
 
 
 PLAYER.LOG
 The mod's lines start with [Stacking]. After a game loads, one line says which stacking
-is used: the mod's own, or Station Economy's. "connected to Station Economy's
-stacking" confirms the connection. Each fault is reported once. "the rest of a used
+is used. Each fault is reported once. "the rest of a used
 stack found no room" is written for the first 20 cases only. If the game's code is
 not as expected, the mod stays inactive and says so once.
-When this mod keeps Station Economy's stacking on despite its own switch being off,
-one line says so and names "Keep stacking on with Station Economy". Switch that
-setting off to stop new stacks while Station Economy's own item stacking is off.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/61

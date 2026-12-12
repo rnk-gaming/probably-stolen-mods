@@ -9,6 +9,7 @@ namespace Stacking
         private static readonly (string Key, string Label, string Tip)[] switchDefinitions =
         {
             ("enabled", TextKeys.OptionEnabled, TextKeys.OptionEnabledDesc),
+            ("merge_on_sort", TextKeys.OptionMergeOnSort, TextKeys.OptionMergeOnSortDesc),
             ("packed_materials", TextKeys.OptionPackedMaterials, TextKeys.OptionPackedMaterialsDesc),
             ("showcase_stack_value", TextKeys.OptionShowcaseStackValue, TextKeys.OptionShowcaseStackValueDesc),
             ("smuggler_bays", TextKeys.OptionSmugglerBays, TextKeys.OptionSmugglerBaysDesc),

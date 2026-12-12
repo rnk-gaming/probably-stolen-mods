@@ -8,6 +8,11 @@ namespace FaucetUpgrades
     internal sealed partial class FaucetSession
     {
         internal const int FaucetUniqueId = -27101;
+        // IsDestroyed reads the managed flag and uses Unity's null test on the render handle.
+        // Hidden windows and an absent store do not mean the faucet itself has been destroyed.
+        internal static Func<GameItem, bool> Destroyed =
+            item => item is GameItemElement element && element.IsDestroyed();
+        internal bool SceneGone => Destroyed(Faucet);
         internal readonly GameItem Faucet;
         internal readonly object Token;
         internal readonly SaveRecord<FaucetState> Record = FaucetState.Record(FaucetMod.Fault);
@@ -84,6 +89,9 @@ namespace FaucetUpgrades
 
         internal bool Save()
         {
+            // Do not capture, write or refresh widgets belonging to a scene the game has removed.
+            if (SceneGone)
+                return false;
             if (!RunAvailable || !ReferenceEquals(Token, FaucetRuntime.Token)
                 || !Record.Ready || Record.Frozen || mutating)
             {

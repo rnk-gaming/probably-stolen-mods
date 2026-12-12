@@ -18,14 +18,22 @@ namespace StorageUpgrades
             { "fridge", new[] { new[] { 5, 9, 9, 13 }, new[] { 3, 9, 7, 13 } } },
             { "wine_rack", new[] { new[] { 6, 4, 12, 8 } } },
             { "ras", new[] { new[] { 12, 8, 24, 16 } } },
-            { "animal_cage", new[] { new[] { 10, 8, 24, 16 } } }
+            { "animal_cage", new[] { new[] { 10, 8, 24, 16 } } },
+            { "scrap_compactor", new[] { new[] { 6, 3, 6, 12 } } },
+            { "parts_organizer", new[] { new[] { 6, 3, 6, 12 } } },
+            { "wire_spooler", new[] { new[] { 6, 3, 6, 12 } } }
         };
 
         private static bool Water(string id) => id == "ras_water_tank";
         internal static bool Supported(string id) => id != null && (Water(id) || Machines.ContainsKey(id));
+
+        internal static bool Tagged(GameItem item) => item != null && Supported(item.identifier)
+            && (Storage.Read(item, Storage.ColumnsTag) > 0 || Storage.Read(item, Storage.RowsTag) > 0
+                || Storage.Read(item, WaterTag) > 0);
         internal static bool Pair(GameItem source, GameItem target) => source != null && target != null
             && source != target
-            && source.identifier == "metal_ingot" && Supported(target.identifier);
+            && source.identifier == "metal_ingot" && Supported(target.identifier)
+            && (!CompactorStoragePatch.Tool(target.identifier) || CompactorStoragePatch.Ready);
 
         internal static bool Complete(GameItem item) => item.identifier switch
         {
@@ -34,10 +42,14 @@ namespace StorageUpgrades
             "animal_cage" => Storage.Read(item, CageRowsTag) >= 8,
             "wine_rack" => true,
             "ras_water_tank" => true,
+            "scrap_compactor" => true,
+            "parts_organizer" => true,
+            "wire_spooler" => true,
             _ => false
         };
 
-        private static bool On() => Storage.Switch("storage_enabled") && Storage.Switch("machine_storage_enabled");
+        private static bool On(string id) => Storage.Switch("storage_enabled")
+            && Storage.Switch(CompactorStoragePatch.Tool(id) ? "compactor_storage_enabled" : "machine_storage_enabled");
 
         private static StorageSize Extras(GameItem item, int[][] basis, MachineSizes current)
         {
@@ -77,7 +89,7 @@ namespace StorageUpgrades
 
         private static Plan Prepare(GameItem source, GameItem target)
         {
-            if (!Pair(source, target) || !On() || Storage.InCombat()
+            if (!Pair(source, target) || !On(target.identifier) || Storage.InCombat()
                 || !Storage.Owned(source) || !Storage.Owned(target) || !Complete(target))
                 return default;
             if (Water(target.identifier))
@@ -183,28 +195,42 @@ namespace StorageUpgrades
             catch (Exception error) { Storage.Fault("using machine storage material", error); }
         }
 
-        internal static void Restore(GameItem item)
+        internal static bool Restore(GameItem item)
         {
             try
             {
                 if (item == null || !Supported(item.identifier) || !Complete(item))
-                    return;
+                    return false;
                 if (Water(item.identifier))
                 {
                     int capacity = WaterCapacity(item);
                     int target = WaterTarget(capacity, AdoptWater(item, capacity));
                     if (target > capacity)
+                    {
                         SetWaterCapacity(item, target);
-                    return;
+                        return true;
+                    }
+                    return false;
                 }
                 int[][] basis = Machines[item.identifier];
                 MachineSizes current = Current(item, basis);
                 if (current.Length == 0)
-                    return;
+                    return false;
                 StorageSize extra = Adopt(item, basis, current);
-                Resize(item, Targets(basis, current, extra));
+                int[][] targets = Targets(basis, current, extra);
+                for (int i = 0; i < current.Length; i++)
+                    if (targets[i][0] != current[i].Width || targets[i][1] != current[i].Height)
+                    {
+                        Resize(item, targets);
+                        return true;
+                    }
+                return false;
             }
-            catch (Exception error) { Storage.Fault("restoring machine containers", error); }
+            catch (Exception error)
+            {
+                Storage.Fault("restoring machine containers", error);
+                return false;
+            }
         }
 
         internal static void Attach(GameItem item, string identifier)
@@ -212,9 +238,14 @@ namespace StorageUpgrades
             try
             {
                 if (item != null && Supported(identifier))
-                    item.onLoaded = (Action<GameItem>)Delegate.Combine(item.onLoaded, (Action<GameItem>)Restore);
+                {
+                    item.onLoaded -= RestoreLoaded;
+                    item.onLoaded += RestoreLoaded;
+                }
             }
             catch (Exception error) { Storage.Fault("preparing machine containers", error); }
         }
+
+        private static void RestoreLoaded(GameItem item) => Restore(item);
     }
 }

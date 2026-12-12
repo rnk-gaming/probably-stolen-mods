@@ -24,13 +24,20 @@ namespace FaucetUpgrades
         private readonly FaucetSession session;
         private readonly Func<GameItem, GameItem, bool> accepts;
         private readonly Action<GameItem, GameItem> drop;
+        private Func<GameItem, GameInventory, SlotMarker, GridShape, TagSystem, RichTextBuilder>
+            originalTooltip, tooltip;
 
         internal FaucetCore(FaucetSession session)
         {
             this.session = session;
-            accepts = (source, target) => session.CanPayUpgrade(source);
+            // OtherAllows must see foreign handlers without counting our pack admission as one.
+            accepts = (source, target) => session.CanPayUpgrade(source)
+                || (!FaucetMayTargetPatch.Suppress && CompactedMaterial.CanTarget(source, target));
             drop = (source, target) => FaucetRuntime.Guard("dropping faucet core material", () =>
             {
+                // The compactor pays through temporary loose units, including the tray's source route.
+                if (CompactedMaterial.Kind(source) != null)
+                    return;
                 var frame = Material.Enter();
                 try
                 {
@@ -85,10 +92,10 @@ namespace FaucetUpgrades
             item.mayItemTargetThisFunc += accepts;
             item.canItemTargetThisFunc += accepts;
             item.onItemTargetThisFunc += drop;
-            var original = item.tooltipRichTextFunc;
-            item.tooltipRichTextFunc = (target, inventory, marker, shape, tags) =>
+            originalTooltip = item.tooltipRichTextFunc;
+            tooltip = (target, inventory, marker, shape, tags) =>
             {
-                var builder = original?.Invoke(target, inventory, marker, shape, tags);
+                var builder = originalTooltip?.Invoke(target, inventory, marker, shape, tags);
                 bool needsHeading = builder == null;
                 builder ??= new RichTextBuilder();
                 FaucetRuntime.Guard("faucet core tooltip", () =>
@@ -103,6 +110,7 @@ namespace FaucetUpgrades
                 });
                 return builder;
             };
+            item.tooltipRichTextFunc = tooltip;
             try
             {
                 Picture(item);
@@ -116,9 +124,23 @@ namespace FaucetUpgrades
         internal void Destroy()
         {
             var item = Item;
-            Item = null;
+            Forget();
             if (item != null)
                 Remove(item);
+        }
+
+        internal void Forget()
+        {
+            var item = Item;
+            Item = null;
+            if (item == null)
+                return;
+            // These are managed delegates; removing them never touches an item's Unity parts.
+            item.mayItemTargetThisFunc -= accepts;
+            item.canItemTargetThisFunc -= accepts;
+            item.onItemTargetThisFunc -= drop;
+            if (ReferenceEquals(item.tooltipRichTextFunc, tooltip))
+                item.tooltipRichTextFunc = originalTooltip;
         }
 
         private static void Fallback() => FaucetMod.Fault("faucet core shape", new InvalidOperationException(

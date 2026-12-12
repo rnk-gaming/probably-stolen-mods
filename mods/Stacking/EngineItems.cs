@@ -27,13 +27,14 @@ namespace Stacking
         internal static readonly HashSet<string> IgnoredTags =
             new HashSet<string> { "BOUGHT_PRICE_TAG", Rules.VisitStamp };
 
-        // Plain grids, including specialised bays. Actual machines consume one object
-        // per input and must not hold stacks through this list.
+        // Storage grids, including the fridge, which consumes nothing. Machines that
+        // consume one object per input must not hold stacks through this list.
         internal static readonly HashSet<string> StorageIds = new HashSet<string>
         {
             "makeshift_storage_bay", "storage_bay", "storage_bay_large", "large_storage_bay",
             "smuggler_bay", "smuggler_bay_mod", "smuggler_bay_mini",
             "storage_bay_gun", "storage_bay_chem", "hypertech_bay", "machine_bay", "machine_bay_ext",
+            "fridge", "local.moduleforge.order_box",
         };
 
         internal static string Refusal(GameItem item)

@@ -6,7 +6,7 @@ namespace ShelfCompat
     public class ShelfCompatMod : IMod
     {
         internal const string Id = "rnk.shelf-compat";
-        internal const string Version = "1.3.0";
+        internal const string Version = "1.3.1";
         // Retained settings and patch code are historical; the farewell build never activates them.
         internal static ConfigEntry<bool> Enabled, WaterExpanded, BackRoom;
         private const string RetirementNote = "news/retired";

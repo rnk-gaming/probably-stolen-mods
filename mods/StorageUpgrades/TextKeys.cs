@@ -35,6 +35,8 @@ namespace StorageUpgrades
         internal const string OptionStorageEnabledDesc = "option_storage_enabled_desc";
         internal const string OptionMachineStorageEnabled = "option_machine_storage_enabled";
         internal const string OptionMachineStorageEnabledDesc = "option_machine_storage_enabled_desc";
+        internal const string OptionCompactorStorageEnabled = "option_compactor_storage_enabled";
+        internal const string OptionCompactorStorageEnabledDesc = "option_compactor_storage_enabled_desc";
         internal const string OptionCratesEnabled = "option_crates_enabled";
         internal const string OptionCratesEnabledDesc = "option_crates_enabled_desc";
         internal const string OptionBeerCaseEnabled = "option_beer_case_enabled";

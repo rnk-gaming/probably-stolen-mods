@@ -21,6 +21,9 @@ namespace StorageUpgrades
                 "wine_rack" => new MachineGrids(MachineHelper.GetBodyStorage(item, 2) as GameGridInventory),
                 "ras" => new MachineGrids(MachineRAS.GetTankGrid(item)),
                 "animal_cage" => new MachineGrids(AnimalCage.GetCageInventory(item)),
+                // Reuse the game's first-grid lookup; resize that grid in place for its packing routines.
+                "scrap_compactor" or "parts_organizer" or "wire_spooler" =>
+                    new MachineGrids(CompactorStoragePatch.Grid(item)),
                 _ => default
             };
         }

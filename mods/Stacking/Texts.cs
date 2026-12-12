@@ -8,6 +8,8 @@ namespace Stacking
         internal const string SectionLimits = "section_limits";
         internal const string OptionEnabled = "option_enabled";
         internal const string OptionEnabledDesc = "option_enabled_desc";
+        internal const string OptionMergeOnSort = "option_merge_on_sort";
+        internal const string OptionMergeOnSortDesc = "option_merge_on_sort_desc";
         internal const string OptionPackedMaterials = "option_packed_materials";
         internal const string OptionPackedMaterialsDesc = "option_packed_materials_desc";
         internal const string CategoryPackedMaterials = "category_packed_materials";

@@ -112,7 +112,7 @@ namespace Stacking
                 return false;
             if (Bridge.Backpack(owner) || Rules.ExtraPlace(owner.identifier) != null)
                 return Bridge.Extra(inventory);
-            return StorageIds.Contains(owner.identifier);
+            return StorageIds.Contains(owner.identifier) || Rules.StorageBay(owner.identifier);
         }
 
         // The game's derived modifiedState is not saved. Compare the source state and

@@ -1,4 +1,4 @@
-Off the Books: Scavenging Pool 2.4.6
+Off the Books: Scavenging Pool 2.4.7
 RnK Gaming
 
 WHAT IT DOES
@@ -77,4 +77,4 @@ A fault is reported once and the game's own rule is used.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/64

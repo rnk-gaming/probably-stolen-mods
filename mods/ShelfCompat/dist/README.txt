@@ -1,4 +1,4 @@
-Off the Books: Water Expanded Compatibility 1.3.0
+Off the Books: Water Expanded Compatibility 1.3.1
 RnK Gaming
 
 RETIRED
@@ -27,4 +27,4 @@ Note faults are reported once and do not escape into the game.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/67

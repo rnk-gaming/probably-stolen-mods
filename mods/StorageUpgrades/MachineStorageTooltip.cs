@@ -32,6 +32,9 @@ namespace StorageUpgrades
             {
                 if (item == null || !Supported(item.identifier))
                     return;
+                if (CompactorStoragePatch.Tool(item.identifier)
+                    && (!CompactorStoragePatch.Ready || !On(item.identifier)))
+                    return;
                 if (Water(item.identifier))
                 {
                     AddWaterTooltip(builder, item);

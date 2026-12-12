@@ -1,4 +1,4 @@
-Off the Books: Perks 0.4.5
+Off the Books: Perks 0.4.6
 
 WHAT IT DOES
 It adds 29 starting perks to the new-game screen: trading, customers, appraisal,
@@ -163,4 +163,4 @@ and how many are not working. If one is not working, another [Perks] line says w
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated
-copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/issues
+copy on GitHub: https://github.com/rnk-gaming/probably-stolen-mods/discussions/63

@@ -25,6 +25,8 @@ option_furnace_hopper_desc,"Station Economy stops a hopper from moving items int
 option_funded_shop_founding,"A shop you fund is founded"
 option_funded_shop_founding_desc,"When you lend or invest in a resident's new shop, add any missing founding capital. If the shop still cannot be founded, show a notice that your money was not taken."
 notice_funded_shop_founding_failed,"The shop was not founded. Your money was not taken."
+option_bulk_stack_materials,"A stack of Wire, 3D Printing Filament or Metal Screws fills a spool or box in one drop"
+option_bulk_stack_materials_desc,"Drop a stack of Wire on a Wire Spool, 3D Printing Filament on a Filament Spool, or Metal Screws on a Screw Box to fill it as far as there is room. With this on, a stack of these materials is also used unit by unit on other things that take them, as Station Economy already does for Metal Ingots and Electronic Parts. Switching this off restores Station Economy's own use of those materials."
 incompatible_title,"Off the Books: conflicting mods"
 incompatible_body,"These running mods overlap with Station Economy Compatibility:\n{0}\n\nSwitch off either this mod or the listed mods."
 incompatible_final,"No more notes about this conflict will come in this save."

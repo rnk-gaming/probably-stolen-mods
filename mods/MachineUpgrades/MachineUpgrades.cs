@@ -5,7 +5,7 @@ namespace MachineUpgrades
 {
     public class MachineUpgradesMod : IMod
     {
-        internal const string Version = "3.4.1";
+        internal const string Version = "3.5.0";
         internal static bool Running;
         private static readonly Action<RichTextBuilder, GameItem> WriteTooltip = Upgrades.AddTooltip;
 
@@ -37,6 +37,9 @@ namespace MachineUpgrades
         {
             Incompatible.Enable();
             Running = true;
+            CompactedMaterial.NativeRepeat = () => Running && Upgrades.NativeSteps();
+            CompactedMaterial.Install("mod.rnk.machine-upgrades",
+                Upgrades.CanApplyCompacted, Upgrades.StackSteps, Upgrades.CompactedProgress);
             Storage.Guard("adding tooltip hook", () =>
             {
                 ModHook.OnCreateTooltipLate -= AddTooltip;
@@ -48,6 +51,7 @@ namespace MachineUpgrades
         {
             Incompatible.Disable();
             Running = false;
+            CompactedMaterial.Uninstall();
             ModHook.OnCreateTooltipLate -= AddTooltip;
         }
 

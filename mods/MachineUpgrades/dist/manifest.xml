@@ -3,7 +3,7 @@
   <ID>rnk.machine-upgrades</ID>
   <Name>Off the Books: Machine Upgrades</Name>
   <Author>RnK Gaming</Author>
-  <ModVersion>3.4.1</ModVersion>
+  <ModVersion>3.5.0</ModVersion>
   <Description>Upgrade nine machines with the game's own materials: storage rows, efficiency, performance and quality, extra Furnace batches, extra Desequencer output and less nightly Animal Cage wear. Changes machine levels, values, energy use and storage rows saved in the run; empty enlarged machines before removal, or items in the extra rows can be lost. Efficiency does not push energy use below 1, but Low Power Mode can still set it to 0. Skips Probably a Farm Story's Integrated Farm when that mod is installed, and works without it.</Description>
   <GameVersions><Version>0.46</Version><Version>1.0</Version></GameVersions>
   <Prerequisites />
