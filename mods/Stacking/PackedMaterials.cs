@@ -52,10 +52,12 @@ namespace Stacking
 
         internal static string LimitCategory(GameItem item) => IsPack(item) ? Category : Rules.Category(item.itemTypes);
 
+        internal static bool Changing(GameItem item) => Extracting || Busy(item)
+            || (placing != null && ReferenceEquals(item, placing));
+
         internal static bool Pair(GameItem a, GameItem b)
         {
-            if (Extracting || Busy(a) || Busy(b)
-                || (placing != null && (ReferenceEquals(a, placing) || ReferenceEquals(b, placing))))
+            if (Changing(a) || Changing(b))
                 return false;
             if (!IsPack(a) && !IsPack(b))
                 return true;
@@ -125,6 +127,7 @@ namespace Stacking
                     __args[index] = single;
                     __state.Changed = single;
                 }
+                TargetFrames.ChangedSource(pack, __state.Changed);
                 return true;
             }
             catch (Exception error)

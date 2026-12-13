@@ -47,6 +47,7 @@ namespace Stacking
             PackedMaterials.Reset();
             RestGuard.Reset();
             TargetGuard.Reset();
+            NestedUseGuard.Reset();
             FaucetGuard.Reset();
             VarietyGuard.Reset();
             RequestGuard.Reset();
@@ -59,6 +60,7 @@ namespace Stacking
             EconomyOn = null;
             OkHolder = null;
             HasOwnRule = null;
+            PackedUsableInstalled = packedUsableTried = false;
             reported.Clear();
         }
 

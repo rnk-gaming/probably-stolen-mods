@@ -23,6 +23,8 @@ namespace Stacking
                 use.Before.Apply(rest);
                 placing = true;
                 int left = RestGuard.PlaceRest(use.Home, rest, count, out placed);
+                if (left == 0 && rest.parentInventory != null && rest.unitCount == count)
+                    use.Rest = rest;
                 if (left > 0)
                 {
                     RestGuard.ReturnToStack(item, rest, left);

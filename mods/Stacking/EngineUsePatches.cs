@@ -101,6 +101,7 @@ namespace Stacking
             if (use == null)
                 use = new Use { Stack = source, Count = 1, TargetOnly = true };
             use.TargetUse = targetUse;
+            TargetFrames.OwnTarget(target, targetUse);
         }
 
         internal static void EndTarget(Use use)

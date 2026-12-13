@@ -9,11 +9,11 @@ namespace Stacking
         private static bool Prepare() => GameShape.Ready;
         private static void Postfix(string identifier, GameItem __result)
         {
-            if (!Runtime.Own)
-                return;
             try
             {
-                EngineRules.Attach(__result, identifier);
+                TargetFrames.Created(__result);
+                if (Runtime.Own)
+                    EngineRules.Attach(__result, identifier);
             }
             catch (Exception error)
             {

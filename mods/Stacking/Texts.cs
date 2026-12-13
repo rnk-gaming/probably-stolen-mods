@@ -59,6 +59,8 @@ namespace Stacking
         internal const string OptionSaveStackRestDesc = "option_save_stack_rest_desc";
         internal const string OptionStackUseLiveTarget = "option_stack_use_live_target";
         internal const string OptionStackUseLiveTargetDesc = "option_stack_use_live_target_desc";
+        internal const string OptionTargetStackRepeat = "option_target_stack_repeat";
+        internal const string OptionTargetStackRepeatDesc = "option_target_stack_repeat_desc";
         internal const string OptionCategoryDesc = "option_category_desc";
         internal const string OptionBackpackMax = "option_backpack_max";
         internal const string OptionBackpackMaxDesc = "option_backpack_max_desc";

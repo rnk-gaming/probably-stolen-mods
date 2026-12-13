@@ -20,7 +20,59 @@ namespace Stacking
         private static bool dragLooked;
         private static Func<ItemMouseDragHandler, GameItem> readItem;
         private static Func<ItemMouseDragHandler, int> readAmount;
+        internal static Func<Type> FindSelectType = () => typeof(ItemSelectHandler);
+        internal static Func<FieldInfo[]> FindSelectFields = () => new[]
+        {
+            AccessTools.Field(typeof(ItemSelectHandler), "current"),
+            AccessTools.Field(typeof(ItemSelectHandler), "currentItem")
+        };
+        private static bool selectLooked;
+        private static AccessTools.FieldRef<object> readSelection;
+        private static Func<object, GameItem> readSelectedItem;
         internal const int NotDragged = 0, Unknown = -1;
+
+        internal static bool Selected(GameItem source)
+        {
+            try
+            {
+                LookForSelection();
+                object selection = readSelection?.Invoke();
+                return selection != null && ReferenceEquals(readSelectedItem(selection), source);
+            }
+            catch (Exception error)
+            {
+                readSelection = null;
+                readSelectedItem = null;
+                EngineRules.Fault("reading the selected item", error);
+                return false;
+            }
+        }
+
+        internal static bool SelectionFits(Type type, FieldInfo current, FieldInfo item) =>
+            type != null && type.IsClass && !type.ContainsGenericParameters
+                && current != null && current.DeclaringType == type && current.IsPublic && current.IsStatic
+                && current.FieldType == type && item != null && item.DeclaringType == type
+                && item.IsPrivate && !item.IsStatic && item.FieldType == typeof(GameItem);
+
+        private static void LookForSelection()
+        {
+            if (selectLooked)
+                return;
+            selectLooked = true;
+            readSelection = null;
+            readSelectedItem = null;
+            Type type = FindSelectType();
+            FieldInfo[] fields = FindSelectFields();
+            FieldInfo current = fields?[0], item = fields?[1];
+            if (!SelectionFits(type, current, item))
+            {
+                EngineRules.Report("select fields", "the game's select handler is laid out differently; "
+                    + "a selected item is used once on a target stack.");
+                return;
+            }
+            readSelectedItem = LocalMods.CachedFieldReader.Instance<object, GameItem>(item);
+            readSelection = LocalMods.CachedFieldReader.Static<object>(current);
+        }
 
         internal static void StopAfterUse()
         {

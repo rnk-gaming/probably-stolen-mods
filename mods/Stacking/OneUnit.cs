@@ -12,6 +12,7 @@ namespace Stacking
         internal UnitState Before;
         internal bool Changed;
         internal Use TargetUse;
+        internal GameItem Rest;
         internal bool TargetOnly;
 
         internal bool StopsTarget => Changed || (TargetUse != null && (TargetUse.Changed || TargetUse.Consumed));
