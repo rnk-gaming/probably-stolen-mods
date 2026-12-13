@@ -37,7 +37,7 @@ In the Mods list and in Options, under **Off the Books: Station Economy Compatib
 [list]
 [*]**Stacking rules:** Station Economy's stacking takes precedence and decides which goods stack and how they are shown and used.
 [*]**Sorting:** merges matching items first with either mod's stacking, with Stacking's sorting switch on.
-[*]**Containers and compacted materials:** the fridge, other mods' storage bays and the Module Forge Order Crate hold stacks only without Station Economy. With Station Economy 4.0.5 or newer, compacted materials do not stack.
+[*]**Containers:** the fridge, other mods' storage bays and the Module Forge Order Crate hold stacks only without Station Economy.
 [*]**Extra places for stacks:** Stacking adds Smuggler's Bays, Machine Bays, loot crates and upgraded backpacks.
 [*]**Limits and item lists:** Stacking's category and backpack limits only lower what Station Economy allows; automatic stacking in the shop can exceed them. Extra items and Excluded items apply only without Station Economy.
 [*]**Matching goods:** Stacking has switches for matching goods from different sellers, inactive marks and unlocked containers, and for keeping appraisal items apart.

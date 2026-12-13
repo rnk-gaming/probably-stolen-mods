@@ -37,7 +37,7 @@ namespace Stacking
                     && Fits(AccessTools.Method(typeof(GameItem), "GetCurrentValue",
                         new[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(long) }), typeof(long))
                     && Fits(AccessTools.Method(typeof(GameItem), "GetNegociatedValue", Type.EmptyTypes), typeof(long))
-                    && Fits(AccessTools.Method(typeof(GameItem), "Target", new[] { typeof(GameItem) }), typeof(void))
+                    && TargetFits(AccessTools.Method(typeof(GameItem), "Target", new[] { typeof(GameItem) }))
                     && Fits(AccessTools.Method(typeof(ItemBehaviourManager), "Target",
                         new[] { typeof(GameItem), typeof(GameItem) }), typeof(void))
                     && Fits(AccessTools.Method(typeof(GameItemElement), "Destroy", Type.EmptyTypes), typeof(void))
@@ -85,6 +85,10 @@ namespace Stacking
 
         private static bool Fits(MethodInfo method, Type result, bool isStatic = false) =>
             MemberShape.Method(method, result, isStatic);
+
+        internal static bool TargetFits(MethodInfo method) =>
+            PatchSupport.MethodFits(method, typeof(void), false, true, typeof(GameItem))
+                && method.GetParameters()[0].Name == "targetItem";
 
         // Optional: a changed dialog disables only delayed activation protection.
         internal static bool ConfirmationFits(Type type, PropertyInfo instance, MethodInfo open, MethodInfo single,

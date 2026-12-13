@@ -38,6 +38,7 @@ namespace Stacking
                 Mode = Decide(Bridge.Running(), Bridge.Installed, GameShape.Ready);
                 UpgradeDropTargets.Install();
                 PackedMaterials.TryInstall();
+                Bridge.InstallPackedUsable();
                 if (Mode != StackMode.Blocked)
                 {
                     SplitLook.TryInstall();

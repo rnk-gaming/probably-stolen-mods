@@ -7,7 +7,7 @@ Matching goods stack in one slot, with a limit for each kind.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.17.0 |
+| Version | 1.18.0 |
 | Needs | Nothing. Works with Station Economy when it runs. |
 
 ## What you get
@@ -18,7 +18,7 @@ Matching goods stack in one slot, with a limit for each kind.
 - **Using a stack:** a stack sells and counts as the number of items in it. A machine takes what it needs, a lock takes one card, and a customer who wants variety takes one item. Requests and barters, including Underground Exchange deals, take what they ask for and leave the rest.
 - Activating a stack uses one unit. Using an item changes that one item, which then lies apart from the stack; the stack keeps the rest. Something used on a stack changes one item of it. If the use changes nothing, the stack stays together. Split the stack first if a mod's item asks for confirmation in a window of its own. When a use changes or moves an item, unused units go where the stack lay, then to the shop's storage. What finds no room stays on the used item and shares its change or move; the log says which goods and how many units stayed.
 - Goods with durability stack when their durability is equal. A seller's stated wear can be ignored when it matches the real wear or is missing. Using one wears one unit, which then lies beside the stack. If there is no room there, the unused units go to the shop's storage. What finds no room stays on the used item and takes the wear with it; the log says which goods and how many units stayed.
-- Glass Shards stack; wrapping one makes one shiv. A stack of material used on something the first piece replaces, such as a Corrupted Module, uses one piece. Junk used on a reactor lowers its maximum integrity by 5 for each repair.
+- Glass Shards stack; wrapping one makes one shiv. Electronic Parts used on a stack of Corrupted Modules repair one after another; a setting switches this off. Junk used on a reactor lowers its maximum integrity by 5 for each repair.
 - **Splitting:** scroll while you drag. An item split off a stack keeps its picture and size.
 - **Upgrade materials:** items dropped on a Storage Bay, machine or backpack are used for the upgrades from Storage Upgrades, Machine Upgrades or Backpacks first, including several selected items together. The rest stays where it was. To store an upgrade material, drop it in the container's window.
 - **Sorting:** use an inventory's sort buttons to stack matching items first, by the same rules and stack limits as dropping one on another. The number on each stack shows its count. Pinned items stay as they are. Undo moves items back; it does not split the stacks again. This has its own switch in the settings, on by default.

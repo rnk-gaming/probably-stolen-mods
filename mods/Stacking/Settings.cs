@@ -34,6 +34,7 @@ namespace Stacking
             ("appraisal_items_apart", TextKeys.OptionAppraisalItemsApart, TextKeys.OptionAppraisalItemsApartDesc),
             ("save_stack_rest", TextKeys.OptionSaveStackRest, TextKeys.OptionSaveStackRestDesc),
             ("stack_use_live_target", TextKeys.OptionStackUseLiveTarget, TextKeys.OptionStackUseLiveTargetDesc),
+            ("target_stack_repeat", TextKeys.OptionTargetStackRepeat, TextKeys.OptionTargetStackRepeatDesc),
             ("ignore_phone_order_mark", TextKeys.OptionIgnorePhoneOrderMark, TextKeys.OptionIgnorePhoneOrderMarkDesc),
         };
 

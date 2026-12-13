@@ -55,6 +55,7 @@ namespace Stacking
             AppraisalGuard.TryInstall();
             RestGuard.TryInstall();
             TargetGuard.TryInstall();
+            NestedUseGuard.TryInstall();
             FaucetGuard.TryInstall();
             VarietyGuard.TryInstall();
             RequestGuard.TryInstall();
@@ -66,6 +67,7 @@ namespace Stacking
                 try
                 {
                     running = Running();
+                    InstallPackedUsable();
                 }
                 catch (Exception error)
                 {
@@ -112,6 +114,7 @@ namespace Stacking
                 Installed = true;
                 Report("connected", "connected to Station Economy's stacking.");
                 InstallStamp(harmony);
+                InstallPackedUsable();
             }
             catch (Exception error)
             {

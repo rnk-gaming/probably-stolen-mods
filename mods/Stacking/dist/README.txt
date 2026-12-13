@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.17.0
+Off the Books: Stacking 1.18.0
 RnK Gaming
 
 WHAT IT DOES
@@ -44,8 +44,10 @@ lay, then to the shop's storage. What finds no room stays on the used item and
 shares its wear, change or move. If the game took that item out of its inventory,
 those unused units are lost with it. The log says which goods and how many units
 stayed or were lost.
-A stack of metal or electronic parts dropped on something the first part replaces,
-such as a corrupted module, uses one part; drop again for the next one.
+An Electronic Parts Tray or a stack of Electronic Parts used on a stack of Corrupted
+Modules repairs them one after another, one part for each module, until the modules
+are repaired or the parts run out. Switch off "Use parts on a whole stack" in the
+settings to repair one module for each use.
 Marketplace requests and barters take only the units they ask for and leave the
 rest of the stack. A customer who wants variety takes one unit of a stack.
 
