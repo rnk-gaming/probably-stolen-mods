@@ -8,7 +8,7 @@ namespace ShopkeepingSuite
     public sealed class SuiteMod : IMod
     {
         internal const string Id = "rnk.shopkeeping-suite";
-        internal const string Version = "0.13.2";
+        internal const string Version = "0.13.3";
         public void Init(ModManifest manifest)
         {
             try

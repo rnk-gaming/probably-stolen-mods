@@ -7,21 +7,21 @@
 | | |
 |---|---|
 | Mod id | `rnk.perks` |
-| Version | 0.4.6 |
+| Version | 0.4.7 |
 | Needs | Nothing. |
 
 ## What you get
 
 - **Master Valuer** (2 points): Appraisals pay you 25% more.
-- **Appraisal Advert** (1 point): With a certificate in the showcase, each day has a 25% chance of an extra appraisal customer.
+- **Appraisal Advert** (1 point): With a certificate in the Display Case, each day has a 25% chance of an extra appraisal
 - **Cooling-Off Deal** (1 point): Stolen goods you buy have 15% less heat. Rules out Marked Shop.
 - **Lights-Out Premium** (1 point): Customers pay 15% more during a blackout.
 - **Private Viewing** (2 points): A luxury buyer visits once a week with twice the usual budget, and pays 10% under your price.
 - **Trusted Wholesaler** (2 points): Suppliers charge 10% less. Rules out Greedy Wholesaler and Premium Retailer.
 - **Good Name** (1 point): Trades earn 15% more reputation.
-- **Hard Bargainer** (2 points): Any bargain of 10% or less that had a chance goes through. Rules out Awful Negotiator.
-- **Night Owl** (3 points): Three outings a night, and no lost customer the morning after. Rules out Short Sleeper.
-- **Window Dresser** (2 points): A stocked showcase makes the shop 50 more attractive. Rules out Shabby Front.
+- **Hard Bargainer** (2 points): A bargain of 10% or less succeeds if the bargain has a chance. Rules out Awful
+- **Night Owl** (3 points): Three outings a night, and no customer fewer the next morning. Rules out Short Sleeper.
+- **Window Dresser** (2 points): A stocked Display Case adds 50 to the shop's attractiveness. Rules out Shabby Front.
 - **Thorough Search** (2 points): Each find at the Dumping Grounds has a 25% chance of a second item.
 - **Friend on the Force** (3 points): Routine inspections come half as often. Rules out Marked Shop.
 - **Wealthy Visitors** (3 points): Everyone who comes in has 25% more to spend. Rules out Tight Regulars.
@@ -33,10 +33,10 @@
 - **Bulky Goods** (1 point): Goods of 6 squares or more sell for 15% more. Goods of 2 squares or fewer sell for 10% less. Not for filled containers. Rules out Tech Dealer and Bargain Bin.
 - **Premium Retailer** (free): You sell for 5% more, and suppliers charge you 10% more. Rules out Trusted Wholesaler and Greedy Wholesaler.
 - **Marked Shop** (gives 2 points back): Stolen goods have 25% more heat, and inspections come 25% sooner. Rules out Friend on the Force and Cooling-Off Deal.
-- **Shabby Front** (gives 2 points back): The shop is 150 less attractive, and renovations cost 25% more. Rules out Window Dresser.
+- **Shabby Front** (gives 2 points back): The shop's attractiveness is 150 lower, and renovations cost 25% more. Rules out Window
 - **Tight Regulars** (gives 1 point back): Returning customers have 15% less to spend. Rules out Wealthy Visitors.
-- **Careless Digger** (gives 1 point back): Wounds at the Dumping Grounds are 5 points more likely. Rules out Careful Scavenger.
-- **Aug Bounty** (gives 2 points back): On a day an Aug is due, there is a 25% chance that another comes the same day. No more than two.
+- **Careless Digger** (gives 1 point back): Wounds at the Dumping Grounds are 5 percentage points more likely. Rules out Careful
+- **Aug Bounty** (gives 2 points back): On a day an Aug is due, there is a 25% chance of one extra Aug, if fewer than two are due.
 - **Steep Overheads** (gives 1 point back): Power, cleaning, insurance and referrals cost 25% more.
 - **Lean Suppliers** (gives 2 points back): Suppliers bring a quarter less.
 - **Skimmed Till** (gives 1 point back): 5% of every sale goes missing, at most 10 a day.

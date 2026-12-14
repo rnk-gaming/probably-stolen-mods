@@ -1,4 +1,5 @@
-Off the Books: Shopkeeping Suite 0.13.2
+Off the Books: Shopkeeping Suite 0.13.3
+RnK Gaming
 
 WHAT IT DOES
 A set of aids for running your shop. Most of them only show things: coloured marks on
@@ -6,26 +7,25 @@ items, price arrows, tooltip lines, a notice of changes in standing, a ledger of
 day's money and a window with four pages. Some give answers away: the appraisal value
 and the counterfeit check. Four aids change what happens in your game and are listed
 under WHAT IT CHANGES. Each aid has its own switch. The mod needs no other mod. It
-reads Scrapyard Expansion and Module Forge when they are installed and
-works without them.
+works with Scrapyard Expansion and Module Forge when they are installed.
 
 HOW TO USE IT
-Drop your empty bottles on another container holding liquid to fill them. Both must be
-yours. A stack fills one bottle at a time, placing each beside the stack, then in the
-main storage. With no room it pours that bottle back and stops. The last bottle fills
-where it lies. Several selected bottles are handled in turn when the container cannot
-take them inside itself. Droppers keep their usual behaviour. Filling follows the usual
-rules for liquid mixtures and filters. You can draw from a container in a slot too.
+Drop empty bottles on another container holding liquid to fill them. Both must be
+yours. A stack of bottles is filled one at a time. Each filled bottle goes beside the
+stack, then into the shop's storage. With no room, that bottle is poured back and filling
+stops. The last bottle fills where it lies. With several bottles selected, they are
+filled in turn when they do not fit in the container itself. Droppers work as before.
+The usual rules for liquid mixtures and filters apply. Drop empty bottles on a filled
+container in a slot to draw liquid from the container too.
 
 Search preview shows what a security search would find whenever you switch it on,
 even after closing time. Use the "Search preview: on" or "Search preview: off" button
-on any page of the Suite window, or buy the Inspection Lamp research for 300 credits
-on the new Off the Books tab of the research
-window, on the Shopkeeping Suite card, and click the lamp on the counter. Both
-share one switch, kept in your save. Preview shows light red diamonds in the top left
-corner of goods and containers a search would find. Existing item marks keep their
-colours while you serve customers. "Mark goods an inspection would find" switches the whole aid off.
-The research entry has its own desk-lamp picture.
+on any page of the shop window, or buy the Inspection Lamp research for 300 credits
+on the Off the Books tab of the research window, on the Shopkeeping Suite card, and
+click the lamp on the counter. Both share one switch, kept in your save. Preview shows
+light red diamonds in the top left corner of goods and containers a search would find.
+Existing item marks keep their colours while you serve customers. "Mark goods an
+inspection would find" switches the whole aid off.
 The lamp changes colour. Unlit: preview is off. Violet light: preview is on. Teal light:
 security is at the counter and a search would find goods, also with preview off. Hover
 over the lamp to read what the light means.
@@ -37,18 +37,18 @@ Press F6 to open or close the window. You can change the key in Options. The win
 has four pages: Today, Run, Customer and Standing. The Today page opens when the
 shutter closes.
 - Today: sales, purchases, other costs and the result of the day, with the stamp
-  "DAY n CLOSED" after closing. When the standing tally is on, it also lists what each
-  faction gained and lost today.
+  "DAY n CLOSED" after closing. When the standing tally is switched on, it also lists
+  what each faction gained and lost today.
 - Run: the totals since the ledger began.
 - Customer: the person at the counter and the goods they want and can afford.
 - Standing: every faction, with its standing at the start of the day, the change today
   and now. Scavengers (from Scrapyard Expansion) and DSI (from Module Forge) are
   included when those mods are installed. Bonuses and penalties gained or lost since
   the start of the day are listed below.
-The window is drawn as a grey-green paper in the style of the lease agreement. Switch
-that off for a plain window.
-The ledger counts only what happens while it is on. It cannot recover earlier sales or
-costs.
+The window is drawn as a grey-green paper in the style of the lease agreement.
+Switch off "Show the window on a sheet of paper" for a plain window.
+The ledger counts only what happens while it is switched on. It cannot recover earlier
+sales or costs.
 
 Marks appear in an item's top left corner, with a dark outline, in the shop.
 Wanted marks also show for a buyer outside the shop.
@@ -64,14 +64,14 @@ Wanted marks also show for a buyer outside the shop.
 - Light green filled square: your goods that the buying customer wants and can afford.
 - Light orange hollow square: wanted goods that are over the customer's budget.
 - A container of yours that holds something the customer wants carries the same marks.
-  Its tooltip says how many of the things in it the customer wants.
+  The container's tooltip shows how many wanted items it holds.
 The game's own animal mark keeps its colour.
 
 Price arrows appear in the top right corner of goods, also outside the shop: green up
-means dearer than usual, red down means cheaper than usual. One arrow starts at a
-change of 5%, two at 20%. Events of the game and of mods count.
-The tooltip gives the reason. Only event and market
-changes are shown, not bargaining, condition or other price adjustments.
+means more expensive than usual, red down means cheaper than usual. One arrow starts at
+a change of 5%, two at 20%. Events from the game and from other mods count. The
+tooltip shows the reason. Only event and market changes are shown, not bargaining,
+condition or other price adjustments.
 A supplier sign shows the price level of its kind of goods: water, food, material,
 medical, household, both firearm signs and the ruined-machine sign. The level comes from
 events and any supported market changes for goods of that kind in the shop.
@@ -79,26 +79,29 @@ Berry and expedition signs get no arrow.
 
 Tooltips can also show whether a buying customer wants your item, stolen goods with
 heat, contraband with its level, and, during an appraisal, the correct value.
-The counterfeit check names the issues of injectors, cigarette packs and food stamps in
-tooltips, in the magnifier window and on the tablet. The aid switches off if it cannot
-recognise the game's counterfeit-check panels.
+The counterfeit check names the faults of injectors, cigarette packs and food stamps in
+tooltips, in the magnifier window and on the tablet. If the aid cannot recognise the
+game's counterfeit-check panels, the extra explanations in tooltips and headings do
+not show. Player.log lists the aid as unavailable.
 Changes in standing show as a notice with the amount, and on the shop's tablet. The
-notice also names bonuses and penalties you gain or lose.
+notice also shows bonuses and penalties you gain or lose.
 
 SETTINGS
-All are in Options, under Off the Books: Shopkeeping Suite, and in the Mods list. All
-switches start on. Changes take effect at once, except the paper window, which takes
-effect the next time the window is opened.
+All settings are in the Mods list and in Options, under Off the Books: Shopkeeping Suite.
+All switches are switched on by default. Changes take effect at once, except the paper
+window, which takes effect the next time the window is opened.
 The settings window in the Mods list shows each slider's number after its name,
 and the game's Options menu shows it beside the slider.
 - Enable Shopkeeping Suite: switches all aids off together.
 - Open Shopkeeping Suite: the key for the window. Default F6.
-- Hands are emptied at home: the hands aid.
-- Fill empty bottles from a container.
-- Check for appraisal customers first: the certificate aid.
+- Hands are emptied at home: puts an item left in your hand after an outing into storage.
+- Fill empty bottles from a container: fills bottles dropped on a container of liquid.
+- Check for appraisal customers first: checks the appraiser's certificate first when
+  choosing Display Case customers.
 - Fill in the correct appraisal value: writes the answer into the appraisal panel.
 - Show the correct appraisal value: shows the answer in the tooltip.
-- Show what the counterfeit check would find: the counterfeit check.
+- Show what the counterfeit check would find: the faults of an injector, cigarette pack
+  or food stamp.
 - Mark containers holding the same kind: the white dot while you drag.
 - Mark risky goods on offer: the red and purple triangles.
 - Mark goods an inspection would find: the light red diamond.
@@ -106,11 +109,11 @@ and the game's Options menu shows it beside the slider.
 - Mark containers that hold what the customer wants: the same marks on containers.
   It needs "Mark goods the customer wants".
 - Mark size: 1 small, 2 normal, 3 large.
-- Mark goods that are dearer or cheaper than usual: the price arrows.
-- Say in the tooltip why: the price reason in the tooltip.
+- Mark goods that are more expensive or cheaper than usual: the price arrows.
+- Show the price reason in tooltips: the reason for a price arrow.
 - Price mark from (%): the change that gives one arrow. Default 5.
-- Double mark from (%): the change that gives two arrows. Default 20. A value below the
-  first counts as equal to it.
+- Double mark from (%): the change that gives two arrows. Default 20. A value below
+  "Price mark from" counts as equal to it.
 - Show wanted goods in tooltips: whether a buying customer wants your item and can afford it.
 - Show stolen goods and contraband in tooltips: heat and contraband level on someone
   else's goods.
@@ -121,32 +124,30 @@ and the game's Options menu shows it beside the slider.
   the start.
 - Keep the ledger: counts sales and costs, as described above.
 - Enable the shop window: the window with four pages.
-- Show the window as a paper: the paper look. Off gives the plain window.
+- Show the window on a sheet of paper: the paper look. Switched off, the window is plain.
 - Open today's ledger when the shutter closes: opens the Today page.
 
 WHAT IT CHANGES
-- Fill empty bottles from a container pours liquid into your empty bottles and gives
-  filled bottles their own places. It stops when the supply runs dry or there is no room.
+- Fill empty bottles from a container pours liquid into your empty bottles and puts
+  each filled bottle beside the stack, then into the shop's storage. It stops when the
+  liquid runs out or there is no room.
 - Fill in the correct appraisal value writes the value onto the item, once per item.
   You can still change it in the panel.
 - Hands are emptied at home moves items into your storage. After an outing the game can
-  leave an item, or all but one unit of a stack, in a hand slot at home, out of reach.
+  leave an item, or all but one item of a stack, in a hand slot at home, out of reach.
   After the item has been there for a second, the aid places it in the back room, the
-  shop or the showcase as room allows and says so. When there is no room it warns once
-  and tries again every few seconds. An item in the outing backpack slot is only
-  reported: take it out on your next outing. Some mods refuse to save while a hand holds
-  an item.
+  shop or the Display Case as room allows, and a notice states that. When there is no
+  room it warns once and tries again every few seconds. An item in the
+  outing backpack slot is only reported: take it out on your next outing. Some mods
+  refuse to save while a hand holds an item.
 - Check for appraisal customers first: the game checks the appraiser's certificate
-  first when choosing showcase customers. Without the aid, several showcase signs can
-  fill the day before the game checks the certificate. On days an appraisal customer
-  comes, the other signs share one customer fewer.
-The other aids change no prices, cash, items, customers or outcomes. The ledger keeps
-its records in your save. Items brought in from your hands are saved in their new
-places by the game.
+  first when choosing Display Case customers. Without the aid, several Display Case
+  signs can fill the day before the game checks the certificate. On days an appraisal
+  customer comes, the other signs get one customer fewer.
+The ledger keeps its records in your save.
 
 BEFORE YOU REMOVE THIS MOD
-Nothing in a save needs this mod. Switch it off in the Mods menu, restart and remove its
-folder.
+Switch the mod off in the Mods list, restart and remove its folder.
 
 WHEN SOMETHING SEEMS WRONG
 Player.log has a line starting [Shopkeeping Suite] loaded. It lists each aid as on, off

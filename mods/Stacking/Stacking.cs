@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LocalMods;
 
 namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.18.0";
+        internal const string Version = "1.19.0";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -81,7 +82,7 @@ namespace Stacking
 
         private static void Tooltip(RichTextBuilder builder, GameItem item)
         {
-            if (!Runtime.Own)
+            if (!Bridge.Active)
                 return;
             try
             {
@@ -90,6 +91,18 @@ namespace Stacking
             catch (Exception error)
             {
                 Bridge.Fault("describing a stack", error);
+            }
+            try
+            {
+                if (builder != null && !string.IsNullOrEmpty(item?.identifier)
+                    && Bridge.Switch("item_ids_in_tooltips"))
+                    // Format here so a damaged translation leaves the existing tooltip unchanged.
+                    EngineRules.Line(builder, string.Format(CultureInfo.InvariantCulture,
+                        TextTable.Get(TextKeys.TooltipItemId), item.identifier));
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("showing an item's ID", error);
             }
         }
     }

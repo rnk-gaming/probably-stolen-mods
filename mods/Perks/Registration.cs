@@ -44,6 +44,6 @@ namespace Perks
         }
 
         internal static void Summary() =>
-            Say(Registered.Count + " perks registered; " + Unavailable.Count + " not working.");
+            Say(Registered.Count + " perks loaded; " + Unavailable.Count + " not working.");
     }
 }

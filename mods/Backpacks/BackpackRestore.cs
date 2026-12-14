@@ -38,7 +38,7 @@ namespace Backpacks
                 {
                     Storage.Fault("restoring backpack slots", error);
                 }
-                int[] bag = BackpackRules.Bags[OwnPacks.Canonical(item.identifier)];
+                int[] bag = BackpackRules.Bags[item.identifier];
                 int rows = StorageRules.Clamp(Storage.Read(item, Storage.RowsTag), 0, StorageRules.Sane - bag[1]);
                 int columns = StorageRules.Clamp(Storage.Read(item, Storage.ColumnsTag), 0, StorageRules.Sane - bag[0]);
                 int width = Math.Max(current[0], bag[0] + columns), height = Math.Max(current[1], bag[1] + rows);

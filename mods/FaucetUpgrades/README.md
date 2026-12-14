@@ -7,7 +7,7 @@ Upgrade the faucet in your shop. Add filters, a UV lamp and tanks, level by leve
 | | |
 |---|---|
 | Mod id | `rnk.faucet-upgrades` |
-| Version | 0.3.0 |
+| Version | 0.3.1 |
 | Needs | Nothing. Switches itself off when Faucet Filter runs. |
 
 ## What you get

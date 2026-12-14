@@ -19,7 +19,8 @@ namespace Stacking
         internal static Action<string> Log = text => Debug.LogWarning(text);
         internal static Func<bool> Running = () => ModHelper.IsModRunning(EconomyId);
         internal static Func<string, bool> Switch = key =>
-            !StackingMod.Switches.TryGetValue(key, out ConfigEntry<bool> entry) || entry.Value;
+            StackingMod.Switches.TryGetValue(key, out ConfigEntry<bool> entry)
+                ? entry.Value : key != "item_ids_in_tooltips";
         internal static Func<string, int> Setting = key =>
             StackingMod.Limits.TryGetValue(key, out ConfigEntry<int> entry)
                 ? entry.Value : key == "backpack_max" ? 5 : Rules.DefaultLimit(key);
@@ -37,6 +38,8 @@ namespace Stacking
         internal static void Reset()
         {
             UpgradeDropTargets.Reset();
+            BackpackUpgrade.Reset();
+            ForeignStackValue.Reset();
             EconomySwitchGuard.Reset();
             ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
@@ -99,7 +102,7 @@ namespace Stacking
             if (parent == null || !Owned(parent))
                 return false;
             if (Backpack(parent))
-                return Switch("backpacks") && (!Switch("backpack_needs_upgrade") || Upgrade(parent) >= 1);
+                return Switch("backpacks") && (!BackpackUpgrade.Needs(parent) || Upgrade(parent) >= 1);
             string group = Rules.ExtraPlace(parent.identifier);
             return group != null && Switch(group);
         }
@@ -156,7 +159,7 @@ namespace Stacking
                     return;
                 string category = PackedMaterials.LimitCategory(item);
                 bool backpack = IsBackpack(slot.inventory);
-                bool needsUpgrade = backpack && Switch("backpack_needs_upgrade");
+                bool needsUpgrade = backpack && BackpackUpgrade.Needs(Parent(slot.inventory));
                 int limit = backpack
                     ? Rules.BackpackLimit(Setting(category), Setting("backpack_max"),
                         needsUpgrade ? Upgrade(Parent(slot.inventory)) : 0, needsUpgrade)

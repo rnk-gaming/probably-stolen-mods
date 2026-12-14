@@ -7,7 +7,7 @@ Matching goods stack in one slot, with a limit for each kind.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.18.0 |
+| Version | 1.19.0 |
 | Needs | Nothing. Works with Station Economy when it runs. |
 
 ## What you get

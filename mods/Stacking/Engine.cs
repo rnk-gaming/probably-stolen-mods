@@ -90,7 +90,7 @@ namespace Stacking
                 int limit = Bridge.Setting(PackedMaterials.LimitCategory(item));
                 if (!Bridge.IsBackpack(inventory))
                     return Rules.Limit(limit, false, 5);
-                bool needs = Bridge.Switch("backpack_needs_upgrade");
+                bool needs = BackpackUpgrade.Needs(Bridge.Parent(inventory));
                 return Rules.BackpackLimit(limit, Bridge.Setting("backpack_max"),
                     needs ? Bridge.Upgrade(Bridge.Parent(inventory)) : 0, needs);
             }

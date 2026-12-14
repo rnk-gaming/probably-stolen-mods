@@ -103,6 +103,10 @@ namespace Stacking
             return false;
         }
 
+        // What this mod stacks by its own list, not through Extra items.
+        internal static bool OwnKind(GameItem item) =>
+            item?.identifier != null && (Ids.Contains(item.identifier) || IsCard(item) || PackedMaterials.IsPack(item));
+
         internal static bool IsCard(GameItem item) =>
             item?.itemTypes != null && item.itemTypes.Contains("ACCESS_CARD");
 

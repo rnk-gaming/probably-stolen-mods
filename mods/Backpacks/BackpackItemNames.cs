@@ -26,7 +26,6 @@ namespace Backpacks
 
         internal static string Name(string id)
         {
-            id = OwnPacks.Canonical(id);
             if (id == OwnPacks.Medium)
                 return TextTable.Get(TextKeys.ScavengersPackName);
             if (id == OwnPacks.Large)

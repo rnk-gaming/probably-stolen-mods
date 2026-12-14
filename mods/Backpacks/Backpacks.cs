@@ -67,7 +67,7 @@ namespace Backpacks
             : TextKeys.OptionBackpackStackingEnabled);
 
         internal static bool Supported(string id) => id != null
-            && BackpackRules.Bags.ContainsKey(OwnPacks.Canonical(id));
+            && BackpackRules.Bags.ContainsKey(id);
         internal static bool Pair(GameItem source, GameItem target) => source != null && target != null
             && source != target
             && source.identifier != null && Supported(target.identifier);

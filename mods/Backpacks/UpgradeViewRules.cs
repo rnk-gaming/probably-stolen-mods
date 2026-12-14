@@ -30,7 +30,6 @@ namespace Backpacks
             Dictionary<string, bool> switches, int[] current)
         {
             var blocks = new List<Block>();
-            id = OwnPacks.Canonical(id);
             if (id == null || !BackpackRules.Bags.TryGetValue(id, out int[] bag))
                 return blocks;
             var builder = new Builder(id, bag, tags, contents, switches, current, blocks);

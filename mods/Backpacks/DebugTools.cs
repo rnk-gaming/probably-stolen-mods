@@ -16,7 +16,6 @@ namespace Backpacks
         // What a fully upgraded backpack of this id carries, as tag and value. Pure.
         internal static List<KeyValuePair<string, int>> FullTags(string id)
         {
-            id = OwnPacks.Canonical(id);
             var tags = new List<KeyValuePair<string, int>>();
             if (id == null || !BackpackRules.Bags.TryGetValue(id, out int[] bag))
                 return tags;
@@ -43,7 +42,6 @@ namespace Backpacks
         // the side bag slots. `layout` is what Pockets.Layout reports (index 2: bag slots).
         internal static bool Built(string id, int[][] pages, int[] layout)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !BackpackRules.Bags.TryGetValue(id, out int[] bag) || pages == null)
                 return false;
             if (pages.Length != BackpackRules.MaxTabs(id) + 1)
@@ -63,7 +61,6 @@ namespace Backpacks
 
         internal static GameItem MakeFull(string id)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !BackpackRules.Bags.TryGetValue(id, out int[] bag))
                 return null;
             return Make(id, bag[2] - bag[1], BackpackRules.Widths[id] - bag[0], BackpackRules.MaxTabs(id), 4,
@@ -73,7 +70,6 @@ namespace Backpacks
         internal static GameItem Make(string id, int rows, int columns, int compartments, int stacks, int sideBags,
             int toolbox)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !BackpackRules.Bags.TryGetValue(id, out int[] bag))
                 return null;
             rows = StorageRules.Clamp(rows, 0, bag[2] - bag[1]);

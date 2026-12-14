@@ -64,6 +64,8 @@ namespace Stacking
         internal const string OptionCategoryDesc = "option_category_desc";
         internal const string OptionBackpackMax = "option_backpack_max";
         internal const string OptionBackpackMaxDesc = "option_backpack_max_desc";
+        internal const string OptionItemIdsInTooltips = "option_item_ids_in_tooltips";
+        internal const string OptionItemIdsInTooltipsDesc = "option_item_ids_in_tooltips_desc";
         internal const string OptionExtraItems = "option_extra_items";
         internal const string OptionExtraItemsDesc = "option_extra_items_desc";
         internal const string OptionExcludedItems = "option_excluded_items";
@@ -74,6 +76,7 @@ namespace Stacking
         internal const string TooltipRequests = "tooltip_requests";
         internal const string TooltipBarters = "tooltip_barters";
         internal const string TooltipRequestsOnly = "tooltip_requests_only";
+        internal const string TooltipItemId = "tooltip_item_id";
         internal const string CategoryAccessCard = "category_ACCESS_CARD";
         internal const string CategoryAmmunition = "category_AMMUNITION";
         internal const string CategoryMedical = "category_MEDICAL";

@@ -1,8 +1,9 @@
-Off the Books: Perks 0.4.6
+Off the Books: Perks 0.4.7
+RnK Gaming
 
 WHAT IT DOES
 It adds 29 starting perks to the new-game screen: trading, customers, appraisal,
-security, scavenging and nights out. Some cost points, some give points back as
+security, scavenging and outings. Some cost points, some give points back as
 drawbacks. A perk works only in a run that was started with it. The mod needs no other
 mod.
 
@@ -14,15 +15,16 @@ perks in rows of eight.
 not wanted persons, not story characters and not customers an event sends.
 
 THE PERKS
-Jack of All Trades and Head Start are for a free-build run. They throw the balance of
+Jack of All Trades and Head Start are for a free-build run. They break the balance of
 everything else, and are meant to.
 
 Master Valuer (costs 2 points)
 Appraisals pay you 25% more.
-Counted on what the appraisal paid you.
+The 25% is added to what the appraisal pays.
 
 Appraisal Advert (costs 1 point)
-With a certificate in the showcase, each day has a 25% chance of an extra appraisal customer.
+With a certificate in the Display Case, each day has a 25% chance of an extra appraisal
+customer.
 The customer still waits out the game's usual pause between visits.
 
 Cooling-Off Deal (costs 1 point)
@@ -43,17 +45,18 @@ Ordinary suppliers only.
 
 Good Name (costs 1 point)
 Trades earn 15% more reputation.
-Gains from trades with ordinary customers. Losses stay as they are.
+Gains from trades with ordinary customers.
 
 Hard Bargainer (costs 2 points)
-Any bargain of 10% or less that had a chance goes through. Rules out Awful Negotiator.
+A bargain of 10% or less succeeds if the bargain has a chance. Rules out Awful
+Negotiator.
 
 Night Owl (costs 3 points)
-Three outings a night, and no lost customer the morning after. Rules out Short Sleeper.
-The game normally sends one customer fewer after a night out.
+Three outings a night, and no customer fewer the next morning. Rules out Short Sleeper.
+The game normally sends one customer fewer after an outing.
 
 Window Dresser (costs 2 points)
-A stocked showcase makes the shop 50 more attractive. Rules out Shabby Front.
+A stocked Display Case adds 50 to the shop's attractiveness. Rules out Shabby Front.
 In an older run with Shabby Front as well, the 50 is added after it.
 
 Thorough Search (costs 2 points)
@@ -86,7 +89,7 @@ Sales to ordinary buyers.
 
 Bargain Bin (costs 1 point)
 Goods worth 50 or less sell for 15% more. Goods worth 200 or more sell for 10% less. Not for filled containers. Rules out Tech Dealer and Bulky Goods.
-Sales to ordinary buyers, by the value of one unit.
+Sales to ordinary buyers, by the value of one item.
 
 Bulky Goods (costs 1 point)
 Goods of 6 squares or more sell for 15% more. Goods of 2 squares or fewer sell for 10% less. Not for filled containers. Rules out Tech Dealer and Bargain Bin.
@@ -101,7 +104,8 @@ Stolen goods have 25% more heat, and inspections come 25% sooner. Rules out Frie
 The heat is raised when an item first becomes stolen goods. The wait between inspections is a quarter shorter.
 
 Shabby Front (gives 2 points)
-The shop is 150 less attractive, and renovations cost 25% more. Rules out Window Dresser.
+The shop's attractiveness is 150 lower, and renovations cost 25% more. Rules out Window
+Dresser.
 Attractiveness does not go below zero.
 
 Tight Regulars (gives 1 point)
@@ -109,11 +113,12 @@ Returning customers have 15% less to spend. Rules out Wealthy Visitors.
 Ordinary customers who have been in before.
 
 Careless Digger (gives 1 point)
-Wounds at the Dumping Grounds are 5 points more likely. Rules out Careful Scavenger.
+Wounds at the Dumping Grounds are 5 percentage points more likely. Rules out Careful
+Scavenger.
 Both the minor and the major wound chance.
 
 Aug Bounty (gives 2 points)
-On a day an Aug is due, there is a 25% chance that another comes the same day. No more than two.
+On a day an Aug is due, there is a 25% chance of one extra Aug, if fewer than two are due.
 
 Steep Overheads (gives 1 point)
 Power, cleaning, insurance and referrals cost 25% more.
@@ -132,34 +137,34 @@ Suppliers charge 10% more. Rules out Trusted Wholesaler and Premium Retailer.
 Ordinary suppliers only.
 
 SETTINGS
-All are in Options, under Off the Books: Perks, and in the Mods list. All start on.
-Restart the game after a change.
-- Enable Perks: switches the effects of all perks.
-- Offer <perk name> in a new game: one switch per perk. Off keeps the perk off the
-  new-game screen. A run that already has the perk keeps its effect, and after such a
-  run is loaded the perk shows on the new-game screen again until you restart.
+All settings are in the Mods list and in Options, under Off the Books: Perks. All are
+switched on by default. Restart the game after a change.
+- Starting perk effects: switches the effects of all perks on or off.
+- <perk name>: offered in a new game: one switch per perk. Switched off keeps the perk
+  off the new-game screen. A run that already has the perk keeps its effect. After that
+  run is loaded, the perk shows on the new-game screen again until you restart.
 A perk that cannot work with your game version is left off the new-game screen. After a
-saved run that had such a perk is loaded, the perk can still show there, at no cost and
-without effect, until you restart.
+saved run that had such a perk is loaded, the perk can show there again, without cost or
+effect, until you restart.
 
 WHAT IT CHANGES
 The perks change prices, budgets, reputation, how often customers and inspections
-come, appraisal pay, scavenging finds and your cash, as each perk says above. The mod
-records in your save the last day it checked for an Appraisal Advert customer and the
+come, appraisal pay, scavenging finds and your cash, as each perk states above. The mod
+stores in your save the last day it checked for an Appraisal Advert customer and the
 last day it arranged a Private Viewing visit.
 
 BEFORE YOU REMOVE THIS MOD
-Switch Off the Books: Perks off in the Mods menu and restart, or delete its folder while
+Switch Off the Books: Perks off in the Mods list and restart, or delete its folder while
 the game is closed. A run that had these perks still lists them, and they no longer do
 anything.
 
-WITH OTHER MODS
+OTHER MODS
 If another mod offers a perk that does the same job as one of these, pick one of the
 two: with both, the effects add up.
 
 WHEN SOMETHING SEEMS WRONG
-Player.log has a line starting with [Perks] that says how many perks were registered
-and how many are not working. If one is not working, another [Perks] line says why.
+Player.log has a line starting with [Perks] that states how many perks were loaded
+and how many are not working. If one is not working, another [Perks] line states why.
 
 TRANSLATIONS
 Translations are very welcome: every text is in Localization/en.csv. Send a translated

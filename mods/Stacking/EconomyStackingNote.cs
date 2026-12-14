@@ -44,8 +44,8 @@ namespace Stacking
                     pending = false;
                     try
                     {
-                        Bridge.Report("economy stacking enabled", "Station Economy's own item stacking switch is off; "
-                            + "Off the Books: Stacking keeps stacking on.");
+                        Bridge.Report("economy stacking enabled", "Station Economy's own item stacking switch "
+                            + "is switched off; Off the Books: Stacking keeps stacking on.");
                     }
                     finally { Bridge.Fault("preparing the stacking note", error); }
                     return;
