@@ -37,6 +37,7 @@ namespace Stacking
                 Bridge.TryInstall();
                 Mode = Decide(Bridge.Running(), Bridge.Installed, GameShape.Ready);
                 UpgradeDropTargets.Install();
+                BackpackUpgrade.Install();
                 PackedMaterials.TryInstall();
                 Bridge.InstallPackedUsable();
                 if (Mode != StackMode.Blocked)
@@ -58,6 +59,7 @@ namespace Stacking
                             + "ItemStacks must be switched off.");
             }
             catch (Exception error) { Bridge.Fault("choosing the stacking mode", error); }
+            finally { ForeignStackValue.Reset(); }
         }
 
         internal static StackMode Decide(bool economyRunning, bool economyFits, bool gameFits) =>

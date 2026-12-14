@@ -17,7 +17,7 @@ namespace Backpacks
                 int[] current = Current(item);
                 if (current == null)
                     return;
-                string id = OwnPacks.Canonical(item.identifier);
+                string id = item.identifier;
                 int[] bag = BackpackRules.Bags[id];
                 int rows = Storage.Read(item, Storage.RowsTag), tabs = Math.Max(Storage.Read(item, TabsTag),
                     current[2] - 1);

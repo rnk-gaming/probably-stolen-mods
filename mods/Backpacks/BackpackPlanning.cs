@@ -39,7 +39,7 @@ namespace Backpacks
         private static UpgradeState ReadUpgradeState(string material, GameItem target, int[] current)
         {
             var state = new UpgradeState { Current = current };
-            state.Bag = BackpackRules.Bags[OwnPacks.Canonical(target.identifier)];
+            state.Bag = BackpackRules.Bags[target.identifier];
             state.Rows = Storage.Read(target, Storage.RowsTag);
             state.Tabs = Storage.Read(target, TabsTag);
             state.Level = Storage.Read(target, StackTag);

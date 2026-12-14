@@ -57,37 +57,9 @@ namespace Stacking
             if (Runtime.Mode != StackMode.Own)
                 return Bridge.HasOwnRule(item);
             // Our engine attaches both delegates too. Inspect their origins without
-            // executing another mod's rule; one foreign callback hands the item back.
-            return OtherCallback(item.mayStackItemFunc) || OtherCallback(item.maxSlotAmountItemFunc);
-        }
-
-        private static bool OtherCallback(Delegate callbacks)
-        {
-            if (callbacks == null)
-                return false;
-            return callbackOwners.GetValue(callbacks, FindCallbackOwner).Foreign;
-        }
-
-        private sealed class CallbackOwner
-        {
-            internal bool Foreign;
-        }
-
-        // A multicast delegate is immutable. Replacing an item's rules produces a new
-        // key; retaining only weak keys avoids keeping discarded items' callbacks alive.
-        private static readonly ConditionalWeakTable<Delegate, CallbackOwner> callbackOwners =
-            new ConditionalWeakTable<Delegate, CallbackOwner>();
-
-        private static CallbackOwner FindCallbackOwner(Delegate callbacks)
-        {
-            var result = new CallbackOwner();
-            foreach (Delegate callback in callbacks.GetInvocationList())
-                if (callback.Method.Module.Assembly != typeof(RequestGuard).Assembly)
-                {
-                    result.Foreign = true;
-                    break;
-                }
-            return result;
+            // executing another rule; one callback from outside Stacking, including the game's, hands the item back.
+            return StackCallbackOwners.Foreign(item.mayStackItemFunc).Length > 0
+                || StackCallbackOwners.Foreign(item.maxSlotAmountItemFunc).Length > 0;
         }
         internal static bool Fits(MethodInfo can, MethodInfo fill, MethodInfo delivered, MethodInfo reward,
             FieldInfo required, MethodInfo owned, FieldInfo requests) =>

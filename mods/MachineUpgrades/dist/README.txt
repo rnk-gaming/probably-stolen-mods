@@ -1,24 +1,26 @@
-Off the Books: Machine Upgrades 3.5.0
+Off the Books: Machine Upgrades 3.5.1
+RnK Gaming
 
 WHAT IT DOES
-You upgrade eleven machines by dragging materials onto the closed machine item, as you
-upgrade the game's Fridge. The available upgrades depend on the machine: storage,
-efficiency, performance, quality, or a special upgrade such as the Animal Cage's
-Reinforced Bars. Only the game's own materials are used. The mod needs no other mod.
+You upgrade eleven machines by dragging materials onto a machine, as you upgrade the
+game's Fridge. The available upgrades depend on the machine: storage, efficiency,
+performance, quality, or a special upgrade such as the Animal Cage's Reinforced Bars.
+Only the game's own materials are used. The mod needs no other mod.
 
 HOW TO USE IT
 Drag a material onto the machine. The machine's tooltip shows the levels under
-"Upgrade:". With a mod that stacks the materials, a stack dropped on a machine adds
-as many upgrade steps as it has material for, one after the other, and the rest of the
-stack stays where it was. A compacted material (block, tray, box or spool) is used for
-every upgrade step it covers. The setting "A dropped stack or compacted material can
-complete several upgrade steps" controls this. Off: one step per drop.
-Tinkerer applies too. What is not consumed stays in the block, tray, box or spool,
-and the drop continues.
+"Upgrade:". With a mod that stacks the materials, a stack dropped on a machine is used
+for as many upgrade steps as it has material for, one after the other, and the rest of
+the stack stays where it was. A compacted material (block, tray, box or spool) is used
+for every upgrade step it covers. Switch off the setting "Several upgrade steps per
+dropped stack or compacted material" to get one step per drop.
+Tinkerer's 20% chance that the material used is not consumed applies. What is not
+consumed stays in the block, tray, box or spool, and the drop continues.
 
-Compacted materials can also complete several of the game's own upgrades and repairs
-in one drop. This has its own setting, "A compacted material completes several of the
-game's own upgrade steps", on by default. When off, the game uses one piece per drop.
+Compacted materials can also be used for several of the game's own upgrade steps and
+repairs in one drop. The setting "Several of the game's own upgrade steps per dropped
+compacted material" is switched on by default. Switched off, a compacted material
+supplies one piece per drop.
 
 THE UPGRADES
 The same material gives the same effect where possible:
@@ -27,7 +29,8 @@ The same material gives the same effect where possible:
 - Electronic Parts (Common): Efficiency, +5% per step, 40 steps (200%).
 - Wire: Performance.
 Efficiency does not reduce a machine's energy use below 1. Low Power Mode can still set
-it to 0.
+the energy use to 0.
+In the lists below, 40 x 5% means 40 upgrade steps of 5% each.
 
 Furnace
 - Storage (Metal Ingot), 6 steps: Input and Output 9x6 -> 9x12.
@@ -53,13 +56,13 @@ Deconstructor
   Output reaches 12 rows at step 4; Input keeps expanding through step 8.
 - Efficiency (Electronic Parts (Common)), 40 x 5%.
 - Performance (Wire), 20 x 5%: 16 to 32 parts per night.
-- Quality (Module Extractor (Basic)), 20 x 10%; the yield bonus is half the Quality bonus.
+- Quality (Module Extractor (Basic)), 20 x 10%; the bonus to yield is half the Quality bonus.
 
 Hydroponic System (also the Old Hydroponic System)
 - Storage (Metal Ingot), 6 steps: Produce Output 9x6 -> 9x12.
 - Efficiency, 40 x 5%. Performance (Wire), 20 x 10%.
 - Quality (Chemical Supplies (Common)), 40 x 5%.
-- Performance and Quality count half on this machine.
+- Performance and Quality give half the listed bonuses on this machine.
 - Upgrades have no effect inside Probably a Farm Story's Integrated Farm and cannot
   be added there.
 
@@ -69,7 +72,7 @@ Moisture Farm
 
 Water Purifier
 - Efficiency, 40 x 5%. Performance (Wire), 20 x 5%.
-- Quality (Water Filter), 200 x 1%: 100% pure water at 200%.
+- Quality (Water Filter), 200 x 1%: Pure Water at 200%.
 
 Evaporator
 - Efficiency, 40 x 5%. Performance (Wire), 20 x 5%.
@@ -85,38 +88,36 @@ Chem Finisher
 - Storage (Metal Ingot), 8 steps: Output 6x4 -> 6x12.
 
 Animal Cage
-- Reinforced Bars (Module Extractor), 3 steps. Each takes one third off the usual
-  nightly durability loss; all three stop it. A used extractor with a use left works;
-  a spent or advanced extractor does not. Each step uses one extractor, with the
-  Tinkerer chance that it is not consumed. The tooltip shows the bought steps and the next material.
-- Fractions carry to the next night: at one step, three nights that would each cost
-  one durability cost two in total. Upgrade steps and partial durability loss are saved.
+- Reinforced Bars (Module Extractor), three steps. Each step takes one third off the
+  nightly wear; all three steps stop it. A used Module Extractor with a use left works;
+  a spent or advanced one does not. Each step uses one extractor. The tooltip shows the
+  steps made and the next material.
+- Part of a night's wear carries to the next night: with one step, three nights that
+  would each cost one durability cost two in total. Upgrade steps and the carried part
+  are saved.
 
 A Furnace or Desequencer used as an upgrade must be empty (an instruction note is fine)
-and have no Module Bay Expansion Kit. Its own upgrades from this mod are lost, and its
+and have no Module Bay Expansion Kit. The upgrades it has from this mod are lost, and its
 value moves to the upgraded machine.
 
-WHAT IT CHANGES IN A SAVE AND IN THE ECONOMY
+SETTINGS
+All settings are in the Mods list and in Options, under Off the Books: Machine Upgrades.
+- "Several upgrade steps per dropped stack or compacted material": switched on by
+  default. Switched off, a loose stack is used for one step per drop and a compacted
+  material supplies one piece per drop.
+- "Several of the game's own upgrade steps per dropped compacted material": switched
+  on by default. Switched off, the game's own upgrades and repairs use one piece per drop.
+- "Animal Cage: Reinforced Bars": switched on by default. Switched off, the cage has
+  its usual wear and cannot be upgraded. Steps already made stay saved and work again
+  when the setting is switched on.
+
+WHAT IT CHANGES
 - Upgrade levels are stored on the machine in your save.
 - Each upgrade adds the material's value to the machine, like the game's Fridge.
-- The Tinkerer perk's 20% chance that the material is not consumed applies.
-
-IF YOU USE OTHER MODS
-- Probably a Farm Story: the Furnace's extra batches also apply to its Ironfruit
-  smelting.
-
-SETTINGS
-The settings are in the Mods list and Options, under Off the Books: Machine Upgrades.
-- "A dropped stack or compacted material can complete several upgrade steps": on by
-  default. When off, a loose stack takes one step and a compacted material supplies
-  one piece per drop.
-- "A compacted material completes several of the game's own upgrade steps": on by
-  default. When off, the game's own upgrades and repairs use one piece per drop.
-- "Reinforced Bars" for the Animal Cage: on by default. When off, the cage has its usual
-  wear and cannot be upgraded. Bought steps stay saved and work again when switched on.
+- Tinkerer's 20% chance that the material used is not consumed applies.
 
 BEFORE YOU REMOVE THIS MOD
-Empty upgraded machines first. Without the mod the grids return to their usual size,
+Empty upgraded machines first. Without the mod the storage returns to its usual size,
 and items in the extra rows can be lost.
 The Recycler's Input and Output return to 7x5. The Deconstructor's Input returns to
 6x4 and its Output to 13x8.
@@ -124,6 +125,9 @@ A machine keeps the higher energy use of its Storage upgrade (one per level) aft
 the mod is removed.
 An Animal Cage returns to its usual nightly wear. Its saved Reinforced Bars steps
 remain on the cage and work again if the mod is put back.
+
+OTHER MODS
+- Probably a Farm Story: the Furnace's extra batches also apply to Ironfruit smelting.
 
 WHEN SOMETHING SEEMS WRONG
 Player.log shows a line starting with [Machine Upgrades] when the mod meets a fault.

@@ -43,7 +43,6 @@ namespace Backpacks
 
         internal static int NextRow(string id, int extra, int current)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !Bags.TryGetValue(id, out int[] bag))
                 return 0;
             long height = Math.Max((long)bag[1] + Math.Max(0, extra), current);
@@ -52,7 +51,6 @@ namespace Backpacks
 
         internal static int NextColumn(string id, int extra, int current)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !Bags.TryGetValue(id, out int[] bag))
                 return 0;
             long width = Math.Max((long)bag[0] + Math.Max(0, extra), current);
@@ -63,7 +61,6 @@ namespace Backpacks
         // The four larger bags spend their former row costs on width first.
         internal static (string Material, int Units) ColumnCost(string id, int step)
         {
-            id = OwnPacks.Canonical(id);
             if (id == null || !Bags.TryGetValue(id, out int[] bag) || step < 1 || step > Widths[id] - bag[0])
                 return (null, 0);
             int fabricSteps = id == OwnPacks.Medium ? 3
@@ -72,10 +69,10 @@ namespace Backpacks
                 : ("printer_plastic", fabricSteps == 0 ? step : Math.Min(5, step - fabricSteps));
         }
 
-        internal static int MaxTabs(string id) => id != null && Tabs.TryGetValue(OwnPacks.Canonical(id),
+        internal static int MaxTabs(string id) => id != null && Tabs.TryGetValue(id,
             out string[] pages) ? pages.Length : 0;
         internal static string NextTab(string id, int extra) => extra >= 0
-            && extra < MaxTabs(id) ? Tabs[OwnPacks.Canonical(id)][extra] : null;
+            && extra < MaxTabs(id) ? Tabs[id][extra] : null;
         internal static int Choose(bool rows, bool width, bool tabs,
             bool stacking) => rows ? 1 : width ? 4 : tabs ? 2 : stacking ? 3 : 0;
 

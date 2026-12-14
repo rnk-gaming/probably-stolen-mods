@@ -18,7 +18,7 @@ namespace Backpacks
             { "backpack_large", new[] { Kit, Kit } }, { OwnPacks.Large, new[] { Kit, Kit } }
         };
 
-        internal static int Maximum(string id) => id != null && Recipes.TryGetValue(OwnPacks.Canonical(id),
+        internal static int Maximum(string id) => id != null && Recipes.TryGetValue(id,
             out int[][] recipes) ? recipes.Length : 0;
         internal static bool Toolbox(string id) => id == "backpack_medium" || id == "backpack_large"
             || OwnPacks.IsOwnPack(id);
@@ -26,7 +26,6 @@ namespace Backpacks
         // Every caller gets an independent recipe, including the mod and its tests.
         internal static int[] Recipe(string id, int level, bool toolbox)
         {
-            id = OwnPacks.Canonical(id);
             if (toolbox)
                 return Toolbox(id) && level == 0 ? (int[])Tools.Clone() : null;
             return level >= 0 && level < Maximum(id) ? (int[])Recipes[id][level].Clone() : null;
@@ -76,7 +75,7 @@ namespace Backpacks
         // as a side bag, to distinguish the two packs of our own.
         internal const string LargeSideBagHost = OwnPacks.Large, LargeSideBag = "backpack_medium";
         internal static bool PocketItem(string hostId, string id, bool owned, bool self) =>
-            PocketItem(id, owned, self) || (owned && !self && OwnPacks.Canonical(hostId) == LargeSideBagHost
+            PocketItem(id, owned, self) || (owned && !self && hostId == LargeSideBagHost
                 && id == LargeSideBag);
         internal static bool ToolboxItem(bool tagged, bool owned, bool self) => tagged && owned && !self;
 

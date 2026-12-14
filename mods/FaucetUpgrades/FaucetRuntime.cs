@@ -87,7 +87,7 @@ namespace FaucetUpgrades
                 Active = true;
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.3.0: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.3.1: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });

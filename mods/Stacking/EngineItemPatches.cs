@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 
 namespace Stacking
@@ -26,6 +27,7 @@ namespace Stacking
     internal static class SplitPatch
     {
         private static bool Prepare() => GameShape.Ready;
+        [HarmonyPriority(Priority.Last)]
         private static void Postfix(GameItem __instance, GameItem __result)
         {
             if (!Runtime.Own)
@@ -55,10 +57,10 @@ namespace Stacking
         private static void Prefix(GameItem __instance, out bool __state) =>
             __state = ValueCalls.Begin(ref ValueCalls.Current, __instance);
 
-        private static void Postfix(GameItem __instance, ref long __result)
+        private static void Postfix(GameItem __instance, ref long __result, MethodBase __originalMethod)
         {
             if (ValueCalls.IsOnly(ValueCalls.Current, __instance))
-                StackValue(__instance, ref __result);
+                StackValue(__instance, ref __result, __originalMethod);
         }
 
         private static void Finalizer(GameItem __instance, bool __state)
@@ -67,13 +69,13 @@ namespace Stacking
                 ValueCalls.End(ref ValueCalls.Current, __instance);
         }
 
-        internal static void StackValue(GameItem item, ref long result)
+        internal static void StackValue(GameItem item, ref long result, MethodBase method)
         {
             if (!Runtime.Own)
                 return;
             try
             {
-                if (EngineRules.IsStack(item))
+                if (EngineRules.IsStack(item) && !ForeignStackValue.Handles(item, method))
                     result = EngineRules.Times(result, item.unitCount);
             }
             catch (Exception error)
@@ -92,10 +94,10 @@ namespace Stacking
         private static void Prefix(GameItem __instance, out bool __state) =>
             __state = ValueCalls.Begin(ref ValueCalls.Negotiated, __instance);
 
-        private static void Postfix(GameItem __instance, ref long __result)
+        private static void Postfix(GameItem __instance, ref long __result, MethodBase __originalMethod)
         {
             if (ValueCalls.IsOnly(ValueCalls.Negotiated, __instance))
-                CurrentValuePatch.StackValue(__instance, ref __result);
+                CurrentValuePatch.StackValue(__instance, ref __result, __originalMethod);
         }
 
         private static void Finalizer(GameItem __instance, bool __state)

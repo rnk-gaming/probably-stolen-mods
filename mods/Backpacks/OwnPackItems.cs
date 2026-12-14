@@ -25,15 +25,10 @@ namespace Backpacks
                 () => Make(OwnPacks.Medium)));
             Storage.Guard("Hauler's Pack registration", () => Add(directory, OwnPacks.Large,
                 () => Make(OwnPacks.Large)));
-            Storage.Guard("legacy Scavenger's Pack registration", () => Add(directory, OwnPacks.LegacyMedium,
-                () => Make(OwnPacks.LegacyMedium)));
-            Storage.Guard("legacy Hauler's Pack registration", () => Add(directory, OwnPacks.LegacyLarge,
-                () => Make(OwnPacks.LegacyLarge)));
         }
 
         internal static GameItem Make(string id)
         {
-            id = OwnPacks.Canonical(id);
             GameItem item = null;
             try
             {

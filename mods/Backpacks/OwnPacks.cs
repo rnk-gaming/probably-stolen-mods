@@ -7,12 +7,11 @@ namespace Backpacks
     internal static class OwnPacks
     {
         internal const string Medium = "rnk.backpacks.scavengers_pack", Large = "rnk.backpacks.haulers_pack";
-        // Saved item ids may use underscores; keep both spellings readable.
-        internal const string LegacyMedium = "rnk_backpacks_scavengers_pack",
-            LegacyLarge = "rnk_backpacks_haulers_pack";
-        internal static string Canonical(string id) => id == LegacyMedium ? Medium : id == LegacyLarge ? Large : id;
-        private static string PictureKey(string id) => Canonical(id) == Medium ? LegacyMedium : Canonical(id) == Large
-            ? LegacyLarge : id;
+        // Saved sprite references keep their original picture keys.
+        internal const string MediumPictureKey = "rnk_backpacks_scavengers_pack",
+            LargePictureKey = "rnk_backpacks_haulers_pack";
+        private static string PictureKey(string id) => id == Medium ? MediumPictureKey : id == Large
+            ? LargePictureKey : id;
         private static string modId;
         private static ConfigEntry<bool> enabled;
         internal static Func<bool> Enabled = () => enabled == null || enabled.Value;
@@ -21,7 +20,7 @@ namespace Backpacks
             && mod.Sprites.ContainsKey(key));
         internal static Action<GameItem, string> Picture = (item, key) => item.SetSpriteAndShapeFromMod(modId, key);
 
-        internal static bool IsOwnPack(string id) => Canonical(id) == Medium || Canonical(id) == Large;
+        internal static bool IsOwnPack(string id) => id == Medium || id == Large;
 
         internal static void Configure(string id)
         {
@@ -57,8 +56,9 @@ namespace Backpacks
             {
                 // Saved sprite references must resolve before saves are read, even
                 // when new item changes are off. This also allows enabling later.
-                Storage.Guard("medium own pack picture", () => RegisterPicture(LegacyMedium, "simple_backpack_medium"));
-                Storage.Guard("large own pack picture", () => RegisterPicture(LegacyLarge, "simple_backpack_large"));
+                Storage.Guard("medium own pack picture", () => RegisterPicture(MediumPictureKey,
+                    "simple_backpack_medium"));
+                Storage.Guard("large own pack picture", () => RegisterPicture(LargePictureKey, "simple_backpack_large"));
             });
         }
 
@@ -123,7 +123,7 @@ namespace Backpacks
         };
         internal static string PictureOwner => modId;
         internal static bool Ours(string atlas, string key) => modId != null && atlas == modId
-            && IsOwnPack(key) && (object)FindPicture(key) != null;
+            && (key == MediumPictureKey || key == LargePictureKey) && (object)FindPicture(key) != null;
         internal static Sprite Icon(string id) => IsOwnPack(id) && Enabled() ? FindPicture(PictureKey(id)) : null;
 
         internal static void Attach(GameItem item, string id)
@@ -140,7 +140,6 @@ namespace Backpacks
         // that it can discard the inner item rather than return an unfinished pack.
         internal static void Dress(GameItem item, string id)
         {
-            id = Canonical(id);
             if (string.IsNullOrEmpty(item.name) || item.name.StartsWith("item_", StringComparison.Ordinal))
                 item.name = TextTable.Get(id == Medium ? TextKeys.ScavengersPackName : TextKeys.HaulersPackName);
             if (string.IsNullOrEmpty(item.shortDescription))

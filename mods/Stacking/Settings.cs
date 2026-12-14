@@ -42,11 +42,13 @@ namespace Stacking
         {
             foreach (var definition in switchDefinitions)
                 Bool(config, definition.Key, definition.Label, definition.Tip);
+            Bool(config, "item_ids_in_tooltips", TextKeys.OptionItemIdsInTooltips,
+                TextKeys.OptionItemIdsInTooltipsDesc, false);
         }
 
-        private static void Bool(ModConfig config, string key, string label, string tip)
+        private static void Bool(ModConfig config, string key, string label, string tip, bool defaultValue = true)
         {
-            Switches[key] = config.Define(key, true, TextTable.Early(TextKeys.SectionStacking),
+            Switches[key] = config.Define(key, defaultValue, TextTable.Early(TextKeys.SectionStacking),
                 TextTable.Later(label), TextTable.Later(tip));
         }
 
