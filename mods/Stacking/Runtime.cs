@@ -48,6 +48,7 @@ namespace Stacking
                 EconomySwitchGuard.TryInstall();
                 ConfirmationGuard.TryInstall();
                 ShowcaseGuard.TryInstall();
+                ShowcaseCountGuard.TryInstall();
                 VarietyGuard.TryInstall();
                 RequestGuard.TryInstall();
                 BarterGuard.TryInstall();

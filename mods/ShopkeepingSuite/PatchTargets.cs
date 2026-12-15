@@ -102,7 +102,22 @@ namespace ShopkeepingSuite
                 "OnWildUpgradeBought", new[] { typeof(int) }), typeof(void), true,
                 typeof(ShopEventPatches).GetMethod("Money", Any), typeof(int))
         };
-        internal static List<Target> Helpers() => new List<Target>
+        internal static List<Target> Helpers() => ChipHelpers().Concat(OtherHelpers()).ToList();
+
+        private static IEnumerable<Target> ChipHelpers() => new[]
+        {
+            M("chip_data", "GameItem.identifier", typeof(GameItem).GetProperty("identifier",
+                BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod(), typeof(string), false, null),
+            M("chip_data", "GameItem.IsTag", AccessTools.Method(typeof(GameItem), "IsTag", new[] {
+                typeof(string) }), typeof(bool), false, null, typeof(string)),
+            M("chip_data", "GeneralHelper.IsItemEffectivelyOwned", AccessTools.Method(typeof(GeneralHelper),
+                "IsItemEffectivelyOwned", new[] { typeof(GameItem) }), typeof(bool), true, null, typeof(GameItem)),
+            M("chip_data", "GraphNodeStorage.children", typeof(GraphNodeStorage).GetProperty("children",
+                BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod(), typeof(List<GraphNodeStorage>), false,
+                null)
+        };
+
+        private static IEnumerable<Target> OtherHelpers() => new[]
         {
             Search("GraphUtils.FindChildrenType", SearchChildren(), typeof(List<GameItem>), true,
             typeof(GraphNodeStorage), typeof(Func<GameItem, bool>), typeof(Func<GameItem, bool>)),
@@ -171,6 +186,16 @@ namespace ShopkeepingSuite
                 typeof(string) }), typeof(bool), false, null, typeof(string)),
             M("tooltip_appraisal", "GameItem.IsTag", AccessTools.Method(typeof(GameItem), "IsTag", new[] {
                 typeof(string) }), typeof(bool), false, null, typeof(string)),
+            M("tooltip_transmitter", "GameItem.identifier", typeof(GameItem).GetProperty("identifier",
+                BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod(), typeof(string), false, null),
+            M("tooltip_transmitter", "GameItem.IsTag", AccessTools.Method(typeof(GameItem), "IsTag", new[] {
+                typeof(string) }), typeof(bool), false, null, typeof(string)),
+            M("tooltip_transmitter", "GameItem.GetTagReadonly", AccessTools.Method(typeof(GameItem),
+                "GetTagReadonly", new[] { typeof(string) }), typeof(TagState), false, null, typeof(string)),
+            M("tooltip_transmitter", "TagState.GetString", AccessTools.Method(typeof(TagState), "GetString",
+                Type.EmptyTypes), typeof(string), false, null),
+            M("tooltip_transmitter", "StoreReputation.GetFactionNameByID", AccessTools.Method(typeof(StoreReputation),
+                "GetFactionNameByID", new[] { typeof(string) }), typeof(string), true, null, typeof(string)),
             M("shop_data", "PlayerStore.FindAllItem", AccessTools.Method(typeof(PlayerStore), "FindAllItem", new[] {
                 typeof(bool) }), typeof(List<GameItem>), false, null, typeof(bool)),
             M("shop_data", "GameItemElement.IsDestroyed", AccessTools.Method(typeof(GameItemElement), "IsDestroyed",

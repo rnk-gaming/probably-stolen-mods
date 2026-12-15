@@ -5,7 +5,7 @@ namespace FarmStoryTweaks
 {
     public class StockOddsMod : IMod
     {
-        internal const string Version = "3.4.3";
+        internal const string Version = "3.4.4";
         internal static ConfigEntry<int> UnownedChance;
         internal static ConfigEntry<int> OwnedChance;
 
@@ -44,6 +44,7 @@ namespace FarmStoryTweaks
             Incompatible.Enable();
             SettingsNumbers.Enable();
             Faults.Guard("enabling", SubscribeOffers);
+            FermentingWinePicture.Enable();
         }
 
         private static void SubscribeOffers()
@@ -54,6 +55,7 @@ namespace FarmStoryTweaks
 
         public void OnDisable()
         {
+            FermentingWinePicture.Disable();
             Incompatible.Disable();
             SettingsNumbers.Disable();
             Faults.Guard("disabling", UnsubscribeOffers);

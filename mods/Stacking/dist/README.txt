@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.19.0
+Off the Books: Stacking 1.21.0
 RnK Gaming
 
 WHAT IT DOES
@@ -34,6 +34,7 @@ Both items must be yours. Bought prices may differ;
 the stack keeps the price of the item it joins.
 The number on a stack shows how many items it holds. The stack's value, and the
 price a customer pays, is for the whole stack.
+A stack's tooltip shows the Est. Value of one item and of the whole stack.
 Using or activating a stack uses one item. A machine takes the items one by one
 while it accepts them. A lock takes one keycard. An item that changes is taken
 out of the stack, and the rest stays. If the use changes nothing, the stack
@@ -73,8 +74,9 @@ except for containers and items with contents.
 
 WHERE
 The shop, the Display Case, the back room, both counters and the after-hours
-inventory. In the Display Case the game counts a stack as one item but values all
-of it.
+inventory. With "Display Case stacks count in full" switched on, a Display Case
+stack counts in full: its value when the buyer's tier is chosen, and every
+Scavenger's Token in it for the chance of a Scavenger visit.
 Your Storage Bays, including the Makeshift, Gunsmith, Chemist and Hypertech bays.
 Without Station Economy, storage bays added by other mods too.
 Without Station Economy, goods stack in the Module Forge Order Crate.

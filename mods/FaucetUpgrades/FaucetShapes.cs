@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using LocalMods;
@@ -22,10 +23,30 @@ namespace FaucetUpgrades
         private static readonly Lazy<bool> tooltip = new Lazy<bool>(() => Checked("faucet tooltips", CheckTooltip));
         private static readonly Lazy<bool> split = new Lazy<bool>(() => Checked("faucet stack drops", CheckSplit));
         private static readonly Lazy<bool> durability = new Lazy<bool>(CheckDurability);
+        private static readonly Lazy<bool> windowSharing = new Lazy<bool>(CheckWindowSharing);
+        private static readonly Lazy<bool> windowHandler = new Lazy<bool>(() =>
+            HandlerFits(() => typeof(PixelWindow).GetProperty("handler", Any)));
+        private static readonly Lazy<bool> panelDestroy = new Lazy<bool>(() =>
+            HandlerFits(() => typeof(MachineryPanel).GetProperty("handler", Any)));
         internal static bool Fits() => main.Value;
         internal static bool TooltipFits() => tooltip.Value;
         internal static bool SplitFits() => split.Value;
         internal static bool DurabilityFits() => durability.Value;
+        internal static bool WindowSharingFits() => windowSharing.Value;
+        internal static bool WindowHandlerFits() => windowHandler.Value;
+        internal static bool PanelDestroyFits() => panelDestroy.Value;
+
+        private static bool HandlerFits(Func<PropertyInfo> find)
+        {
+            try
+            {
+                return MemberShape.Property(find(), typeof(TreeNodeRender), false, true, true);
+            }
+            catch (AmbiguousMatchException)
+            {
+                return false;
+            }
+        }
 
         private static bool Checked(string feature, Func<bool> check)
         {
@@ -84,8 +105,7 @@ namespace FaucetUpgrades
                 typeof(string), typeof(PixelElement), typeof(PixelWindow))
             && Method(typeof(PlayerStore).GetMethod("DecodeSaveItem", new[] { typeof(string), typeof(GameInventory) }),
                 typeof(PlayerStore), "DecodeSaveItem", false, typeof(void), typeof(string), typeof(GameInventory))
-            && Method(typeof(GameItem).GetMethod("SetContentWindow", new[] { typeof(PixelWindow) }),
-                typeof(GameItem), "SetContentWindow", false, typeof(GameItem), typeof(PixelWindow))
+            && CheckContentWindowSetter()
             && Method(typeof(GameItem).GetMethod("MayTarget", new[] { typeof(GameItem) }),
                 typeof(GameItem), "MayTarget", false, typeof(bool), typeof(GameItem))
             && Method(typeof(GameItem).GetMethod("CanTarget", new[] { typeof(GameItem) }),
@@ -108,5 +128,46 @@ namespace FaucetUpgrades
                 typeof(MachineryIntake), "Attach", false, typeof(bool), typeof(PixelElement))
             && Method(typeof(PixelWindow).GetMethod("IsVisible", Type.EmptyTypes),
                 typeof(PixelWindow), "IsVisible", false, typeof(bool));
+
+        private static bool CheckContentWindowSetter() =>
+            Method(typeof(GameItem).GetMethod("SetContentWindow", new[] { typeof(PixelWindow) }),
+                typeof(GameItem), "SetContentWindow", false, typeof(GameItem), typeof(PixelWindow));
+
+        private static bool CheckWindowSharing()
+        {
+            try
+            {
+                return MemberShape.Property(typeof(PixelWindow).GetProperty("childElement", Any),
+                    typeof(PixelElement), false, true, true)
+                    && MemberShape.Property(typeof(PixelWindow).GetProperty("openCallback", Any),
+                        typeof(Action), false, true, true)
+                    && WindowHandlerFits()
+                    && PanelDestroyFits()
+                    && CheckPanelParent()
+                    && MemberShape.Property(typeof(MachineryStack).GetProperty("elements", Any),
+                        typeof(IReadOnlyList<PixelElement>), false, true, true)
+                    && MemberShape.Property(typeof(MachineryPanelRow).GetProperty("Panels", Any),
+                        typeof(IReadOnlyList<MachineryPanel>), false, true, true)
+                    && Method(typeof(MachineryPanelRow).GetMethod("Add", new[] { typeof(MachineryPanel) }),
+                        typeof(MachineryPanelRow), "Add", false, typeof(MachineryPanelRow), typeof(MachineryPanel))
+                    && Method(typeof(MachineryPanelRow).GetMethod("Detach", new[] { typeof(PixelElement) }),
+                        typeof(MachineryPanelRow), "Detach", false, typeof(bool), typeof(PixelElement))
+                    && CheckContentWindowSetter();
+            }
+            catch (AmbiguousMatchException)
+            {
+                return false;
+            }
+        }
+
+        private static bool CheckPanelParent()
+        {
+            return MemberShape.Property(typeof(TreeNodeRender).GetProperty("parent", Any),
+                typeof(TreeNodeRender), false, true, true)
+                && typeof(TreeNodeRender).GetMethods(BindingFlags.Public | BindingFlags.Instance).Any(method =>
+                    method.Name == "FindParentElement" && method.IsGenericMethodDefinition
+                    && method.GetParameters().Length == 0 && method.GetGenericArguments().Length == 1
+                    && method.ReturnType == method.GetGenericArguments()[0]);
+        }
     }
 }

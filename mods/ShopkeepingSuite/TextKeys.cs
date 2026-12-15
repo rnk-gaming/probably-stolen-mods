@@ -3,6 +3,9 @@ namespace ShopkeepingSuite
 {
     internal static class TextKeys
     {
+        internal const string TooltipChipOwned = "tooltip_chip_owned";
+        internal const string TooltipTransmitterLine = "tooltip_transmitter_line";
+        internal const string TooltipTransmitterHint = "tooltip_transmitter_hint";
         internal const string Title = "title";
         internal const string FillFromContainerLabel = "fill_from_container_label";
         internal const string FillFromContainerDescription = "fill_from_container_description";

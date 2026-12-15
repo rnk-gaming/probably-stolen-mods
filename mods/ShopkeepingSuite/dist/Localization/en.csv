@@ -2,6 +2,7 @@
 # code (zh.csv for Chinese, de.csv for German) and change the text after the first comma.
 # Keep {0}, {1} and so on: the game puts a name or a number there.
 title,"Off the Books: Shopkeeping Suite"
+tooltip_chip_owned,"You already own the same chip."
 research_tab_label,"Off the Books"
 research_card,"Shopkeeping Suite"
 search_preview_on,"Search preview: on"
@@ -150,6 +151,8 @@ mark_wanted_label,"Mark goods the customer wants"
 tooltip_wanted_label,"Show wanted goods in tooltips"
 tooltip_risk_label,"Show stolen goods and contraband in tooltips"
 tooltip_appraisal_label,"Show the correct appraisal value"
+tooltip_transmitter_line,"Alarm reputation goes to: {0}"
+tooltip_transmitter_hint,"Change the faction in the module's right-click menu."
 ledger_label,"Keep the ledger"
 window_label,"Enable the shop window"
 ledger_at_closing_label,"Open today's ledger when the shutter closes"

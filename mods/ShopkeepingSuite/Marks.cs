@@ -62,6 +62,7 @@ namespace ShopkeepingSuite
             internal bool Engine;
             internal long Revision;
             internal int Size, Price;
+            internal bool Chip;
         }
 
         private static ConditionalWeakTable<GameItem, Drawn> drawn = new ConditionalWeakTable<GameItem, Drawn>();
@@ -76,8 +77,11 @@ namespace ShopkeepingSuite
         internal static bool ObserveCustomer(StoreClient client, bool outside)
         {
             bool security = client != null && client.isSecurity, buyer = IsBuyer(client);
-            bool changed = !ReferenceEquals(Client, client) || OutsideShop != outside || Security != security
+            bool customerChanged = !ReferenceEquals(Client, client);
+            bool changed = customerChanged || OutsideShop != outside || Security != security
                 || Buyer != buyer;
+            if (customerChanged && client != null)
+                ChipOwned.DropOtherOffers(client);
             Client = client;
             OutsideShop = outside;
             Security = security;
@@ -157,6 +161,7 @@ namespace ShopkeepingSuite
         {
             try
             {
+                ChipOwned.Changed();
                 Wanted.Reset();
                 InspectionSearch.Reset();
                 WantedInside.Reset();
@@ -195,9 +200,11 @@ namespace ShopkeepingSuite
 
         internal static void RequestAll()
         {
+            ChipOwned.Changed();
             InspectionSearch.Reset();
             WantedInside.Reset();
             InspectionSearch.Batch = WantedInside.Batch = true;
+            ChipOwned.Batch = true;
             all = true;
         }
 
@@ -209,7 +216,9 @@ namespace ShopkeepingSuite
                 {
                     all = false;
                     InspectionWarning.Begin();
-                    foreach (GameItem item in ShopItems())
+                    List<GameItem> items = ShopItems();
+                    ChipOwned.Capture(items);
+                    foreach (GameItem item in items)
                         Enqueue(item);
                 }
 
@@ -219,27 +228,7 @@ namespace ShopkeepingSuite
                     queued.Remove(item);
                     try
                     {
-                        InspectionWarning.Observe(item);
-                        if (!Settings.Disabled.Contains("mark_same_kind") && ReferenceEquals(item, Dragged()))
-                            continue;
-                        Drawn previous = drawn.GetOrCreateValue(item);
-                        MarkKind next = Hidden || !Settings.On("marks_data")
-                            || !Settings.On("enabled")
-                            || previous.Engine ? MarkKind.None : Rules.Mark(ReadFacts(item, false),
-                            Settings.RuleEnabled);
-                        int price = Prices.Mark(item);
-                        int size = MarkArt.Size(Settings.Size());
-                        if (previous.Kind == next && previous.Price == price && ((next == MarkKind.None
-                            && price == 0) || previous.Size == size))
-                            continue;
-                        long revision = previous.Revision;
-                        Redraw(item);
-                        previous.Size = size;
-                        previous.Price = price;
-                        // The real redraw records its actual answer in the postfix.
-                        // A stand-in redraw used by a test has no such callback.
-                        if (previous.Revision == revision)
-                            previous.Kind = previous.Engine ? MarkKind.None : next;
+                        RefreshItem(item);
                     }
                     catch (Exception error)
                     {
@@ -259,12 +248,43 @@ namespace ShopkeepingSuite
                 {
                     InspectionWarning.Complete();
                     InspectionSearch.Batch = WantedInside.Batch = false;
+                    if (ChipOwned.Batch)
+                        ChipOwned.EndBatch();
                 }
             }
         }
 
+        private static void RefreshItem(GameItem item)
+        {
+            InspectionWarning.Observe(item);
+            if (IsDragged(item))
+                return;
+            Drawn previous = drawn.GetOrCreateValue(item);
+            MarkKind next = Hidden || !Settings.On("marks_data") || !Settings.On("enabled")
+                || previous.Engine ? MarkKind.None : Rules.Mark(ReadFacts(item, false), Settings.RuleEnabled);
+            int price = Prices.Mark(item);
+            bool chip = ChipOwned.CanDraw && ChipOwned.Get(item, refreshing: true) == true;
+            int size = MarkArt.Size(Settings.Size());
+            if (previous.Kind == next && previous.Price == price && previous.Chip == chip
+                && ((next == MarkKind.None && price == 0 && !chip) || previous.Size == size))
+                return;
+            long revision = previous.Revision;
+            Redraw(item);
+            previous.Size = size;
+            previous.Price = price;
+            previous.Chip = chip;
+            // The real redraw records its actual answer in the postfix.
+            // A stand-in redraw used by a test has no such callback.
+            if (previous.Revision == revision)
+                previous.Kind = previous.Engine ? MarkKind.None : next;
+        }
+
+        internal static bool IsDragged(GameItem item) =>
+            !Settings.Disabled.Contains("mark_same_kind") && ReferenceEquals(item, Dragged());
+
         internal static void Reset()
         {
+            ChipOwned.Reset();
             InspectionWarning.Reset();
             Prices.Reset();
             InspectionSearch.Reset();

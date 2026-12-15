@@ -149,6 +149,14 @@ namespace Stacking
                 TagState mine = pair.Value;
                 if (mine == null || !mine.IsEnabled() || IgnoredTags.Contains(pair.Key))
                     continue;
+                // Goods that have cooled off keep their heat switched on, at 0.
+                if (Rules.EmptyStolenMark(Bridge.Switch("ignore_empty_stolen_mark"), pair.Key, true,
+                    Bridge.Stolen(left), Bridge.Stolen(right)))
+                    continue;
+                // Agri Expansion's stock-list note stays switched on; owned goods need not match in it.
+                if (Rules.SourceNote(Bridge.Switch("ignore_visit_stamp"), pair.Key, true,
+                    Bridge.OwnedTags(left), Bridge.OwnedTags(right)))
+                    continue;
                 if (pair.Key == Rules.StatedWear && Bridge.Switch("ignore_stated_wear")
                     && Bridge.SameWear(left, right, true))
                     continue;

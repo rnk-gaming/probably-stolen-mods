@@ -72,6 +72,7 @@ namespace Stacking
         internal const string OptionExcludedItemsDesc = "option_excluded_items_desc";
         internal const string TooltipCard = "tooltip_card";
         internal const string TooltipCount = "tooltip_count";
+        internal const string TooltipStackValue = "tooltip_stack_value";
         internal const string TooltipUse = "tooltip_use";
         internal const string TooltipRequests = "tooltip_requests";
         internal const string TooltipBarters = "tooltip_barters";

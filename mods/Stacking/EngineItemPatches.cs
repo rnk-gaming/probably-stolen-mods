@@ -75,6 +75,8 @@ namespace Stacking
                 return;
             try
             {
+                if (TooltipValue.ReadingUnit(item))
+                    return;
                 if (EngineRules.IsStack(item) && !ForeignStackValue.Handles(item, method))
                     result = EngineRules.Times(result, item.unitCount);
             }

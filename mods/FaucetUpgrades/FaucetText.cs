@@ -16,13 +16,16 @@ namespace FaucetUpgrades
 
         internal static void Reset() => shown = new ConditionalWeakTable<RichTextBuilder, HashSet<GameItem>>();
 
-        internal static void BeginTooltip(RichTextBuilder builder, GameItem item) =>
+        internal static void BeginTooltip(RichTextBuilder builder, GameItem item)
+        {
+            FaucetRuntime.LookAtTooltip(item);
             FaucetRuntime.Guard("starting Kotton tooltip", builder, value =>
             {
                 // Builders can be reused for a hover. Reuse the set while clearing its item references.
                 if (value != null && shown.TryGetValue(value, out var items))
                     items.Clear();
             });
+        }
 
         internal static string LineKey(bool rust, int purity)
         {

@@ -15,16 +15,22 @@ namespace Stacking
 
         internal static void Reset() => patches.Clear();
 
-        internal static bool Handles(GameItem item, MethodBase method)
+        internal static bool Handles(GameItem item, MethodBase method) =>
+            TryHandles(item, method, out bool handles) && handles;
+
+        // Tooltip estimates cannot assume a unit price when the ownership check itself failed.
+        internal static bool TryHandles(GameItem item, MethodBase method, out bool handles)
         {
+            handles = false;
             try
             {
                 Assembly[] merge = StackCallbackOwners.Foreign(item.mayStackItemFunc);
                 Assembly[] maximum = StackCallbackOwners.Foreign(item.maxSlotAmountItemFunc);
                 // Goods of our own list are valued by us, whatever another mod has attached to them.
                 if ((merge.Length == 0 && maximum.Length == 0) || EngineRules.OwnKind(item))
-                    return false;
-                return Handles(merge, method) || Handles(maximum, method);
+                    return true;
+                handles = Handles(merge, method) || Handles(maximum, method);
+                return true;
             }
             catch (Exception error)
             {

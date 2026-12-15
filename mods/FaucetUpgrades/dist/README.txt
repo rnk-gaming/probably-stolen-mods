@@ -88,14 +88,14 @@ then states that.
 SETTINGS
 All settings are in the Mods list and in Options, under Off the Books: Faucet Upgrades.
 - Treat tap water: switched off, the faucet does not treat the water. Items stay in
-  their slots, and the window and Take everything out still work.
+  their slots, and the window and Empty slots still work.
 - Show lamp and parts: switched off, hides the lamp and the parts on the faucet.
   Pictures only.
 - Fetch spares: see above.
 - Repair lost durability data (switched on by default): when a save loads, repairs
   items that wear down but have lost their durability data. An item in that state can
   stop the game from finishing the night or saving.
-- Take everything out: moves the items in the slots to the shop's storage, or to the
+- Empty slots: moves the items in the slots to the shop's storage, or to the
   counter if the storage is full. An item put on the counter can change a sale. The
   liquid in the tanks stays there: empty the tanks first.
 
@@ -114,7 +114,7 @@ The game saves the faucet at the end of the day, with the rest of the shop.
 OTHER MODS
 - Faucet Filter: not compatible. When it runs, this mod switches itself off and puts a
   note on the counter.
-- Water Expanded: its improved tap water and line upgrade kits work with the faucet.
+- Water Expanded: its Control panel is shown in the faucet window, and its improved tap water and line upgrade kits work with the faucet.
 - Off the Books: Storage Upgrades: its larger Water Tanks can be filled at the faucet.
   The faucet's own tanks stay at 1 litre.
 
@@ -123,7 +123,7 @@ Levels 5 and up, supplies, pumps, power, export and new items.
 
 BEFORE YOU REMOVE THIS MOD
 1. Empty the tanks with To container or To drain.
-2. Press Take everything out, in the window or in Options. If there is no room, Control
+2. Press Empty slots, in the window or in Options. If there is no room, Control
    shows a warning; make room and press again.
 3. Then switch the mod off or remove it.
 Items left in slots and liquid left in tanks are lost when the mod is removed. A slot

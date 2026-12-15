@@ -30,5 +30,7 @@ namespace StationEconomyCompat
         internal const string FundedFoundingFailed = "notice_funded_shop_founding_failed";
         internal const string BulkMaterials = "option_bulk_stack_materials";
         internal const string BulkMaterialsTip = "option_bulk_stack_materials_desc";
+        internal const string EventItems = "option_event_single_items";
+        internal const string EventItemsTip = "option_event_single_items_desc";
     }
 }

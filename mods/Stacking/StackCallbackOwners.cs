@@ -7,6 +7,9 @@ namespace Stacking
 {
     internal static class StackCallbackOwners
     {
+        internal static bool HasCallbacks(GameItem item) =>
+            item.mayStackItemFunc != null || item.maxSlotAmountItemFunc != null;
+
         private sealed class Owners
         {
             internal Assembly[] Foreign;

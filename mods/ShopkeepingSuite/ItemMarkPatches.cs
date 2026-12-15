@@ -81,10 +81,12 @@ namespace ShopkeepingSuite
             Prices.Paint(__instance);
             try
             {
+                int size = MarkArt.Size(Settings.Size());
+                PaintChip(__instance, size);
                 int kind = __instance != null && drawn.TryGetValue(__instance, out Drawn state) && !state.Engine
                 && !Hidden && Settings.On("enabled") && Settings.On("marks_data")
                     ? (int)state.Kind : 0;
-                DrawVisual(__instance, kind, MarkArt.Size(Settings.Size()));
+                DrawVisual(__instance, kind, size);
             }
             catch (Exception error)
             {
@@ -97,6 +99,28 @@ namespace ShopkeepingSuite
                 }
 
                 SuiteMod.Fault("drawing mark shape", error);
+            }
+        }
+
+        private static void PaintChip(GameItem item, int size)
+        {
+            try
+            {
+                if (item == null)
+                    return;
+                bool? chip = ChipOwned.Paint(item, size);
+                if (chip == true)
+                {
+                    Drawn state = drawn.GetOrCreateValue(item);
+                    state.Chip = true;
+                    state.Size = size;
+                }
+                else if (chip == false && drawn.TryGetValue(item, out Drawn previous))
+                    previous.Chip = false;
+            }
+            catch (Exception error)
+            {
+                ChipOwned.Fault(error);
             }
         }
 

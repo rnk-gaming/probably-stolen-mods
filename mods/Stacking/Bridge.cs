@@ -43,6 +43,7 @@ namespace Stacking
             EconomySwitchGuard.Reset();
             ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
+            ShowcaseCountGuard.Reset();
             TypeGuard.Reset();
             AppraisalGuard.Reset();
             SplitLook.Reset();
@@ -150,9 +151,9 @@ namespace Stacking
         {
             try
             {
-                PackedMaterials.Capacity(item, slot, ref result);
-                if (!On() || item == null || slot == null || slot.inventory == null
-                    || HasOwnRule(item) || !OkHolder(slot.inventory))
+                bool? economyHolder = PackedMaterials.Capacity(item, slot, ref result);
+                if (economyHolder == false || !On() || item == null || slot == null || slot.inventory == null
+                    || HasOwnRule(item) || !(economyHolder ?? OkHolder(slot.inventory)))
                     return;
                 GameItem target = slot.targetItem;
                 if (target != null && HasOwnRule(target))
