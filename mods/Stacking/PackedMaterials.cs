@@ -79,20 +79,39 @@ namespace Stacking
             }
         }
 
-        internal static void Capacity(GameItem item, SlotMarker slot, ref int result)
+        // Return any Economy holder decision so the bridge can reuse it for the same slot.
+        internal static bool? Capacity(GameItem item, SlotMarker slot, ref int result)
         {
             ReturnHeld();
             if (!Bridge.Active || item == null || slot?.inventory == null)
-                return;
+                return null;
             if (Extracting)
                 result = Math.Min(result, slot.targetItem == null ? 1 : 0);
-            if (IsPack(item))
+            if (!IsPack(item))
+                return null;
+
+            bool canStack = CanStack(item);
+            bool? economyHolder = null;
+            if (canStack && !EngineRules.HoldsStacks(slot.inventory))
+                economyHolder = EconomyHoldsStacks(slot.inventory);
+            if (!canStack || economyHolder == false)
+                result = Math.Min(result, slot.targetItem == null ? 1 : 0);
+            else
+                result = Rules.Clamp(result, Bridge.Setting(Category),
+                    slot.targetItem?.unitCount ?? 0, slot.targetItem == null);
+            return economyHolder;
+        }
+
+        private static bool EconomyHoldsStacks(GameInventory inventory)
+        {
+            try
             {
-                if (!CanStack(item) || !EngineRules.HoldsStacks(slot.inventory))
-                    result = Math.Min(result, slot.targetItem == null ? 1 : 0);
-                else
-                    result = Rules.Clamp(result, Bridge.Setting(Category),
-                        slot.targetItem?.unitCount ?? 0, slot.targetItem == null);
+                return Bridge.On() && (Bridge.OkHolder?.Invoke(inventory) ?? false);
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("asking Station Economy where packs stack", error, true);
+                return false;
             }
         }
 

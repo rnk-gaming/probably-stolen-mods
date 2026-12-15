@@ -14,15 +14,19 @@ namespace FaucetUpgrades
         {
             UpgradeIntake = new GameSlotInventory(3, 2);
             UpgradeIntake.SetMachineryStyle();
-            core = new FaucetCore(this);
-            bool held = core.Attach(UpgradeIntake);
-            if (!held)
-                UpgradeIntake.mayInventoryAddItemFunc = (item, inventory) => CanUpgrade(item);
-            // The checked transfer patch pays directly from the source; no item enters this intake.
-            UpgradeIntake.mayInventoryRemoveItemFunc = (item, inventory) => false;
+            AttachCore();
             upgradePanel = new MachineryPanel(TextTable.Get(TextKeys.PanelUpgrade),
                 new MachineryIntake(UpgradeIntake), "core");
             return upgradePanel;
+        }
+
+        private void AttachCore()
+        {
+            core = new FaucetCore(this);
+            if (!core.Attach(UpgradeIntake))
+                UpgradeIntake.mayInventoryAddItemFunc = (item, inventory) => CanUpgrade(item);
+            // The checked transfer patch pays directly from the source; no item enters this intake.
+            UpgradeIntake.mayInventoryRemoveItemFunc = (item, inventory) => false;
         }
 
         internal bool CanUpgrade(GameItem item) => Window != null && Window.IsVisible()

@@ -41,7 +41,7 @@ namespace FaucetUpgrades
                 {
                     mineralText = new MachineryText("");
                     mineralDrain = Button(TextKeys.ButtonToDrain, () => DrainTank("mineral"), 72);
-                    mineralTransfer = Button(TextKeys.ButtonToContainer, () => TransferTank("mineral"), 96);
+                    mineralTransfer = Button(TextKeys.ButtonToContainer, () => TransferTank("mineral"), 72);
                     body = MachineryStack.Vertical(port.Intake, mineralText, mineralDrain, mineralTransfer);
                 }
                 port.Panel = new MachineryPanel(TextTable.Get(definition.Name), body, definition.Key);

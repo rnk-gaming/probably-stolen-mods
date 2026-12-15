@@ -1,4 +1,4 @@
-Off the Books: Probably a Farm Story Tweaks 3.4.3
+Off the Books: Probably a Farm Story Tweaks 3.4.4
 RnK Gaming
 
 WHAT IT DOES
@@ -9,6 +9,7 @@ visit, so a machine is not always for sale:
 - 5% once you own one
 Research requirements are kept: the cooking machine and the takeaway terminal need
 Cooking research; the four perfume machines need Perfumery.
+A Fine or Luxury Wine Bottle shows the fermenting bottle while its wine ferments.
 
 WHAT YOU NEED
 Probably a Farm Story.

@@ -10,6 +10,24 @@ namespace StationEconomyCompat
 
         internal static string Build(IDictionary<string, string> rows, out int count)
         {
+            var block = new StringBuilder(Header);
+            Append(block, Lines(rows), new HashSet<string>(StringComparer.Ordinal), out count);
+            return block.ToString();
+        }
+
+        internal static string BuildAdditional(IDictionary<string, string> rows,
+            IDictionary<string, string> firstRows, out int count)
+        {
+            var existing = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var line in Lines(firstRows))
+                existing.Add(line.Key);
+            var block = new StringBuilder();
+            Append(block, Lines(rows), existing, out count);
+            return block.ToString();
+        }
+
+        private static IEnumerable<KeyValuePair<string, string>> Lines(IDictionary<string, string> rows)
+        {
             var ordered = new SortedDictionary<string, string>(rows, StringComparer.Ordinal);
             var last = new Dictionary<string, string>(StringComparer.Ordinal);
             var lines = new List<KeyValuePair<string, string>>();
@@ -27,18 +45,26 @@ namespace StationEconomyCompat
                 last[chinese] = row.Key;
                 lines.Add(new KeyValuePair<string, string>(row.Key, chinese));
             }
-            var block = new StringBuilder(Header);
-            count = 0;
             foreach (var line in lines)
             {
                 if (last[line.Value] != line.Key)
                     continue;
                 string value = ordered[line.Key];
-                block.Append('\n').Append(Escape(line.Value)).Append('\t')
-                    .Append(Escape(value.Substring(value.IndexOf('\u241e') + 1)));
-                count++;
+                yield return new KeyValuePair<string, string>(line.Value,
+                    value.Substring(value.IndexOf('\u241e') + 1));
             }
-            return block.ToString();
+        }
+
+        private static void Append(StringBuilder block, IEnumerable<KeyValuePair<string, string>> lines,
+            HashSet<string> existing, out int count)
+        {
+            count = 0;
+            foreach (var line in lines)
+                if (existing.Add(line.Key))
+                {
+                    block.Append('\n').Append(Escape(line.Key)).Append('\t').Append(Escape(line.Value));
+                    count++;
+                }
         }
 
         private static string Escape(string text) =>

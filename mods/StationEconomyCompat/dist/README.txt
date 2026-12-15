@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.9.11
+Off the Books: Station Economy Compatibility 2.10.0
 RnK Gaming
 
 WHAT IT DOES
@@ -10,7 +10,9 @@ The fixes:
 2. A phone text that is too long for its place gets smaller first and is cut with
    dots only if it still does not fit.
 3. English is added where Station Economy leaves text in Chinese, and where English
-   text is lost because your shopkeeper has a name of your own.
+   text is lost because your shopkeeper has a name of your own. With Probably a Farm
+   Story installed, the conversations, item names and tooltips of its Flower Spirit
+   quest are in English; the Flower Spirit's own window is still in Chinese.
 4. A long name or message preview is translated first and then the English is cut. A
    contact's avatar shows the first letter of the translated name.
 5. Hoppers can fill a Furnace. Station Economy takes the full amount needed from
@@ -21,6 +23,8 @@ The fixes:
 7. A stack of Wire, 3D Printing Filament or Metal Screws fills its spool or box as far
    as there is room in one drop, and is used for the upgrade steps of a machine or
    backpack that the stack covers.
+
+8. An event takes one item from a stack for each item it asks for or takes from the shop.
 
 HOW TO USE IT
 Each part works by itself when its setting is switched on. Phone setting changes

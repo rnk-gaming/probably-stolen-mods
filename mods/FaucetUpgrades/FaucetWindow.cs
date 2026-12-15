@@ -13,6 +13,7 @@ namespace FaucetUpgrades
         private readonly Dictionary<string, MachineryPanel> windowPanels = new Dictionary<string, MachineryPanel>();
         private string visiblePanels;
         private FaucetInstruction instruction;
+        private bool detached;
         private MachineryStack firstRow, secondRow, rowStack;
         private MachineryPanelRow panelRow;
 
@@ -28,7 +29,7 @@ namespace FaucetUpgrades
             warningPanel = new MachineryPanel("", warning, "warning");
             status.WithInfoLink("faucet_status", () => StatusTooltip);
             fill = Button(TextKeys.ButtonFill, Fill, 72);
-            toContainer = Button(TextKeys.ButtonToContainer, ToContainer, 96);
+            toContainer = Button(TextKeys.ButtonToContainer, ToContainer, 72);
             toDrain = Button(TextKeys.ButtonToDrain, Drain, 72);
             var filterPanel = new MachineryPanel(TextTable.Get(TextKeys.StagePrefilter), filter.Intake, "prefilter");
             filter.Panel = filterPanel;
@@ -39,7 +40,7 @@ namespace FaucetUpgrades
                 MachineryStack.Vertical(water.Intake, fill), "container");
             water.Panel = containerPanel;
             var statusPanel = new MachineryPanel(TextTable.Get(TextKeys.PanelControl), MachineryStack.Vertical(
-                status, warningPanel, Button(TextKeys.ButtonTakeEverythingOut, TakeOut, 156),
+                status, warningPanel, Button(TextKeys.ButtonTakeEverythingOut, TakeOut, 84),
                 MachineryStack.Vertical(FetchSwitch())), "controls");
             BuildStagePanels();
             UpgradePanel();
@@ -48,17 +49,14 @@ namespace FaucetUpgrades
                     windowPanels.Add(port.Key, port.Panel);
             windowPanels.Add("core", upgradePanel);
             windowPanels.Add("controls", statusPanel);
-            instruction = new FaucetInstruction();
-            var notePanel = instruction.Attach();
-            if (notePanel != null)
-                windowPanels.Add("note", notePanel);
+            AddInstruction();
             Window = MachineHelper.CreateMachineryWindow(true);
             ArrangePanels();
             Window.SetTitle(TextTable.Get(TextKeys.WindowTitle));
-            Window.openCallback = () => FaucetRuntime.Guard("opening faucet", OpenWindow);
-            Window.AddInventoryStateChangeAction(() => FaucetRuntime.Guard("refreshing faucet", Refresh));
-            Faucet.uniqueId = FaucetUniqueId;
-            Faucet.SetContentWindow(Window);
+            Window.openCallback = OpenWindow;
+            Window.AddInventoryStateChangeAction(RefreshWindow);
+            if (Faucet.contentWindow == null)
+                LinkOwnWindow();
             FaucetRuntime.Remember(this);
             if (Record.Ready)
                 Archive.Restore(Record.State);
@@ -70,8 +68,57 @@ namespace FaucetUpgrades
 
         private void OpenWindow()
         {
-            Refresh();
-            RedrawSlots();
+            FaucetRuntime.LookAtSessionWindow(this);
+            FaucetRuntime.Guard("opening faucet", this, static session =>
+            {
+                session.Refresh();
+                session.RedrawSlots();
+            });
+            if (foreignWindow != null && !ForeignWindowGone)
+                foreignWindow.openCallback?.Invoke();
+        }
+
+        private void RefreshWindow()
+        {
+            FaucetRuntime.LookAtSessionWindow(this);
+            FaucetRuntime.Guard("refreshing faucet", this, static session => session.Refresh());
+        }
+
+        private void AddInstruction()
+        {
+            instruction = new FaucetInstruction();
+            var panel = instruction.Attach();
+            if (panel != null)
+                windowPanels["note"] = panel;
+        }
+
+        private void RestoreFixtures()
+        {
+            if (!detached)
+                return;
+            if (UpgradeIntake != null && core == null)
+                AttachCore();
+            if (instruction == null)
+            {
+                RemoveInstructionPanel();
+                AddInstruction();
+            }
+            visiblePanels = null;
+            ArrangePanels();
+            detached = false;
+        }
+
+        private void RemoveInstructionPanel()
+        {
+            if (!windowPanels.TryGetValue("note", out var panel))
+                return;
+            if (firstRow.elements.Contains(panel))
+                RequireDetach(firstRow.Detach(panel));
+            if (secondRow.elements.Contains(panel))
+                RequireDetach(secondRow.Detach(panel));
+            windowPanels.Remove("note");
+            if (FaucetShapes.PanelDestroyFits())
+                FaucetRuntime.Guard("destroying old faucet instruction panel", panel, DestroyPanel);
         }
 
         private void RedrawSlots()
@@ -84,27 +131,99 @@ namespace FaucetUpgrades
         {
             var visible = WindowLayout.Order.Where(key => windowPanels.TryGetValue(key, out var panel)
                 && !panel.isHidden).ToArray();
-            string signature = string.Join("|", visible);
-            if (visiblePanels == signature)
-                return;
-            EnsureRows();
-            foreach (var row in new[] { firstRow, secondRow })
-                foreach (var panel in row.elements.ToArray())
-                    if (!row.Detach(panel))
-                        throw new InvalidOperationException("The faucet panel could not leave its old row.");
-            var layout = WindowLayout.Rows(visible, drawnFilters);
-            for (int i = 0; i < layout.Length; i++)
-                foreach (string key in layout[i])
-                    (i == 0 ? firstRow : secondRow).Add(windowPanels[key]);
+            while (true)
+            {
+                var guests = VisibleGuestPanels().ToArray();
+                var guestKeys = guests.Select(guest => guest.Key);
+                string signature = string.Join("|", visible.Concat(guestKeys));
+                if (visiblePanels == signature && !guests.Any(guest => guest.Detached))
+                    return;
+                EnsureRows();
+                var layout = WindowLayout.Rows(visible, drawnFilters, guestKeys);
+                var guestPanels = guests.ToDictionary(guest => guest.Key, guest => guest.Panel);
+                int rejected = rejectedGuests.Count;
+                ApplyRows(layout.Select(row => row.Select(key => guestPanels.TryGetValue(key, out var guest)
+                    ? (PixelElement)guest : windowPanels[key]).ToArray()).ToArray());
+                if (rejectedGuests.Count == rejected)
+                {
+                    visiblePanels = signature;
+                    return;
+                }
+            }
+        }
+
+        private void ApplyRows(PixelElement[][] layout)
+        {
+            visiblePanels = null;
+            var first = layout.Length > 0 ? layout[0] : Array.Empty<PixelElement>();
+            var second = layout.Length > 1 ? layout[1] : Array.Empty<PixelElement>();
+            bool changeFirst = RowNeedsLayout(firstRow, first);
+            bool changeSecond = RowNeedsLayout(secondRow, second);
+            if (changeFirst)
+                ClearRow(firstRow);
+            if (changeSecond)
+                ClearRow(secondRow);
+            if (changeFirst)
+                AddRowPanels(firstRow, first);
+            if (changeSecond)
+                AddRowPanels(secondRow, second);
             bool hasSecond = rowStack.elements.Contains(secondRow);
             if (layout.Length > 1 && !hasSecond)
                 rowStack.Add(secondRow);
             else if (layout.Length <= 1 && hasSecond && !rowStack.Detach(secondRow))
                 throw new InvalidOperationException("The faucet's empty second row could not be removed.");
-            Window.RelinkStorage();
-            Window.Validate();
+            RefreshLayout(Window);
             RedrawSlots();
-            visiblePanels = signature;
+        }
+
+        private bool RowNeedsLayout(MachineryStack row, PixelElement[] layout) =>
+            !row.elements.SequenceEqual(layout)
+            || layout.Any(element => element is MachineryPanel panel && IsGuestPanel(panel)
+                && !rejectedGuests.Contains(panel) && TryGetPanelParent(panel, out var parent) && parent == null);
+
+        private void ClearRow(MachineryStack row)
+        {
+            foreach (var element in row.elements.ToArray())
+            {
+                if (!(element is MachineryPanel panel) || !IsGuestPanel(panel))
+                {
+                    RequireDetach(row.Detach(element));
+                    continue;
+                }
+                if (rejectedGuests.Contains(panel))
+                    continue;
+                try
+                {
+                    DetachGuestPanel(row, panel);
+                }
+                catch (Exception error)
+                {
+                    RejectGuestPanel(panel, error);
+                }
+            }
+        }
+
+        private void AddRowPanels(MachineryStack row, PixelElement[] elements)
+        {
+            foreach (var element in elements)
+            {
+                if (!(element is MachineryPanel panel) || !IsGuestPanel(panel))
+                {
+                    row.Add(element);
+                    continue;
+                }
+                if (rejectedGuests.Contains(panel))
+                    continue;
+                try
+                {
+                    if (TryGetPanelParent(panel, out var parent) && parent == null)
+                        row.Add(panel);
+                }
+                catch (Exception error)
+                {
+                    RejectGuestPanel(panel, error);
+                }
+            }
         }
 
         private void EnsureRows()
@@ -114,7 +233,7 @@ namespace FaucetUpgrades
             firstRow = MachineryStack.Horizontal();
             secondRow = MachineryStack.Horizontal();
             rowStack = MachineryStack.Vertical(firstRow);
-            var body = new MachineryPanel("", rowStack, "rows");
+            var body = new MachineryPanel((string)null, rowStack, "rows");
             // One reusable root preserves the game's storage walk without accumulating old rows.
             panelRow = new MachineryPanelRow(body);
             if (!Window.Attach(panelRow))
@@ -163,14 +282,14 @@ namespace FaucetUpgrades
                 ForgetScene();
                 return;
             }
+            detached = true;
             FaucetRuntime.Guard("destroying faucet instruction", () => instruction?.Destroy());
             instruction = null;
             FaucetRuntime.Guard("destroying faucet core", () => core?.Destroy());
             core = null;
             FaucetRuntime.Guard("detaching faucet pictures", pictures.Detach);
-            // Unhook first, even if hiding the old window fails.
-            if (Window != null && ReferenceEquals(Faucet.contentWindow, Window))
-                Faucet.SetContentWindow(null);
+            // Restore the link before hiding our window, even if hiding fails.
+            FaucetRuntime.GuardWindowHandover("returning faucet window", DetachWindow);
             Hide();
         }
 
@@ -183,6 +302,8 @@ namespace FaucetUpgrades
             core?.Forget();
             core = null;
             pictures.Forget();
+            ForgetForeignWindow();
+            rejectedGuests.Clear();
             Window = null;
         }
     }

@@ -9,12 +9,14 @@ namespace StationEconomyCompat
     internal static class EnglishAdditions
     {
         internal const string ModId = "rnk.station-economy-compat", TableName = "station_economy_additions";
+        internal const string FarmModId = "agri_expansion", FarmTableName = "farm_story_additions";
         internal const string DataType = "StationEconomy.LocData", LocType = "StationEconomy.Loc";
         internal const string TextName = "Text", LoadName = "Load", LoadedName = "loaded", CacheName = "cache";
         internal static bool Active;
         internal static Func<bool> On = () =>
             StationEconomyCompatMod.English == null || StationEconomyCompatMod.English.Value;
         internal static Func<IDictionary<string, string>> Rows = ReadRows;
+        internal static Func<IDictionary<string, string>> FarmRows = () => ReadTable(FarmTableName);
         internal static Func<List<LoadedMod>> Mods = () => ModLoader.Mods;
         internal static Func<MethodInfo> FindText = () =>
             AccessTools.Method(AccessTools.TypeByName(DataType), TextName, Type.EmptyTypes);
@@ -25,16 +27,20 @@ namespace StationEconomyCompat
             AccessTools.Method(AccessTools.TypeByName(LocType), LoadName, Type.EmptyTypes);
         private static bool installed, enabled, wired, shapeSaid;
         private static string addition;
+        private static IDictionary<string, string> firstRows;
+        private static bool farmAdded;
         private static MethodInfo textMethod, loadMethod;
         private static Func<string> originalText;
         private static FieldInfo loadedField;
         private static Dictionary<string, string> translatorCache;
 
-        internal static IDictionary<string, string> ReadRows()
+        internal static IDictionary<string, string> ReadRows() => ReadTable(TableName);
+
+        private static IDictionary<string, string> ReadTable(string name)
         {
             foreach (LoadedMod mod in Mods())
                 if (mod?.Manifest?.ID == ModId && mod.Localization != null
-                    && mod.Localization.TryGetValue(TableName, out var rows))
+                    && mod.Localization.TryGetValue(name, out var rows))
                     return rows;
             return null;
         }
@@ -62,43 +68,92 @@ namespace StationEconomyCompat
         {
             try
             {
-                if (!Active || !On() || ResumePatch())
+                if (!Active || !On())
                     return;
+                if (ResumePatch())
+                {
+                    AddFarmRows();
+                    return;
+                }
                 IDictionary<string, string> rows = Rows();
                 if (rows == null || rows.Count == 0)
                     return;
                 string block = EnglishTable.Build(rows, out int count);
                 if (count == 0)
                     return;
-                FieldInfo loaded = FindLoaded(), cache = FindCache();
-                MethodInfo text = FindText(), load = FindLoad();
-                if (text == null && load == null && loaded == null && cache == null)
-                    return; // Not loaded yet.
-                if (!Fits(text, load, loaded, cache))
-                {
-                    SayShape();
-                    return;
-                }
-                var answers = (Dictionary<string, string>)cache.GetValue(null);
-                if (answers == null)
-                {
-                    SayShape();
-                    return;
-                }
-                // Patch Load, since the small Text method may already have been inlined into it.
-                originalText = (Func<string>)text.CreateDelegate(typeof(Func<string>));
-                textMethod = text;
-                loadMethod = load;
-                addition = "\n" + block;
-                loadedField = loaded;
-                translatorCache = answers;
-                InstallPatch(count);
+                InstallTable(rows, block, count);
+                if (installed)
+                    AddFarmRows();
             }
             catch (Exception error)
             {
                 Bridge.Guard("removing the English table patch", RemovePatch);
                 Bridge.Fault("adding English", error);
             }
+        }
+
+        private static void InstallTable(IDictionary<string, string> rows, string block, int count)
+        {
+            FieldInfo loaded = FindLoaded(), cache = FindCache();
+            MethodInfo text = FindText(), load = FindLoad();
+            if (text == null && load == null && loaded == null && cache == null)
+                return; // Not loaded yet.
+            if (!Fits(text, load, loaded, cache))
+            {
+                SayShape();
+                return;
+            }
+            var answers = (Dictionary<string, string>)cache.GetValue(null);
+            if (answers == null)
+            {
+                SayShape();
+                return;
+            }
+            // Patch Load, since the small Text method may already have been inlined into it.
+            originalText = (Func<string>)text.CreateDelegate(typeof(Func<string>));
+            textMethod = text;
+            loadMethod = load;
+            addition = "\n" + block;
+            loadedField = loaded;
+            translatorCache = answers;
+            firstRows = rows;
+            InstallPatch(count);
+        }
+
+        private static void AddFarmRows()
+        {
+            // OnEnable can precede Farm Story; later asset/game hooks retry without repatching Load.
+            if (farmAdded)
+                return;
+            try
+            {
+                bool present = false;
+                foreach (LoadedMod mod in Mods())
+                    if (mod?.Manifest?.ID == FarmModId && mod.IsEnabled) // Registered but switched off does not count.
+                        present = true;
+                if (!present)
+                    return;
+                IDictionary<string, string> rows = FarmRows();
+                if (rows == null || rows.Count == 0)
+                    return;
+                string block = EnglishTable.BuildAdditional(rows, firstRows, out int count);
+                if (count == 0)
+                    return;
+                string previous = addition;
+                addition += block;
+                try
+                {
+                    Invalidate();
+                }
+                catch
+                {
+                    addition = previous;
+                    throw;
+                }
+                farmAdded = true;
+                Bridge.Log("[Station Economy Compat] Farm Story English: " + count + " lines.");
+            }
+            catch (Exception error) { Bridge.Fault("adding Farm Story English", error); }
         }
 
         private static void Invalidate()
@@ -213,6 +268,8 @@ namespace StationEconomyCompat
             translatorCache = null;
             // A live wrapper or a later Harmony rebuild still needs the original binding if unpatching fails.
             addition = null;
+            firstRows = null;
+            farmAdded = false;
         }
 
         internal static void Disable()

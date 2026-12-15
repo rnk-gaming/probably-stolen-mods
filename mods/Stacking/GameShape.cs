@@ -34,8 +34,7 @@ namespace Stacking
                         new[] { typeof(string), typeof(bool) }), typeof(GameItem), true)
                     && Fits(AccessTools.Method(typeof(GameItem), "GetSplitItem",
                         new[] { typeof(int) }), typeof(GameItem))
-                    && Fits(AccessTools.Method(typeof(GameItem), "GetCurrentValue",
-                        new[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(long) }), typeof(long))
+                    && GameValue.FindCurrentValueMethod() != null
                     && Fits(AccessTools.Method(typeof(GameItem), "GetNegociatedValue", Type.EmptyTypes), typeof(long))
                     && TargetFits(AccessTools.Method(typeof(GameItem), "Target", new[] { typeof(GameItem) }))
                     && Fits(AccessTools.Method(typeof(ItemBehaviourManager), "Target",
@@ -94,7 +93,8 @@ namespace Stacking
         internal static bool ConfirmationFits(Type type, PropertyInfo instance, MethodInfo open, MethodInfo single,
             MethodInfo confirm, MethodInfo cancel)
         {
-            if (type == null || !type.IsClass || type.ContainsGenericParameters || !ConfirmationInstanceFits(type, instance))
+            if (type == null || !type.IsClass || type.ContainsGenericParameters
+                || !ConfirmationInstanceFits(type, instance))
                 return false;
             return open?.Name == "OpenPanel" && open.DeclaringType.IsAssignableFrom(type)
                 && PatchSupport.MethodFits(open, typeof(void), false, true,

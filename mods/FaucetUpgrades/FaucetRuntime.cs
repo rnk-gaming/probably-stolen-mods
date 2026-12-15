@@ -11,6 +11,7 @@ namespace FaucetUpgrades
         internal static Func<bool> Setting = () => FaucetMod.Enabled?.Value == true;
         internal static Func<GameItem> Fixture = () => EmporiumEntry.Instance?.faucet;
         internal static Action<FaucetSession> Build = session => session.Attach();
+        internal static Action<PixelWindow> DestroyWindow = window => window.Destroy();
         internal static Action<GameItem> Tooltip = FaucetText.Restore;
         internal static Func<bool> HasStore = () => PlayerStore.HasInstance;
         internal static Func<bool> TapUnlocked = EmporiumEntry.IsWaterTapUnlocked;
@@ -21,7 +22,13 @@ namespace FaucetUpgrades
         internal static FaucetSession Current;
         internal static object Token = new object();
         private static bool conflictReported;
-        private static bool started, tooltipsSubscribed;
+        private static bool started, tooltipsSubscribed, attachingWindow;
+        private static GameItem watchedFaucet;
+        private static PixelWindow settledWindow;
+        private static readonly Action<GameItem> checkFixtureWindow = CheckFixtureWindow;
+        private static readonly Action checkUpgradeWindow = () => CheckFixtureWindow(Fixture());
+        private static readonly Action<FaucetSession> lookAtWindow = session => session.LookAtWindow();
+        private static readonly Action<string, Exception> handoverFault = FaucetMod.WindowHandoverFault;
         private static ConditionalWeakTable<GameItem, FaucetSession> windows =
             new ConditionalWeakTable<GameItem, FaucetSession>();
 
@@ -38,6 +45,9 @@ namespace FaucetUpgrades
         // Carry callback arguments without allocating a closure on tooltip and inventory paths.
         internal static void Guard<T>(string where, T value, Action<T> action) =>
             LocalMods.FaultGuard.Run(where, value, action, fault);
+
+        internal static void GuardWindowHandover(string where, Action action) =>
+            LocalMods.FaultGuard.Run(where, action, handoverFault);
 
         internal static void Conflict()
         {
@@ -87,7 +97,7 @@ namespace FaucetUpgrades
                 Active = true;
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.3.1: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.4.0: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });
@@ -104,6 +114,8 @@ namespace FaucetUpgrades
             Guard("detaching stopped faucet", () => Current?.Detach());
             FaucetSession.PendingFetchOption = null;
             Current = null;
+            watchedFaucet = null;
+            settledWindow = null;
             StandingAside = false;
             TapTargetPatch.Clear();
             Guard("unsubscribing faucet", Unsubscribe);
@@ -157,6 +169,8 @@ namespace FaucetUpgrades
         {
             var previous = Current;
             Current = null;
+            watchedFaucet = null;
+            settledWindow = null;
             Token = new object();
             LoadComplete = false;
             // A switch click meant for the save being left must not reach the next one.
@@ -207,6 +221,8 @@ namespace FaucetUpgrades
                     Current?.Refresh();
                 });
             }
+            else if (CanLookAtWindow)
+                Guard("checking faucet window on unlock", checkUpgradeWindow);
             if (id?.StartsWith(FaucetMod.Id + ".level", StringComparison.Ordinal) == true)
                 Guard("faucet research", () =>
                 {
@@ -246,16 +262,64 @@ namespace FaucetUpgrades
                 return;
             if (Current != null && !ReferenceEquals(Current.Faucet, faucet))
             {
-                Current.Detach();
+                Guard("detaching replaced faucet", Current, session => session.Detach());
                 Current = null;
                 Token = new object();
                 TapTargetPatch.Clear();
             }
+            watchedFaucet = faucet;
+            attachingWindow = true;
+            try
+            {
+                AttachWindow(faucet);
+            }
+            finally
+            {
+                attachingWindow = false;
+                settledWindow = faucet.contentWindow;
+            }
+        }
+
+        private static void AttachWindow(GameItem faucet)
+        {
             if (FaucetSession.Destroyed(faucet) || !TapUnlocked())
                 return;
             if (Current == null && !RestoreWindow(faucet))
+            {
+                var content = FaucetSession.LiveContentWindow(faucet.contentWindow);
+                if (content != null && !FaucetSession.CanShareWindow(content))
+                    return;
                 CreateSession(faucet);
+            }
+            if (Current == null)
+                return;
+            LocalMods.FaultGuard.Run("checking faucet window", Current, lookAtWindow, handoverFault);
             Tooltip(faucet);
+        }
+
+        private static bool CanLookAtWindow => Active && LoadComplete && !StandingAside && !attachingWindow;
+
+        internal static void LookAtTooltip(GameItem item)
+        {
+            if (item != null && CanLookAtWindow)
+                Guard("checking faucet window on hover", item, checkFixtureWindow);
+        }
+
+        internal static void LookAtSessionWindow(FaucetSession session)
+        {
+            if (ReferenceEquals(Current, session) && CanLookAtWindow)
+                Guard("checking open faucet window", session.Faucet, checkFixtureWindow);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void CheckFixtureWindow(GameItem item)
+        {
+            if (item == null || !ReferenceEquals(item, Fixture()))
+                return;
+            if (ReferenceEquals(item, watchedFaucet) && ReferenceEquals(item.contentWindow, settledWindow)
+                && Current?.ForeignWindowGone != true)
+                return;
+            Attach();
         }
 
         private static bool RestoreWindow(GameItem faucet)
@@ -270,24 +334,21 @@ namespace FaucetUpgrades
             }
             if (ReferenceEquals(known.Token, Token) && !known.Broken)
             {
-                if (faucet.contentWindow != null && !ReferenceEquals(faucet.contentWindow, known.Window))
-                    throw new InvalidOperationException(
-                        "The faucet now has a foreign content window; leaving it alone.");
                 Current = known;
-                if (known.Window != null)
-                    faucet.SetContentWindow(known.Window);
                 return true;
             }
             known.Detach();
-            known.Window?.Destroy();
+            // Keep the old window if a failed return left panels in it for the next attachment to release.
+            if (known.HoldsForeignWindow)
+                return true;
+            if (known.Window != null)
+                DestroyWindow(known.Window);
+            windows.Remove(faucet);
             return false;
         }
 
         private static void CreateSession(GameItem faucet)
         {
-            if (faucet.contentWindow != null)
-                throw new InvalidOperationException(
-                    "The faucet already has a foreign content window; leaving it alone.");
             var session = new FaucetSession(faucet, Token);
             // Publish before restoration, because decoding invokes slot callbacks.
             Current = session;

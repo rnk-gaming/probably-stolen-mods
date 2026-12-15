@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.13.3
+Off the Books: Shopkeeping Suite 0.14.0
 RnK Gaming
 
 WHAT IT DOES
@@ -6,7 +6,7 @@ A set of aids for running your shop. Most of them only show things: coloured mar
 items, price arrows, tooltip lines, a notice of changes in standing, a ledger of the
 day's money and a window with four pages. Some give answers away: the appraisal value
 and the counterfeit check. Four aids change what happens in your game and are listed
-under WHAT IT CHANGES. Each aid has its own switch. The mod needs no other mod. It
+under WHAT IT CHANGES. Most aids have their own switch. The mod needs no other mod. It
 works with Scrapyard Expansion and Module Forge when they are installed.
 
 HOW TO USE IT
@@ -67,6 +67,10 @@ Wanted marks also show for a buyer outside the shop.
   The container's tooltip shows how many wanted items it holds.
 The game's own animal mark keeps its colour.
 
+A 3D Printer Chip on offer gets a cyan diamond in its bottom left corner when you
+already own the same chip. The tooltip states "You already own the same chip."
+Chips in 3D Printers and containers count too.
+
 Price arrows appear in the top right corner of goods, also outside the shop: green up
 means more expensive than usual, red down means cheaper than usual. One arrow starts at
 a change of 5%, two at 20%. Events from the game and from other mods count. The
@@ -79,6 +83,7 @@ Berry and expedition signs get no arrow.
 
 Tooltips can also show whether a buying customer wants your item, stolen goods with
 heat, contraband with its level, and, during an appraisal, the correct value.
+With Module Forge: the tooltip of an alarm module with an Alarm Transmitter shows which faction gets the reputation.
 The counterfeit check names the faults of injectors, cigarette packs and food stamps in
 tooltips, in the magnifier window and on the tablet. If the aid cannot recognise the
 game's counterfeit-check panels, the extra explanations in tooltips and headings do

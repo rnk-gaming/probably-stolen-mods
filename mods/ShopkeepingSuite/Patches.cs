@@ -68,7 +68,9 @@ namespace ShopkeepingSuite
 
             if ((target.Feature == "certificate_first" || target.Feature == "price_data"
                 || target.Feature == "counterfeit_check" || target.Feature == "appraisal_fill"
-                || target.Feature == "reputation_feed" || target.Feature == "standing_data"
+                || target.Feature == "reputation_feed" || target.Feature == "tooltip_transmitter"
+                || target.Feature == "chip_data"
+                || target.Feature == "standing_data"
                     || target.Feature == "service_names") && !method.IsPublic)
                 return target.Name + " visibility";
             if (method.ContainsGenericParameters)

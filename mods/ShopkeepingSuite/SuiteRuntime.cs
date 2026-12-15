@@ -105,6 +105,8 @@ namespace ShopkeepingSuite
         {
             Prices.Tooltip(builder, item);
             Counterfeit.Tooltip(builder, item);
+            TransmitterTooltip.Tooltip(builder, item);
+            ChipOwned.Tooltip(builder, item);
             try
             {
                 if (!Settings.On("enabled") || item == null || (!Settings.On("tooltip_wanted")
@@ -218,6 +220,7 @@ namespace ShopkeepingSuite
         {
             try
             {
+                ChipOwned.Changed();
                 if (!Settings.On("enabled"))
                     return;
                 StoreClient client = Settings.On("customer_data") ? Marks.Current() : null;
@@ -300,6 +303,7 @@ namespace ShopkeepingSuite
 
                 InspectionSearch.Poll();
                 WantedInside.Poll();
+                ChipOwned.Poll(now);
                 Marks.RefreshStep();
                 if (Settings.On("window") && SuiteWindow.IsShown())
                     SuiteWindow.Refresh();

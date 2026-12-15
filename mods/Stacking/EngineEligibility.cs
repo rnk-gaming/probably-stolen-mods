@@ -18,7 +18,7 @@ namespace Stacking
             var result = new Eligibility();
             try
             {
-                if (item.mayStackItemFunc != null || item.maxSlotAmountItemFunc != null)
+                if (StackCallbackOwners.HasCallbacks(item))
                     result.Reason = "an existing stack rule";
                 else if (item.isDebugMenu || item.isCombatBackpack)
                     result.Reason = "a debug item or combat backpack";

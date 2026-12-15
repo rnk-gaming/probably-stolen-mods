@@ -26,6 +26,11 @@ namespace StationEconomyCompat
         internal static void Fault(string where, Exception error) =>
             FaultGuard.Report(faulted, where, writeFault, error);
 
+        internal static void EventFault(string where, Exception error) =>
+            FaultGuard.Report(faulted, where, (key, failure) =>
+                Log("[Station Economy Compat] a fault in " + key + "." + Environment.NewLine + failure.ToString()),
+                error);
+
         internal static void Guard(string where, Action action) => FaultGuard.Run(where, action, fault);
 
         private static void PhoneFieldFallback(string member, Exception error)
@@ -55,6 +60,7 @@ namespace StationEconomyCompat
             FurnaceHopper.TryInstall();
             FundedShopFounding.TryInstall();
             BulkStackUse.TryInstall();
+            EventItemPatches.TryInstall();
             EnglishAdditions.TryInstall();
             EnglishNames.TryInstall();
             EnglishPreviews.TryInstall();
