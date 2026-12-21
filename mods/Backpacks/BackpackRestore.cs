@@ -12,6 +12,7 @@ namespace Backpacks
             {
                 if (item == null || !Supported(item.identifier))
                     return;
+                BackpackWindowLayout.Track(item.contentWindow?.child as MachineryPanelRow);
                 int[] current = Current(item);
                 if (current == null)
                     return;

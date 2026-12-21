@@ -5,7 +5,7 @@ namespace MachineUpgrades
 {
     public class MachineUpgradesMod : IMod
     {
-        internal const string Version = "3.5.1";
+        internal const string Version = "3.6.0";
         internal static bool Running;
         private static readonly Action<RichTextBuilder, GameItem> WriteTooltip = Upgrades.AddTooltip;
 
@@ -14,10 +14,11 @@ namespace MachineUpgrades
             Storage.Prefix = "[Machine Upgrades]";
             Storage.Guard("machine version", () => Storage.Log?.Invoke(Storage.Prefix + " v" + Version));
             TextTable.Start(manifest.ID, TextFault);
+            Incompatible.Log = BottlePrinterCreatedPatch.ReportConflict;
             // Mods it does not go together with: add one list line and two rows in en.csv.
             Incompatible.Register(manifest.ID, "[Machine Upgrades]", new IncompatibleMod[]
             {
-                // No confirmed conflicts yet.
+                new IncompatibleMod("better_bottle_printer", "better_bottle_printer"),
             }, NoteFault);
             Storage.Guard("machine settings", () => Upgrades.Configure(manifest.ID));
             OptionsMenu.Register(manifest.ID, TextTable.Early(TextKeys.OptionsTitle), Storage.Fault);
@@ -37,7 +38,7 @@ namespace MachineUpgrades
         {
             Incompatible.Enable();
             Running = true;
-            CompactedMaterial.NativeRepeat = () => Running && Upgrades.NativeSteps();
+            CompactedMaterial.NativeRepeat = RepeatNative;
             CompactedMaterial.Install("mod.rnk.machine-upgrades",
                 Upgrades.CanApplyCompacted, Upgrades.StackSteps, Upgrades.CompactedProgress);
             Storage.Guard("adding tooltip hook", () =>
@@ -45,6 +46,19 @@ namespace MachineUpgrades
                 ModHook.OnCreateTooltipLate -= AddTooltip;
                 ModHook.OnCreateTooltipLate += AddTooltip;
             });
+            ModHook.OnModAssetsLoaded -= BottlePrinterCreatedPatch.ModsLoaded;
+            ModHook.OnModAssetsLoaded += BottlePrinterCreatedPatch.ModsLoaded;
+        }
+
+        // The native loop queries the patched compactor gate after each use. At step
+        // nine that gate can now admit our recipe, which has its own repeat switch.
+        private static bool RepeatNative()
+        {
+            if (!Running || !Upgrades.NativeSteps())
+                return false;
+            GameItem target = CompactedMaterial.CurrentTarget;
+            return target?.identifier != Upgrades.BottlePrinter || !Upgrades.IsUpgradeable(target)
+                || BottlePrinterCreatedPatch.GameCanUpgrade(target) || Upgrades.StackSteps();
         }
 
         public void OnDisable()
@@ -53,6 +67,7 @@ namespace MachineUpgrades
             Running = false;
             CompactedMaterial.Uninstall();
             ModHook.OnCreateTooltipLate -= AddTooltip;
+            ModHook.OnModAssetsLoaded -= BottlePrinterCreatedPatch.ModsLoaded;
         }
 
         private static void AddTooltip(RichTextBuilder builder, GameItem item) =>

@@ -23,20 +23,50 @@ namespace MachineUpgrades
             { Deconstructor, new[] { new[] { 2, 6, 4 }, new[] { 3, 13, 8 } } },
             { Hydroponic, new[] { new[] { 4, 9, 6 } } },
             { ChemFinisher, new[] { new[] { 2, 6, 4 } } },
+            { AutoButcher, new[] { new[] { 0, 10, 10 } } },
+            { FeedDispenser, new[] { new[] { 0, 6, 4 } } },
+            { Recharger, new[] { new[] { 0, 4, 2 } } },
+            {
+                AmmoPress, new[]
+                {
+                    new[] { 1, 4, 4 }, new[] { 2, 4, 4 }, new[] { 3, 6, 4 }, new[] { 4, 6, 4 },
+                    new[] { 5, 6, 4 }, new[] { 6, 4, 4 }, new[] { 7, 8, 3 },
+                }
+            },
         };
 
         internal static void ApplyStorage(GameItem machine)
         {
-            if (!IsUpgradeable(machine) || !Grids.ContainsKey(machine.identifier))
+            if (machine?.identifier == BottlePrinter)
+            {
+                if (BottlePrinterCreatedPatch.Active && MachineHelper.GetBodyStorage(machine, 1)
+                    is GameGridInventory output)
+                {
+                    PrinterOutput.Grow(machine, output);
+                    if (BottlePrinterCreatedPatch.Available)
+                        PrinterPanel.Refresh(machine);
+                    output.Validate();
+                    machine.contentWindow?.Validate();
+                    machine.Validate();
+                }
                 return;
-            int level = Level(machine, Effect.Storage);
+            }
+            if (machine?.identifier == null || !Grids.TryGetValue(machine.identifier, out int[][] grids))
+                return;
+            // Saves need their rows even when a factory shape has disabled new upgrades.
+            Track track = FindDefinedTrack(machine.identifier, Effect.Storage);
+            if (track == null)
+                return;
+            int level = Math.Min(track.Max, Level(machine, track));
             if (level <= 0)
                 return;
-            foreach (int[] grid in Grids[machine.identifier])
+            foreach (int[] grid in grids)
             {
                 if (MachineHelper.GetBodyStorage(machine, grid[0]) is GameGridInventory inventory)
                 {
-                    inventory.SetShape(grid[1], Math.Min(MaxRows, grid[2] + level));
+                    int rows = Math.Min(MaxRows, grid[2] + level * track.RowsPerStep);
+                    inventory.SetShape(Math.Max(grid[1], inventory.inventoryShape?.width ?? 0),
+                        Math.Max(rows, inventory.inventoryShape?.height ?? 0));
                     inventory.Validate();
                 }
             }
@@ -44,7 +74,27 @@ namespace MachineUpgrades
             machine.Validate();
         }
 
-        // Like the Vending Machine, each Storage step raises nightly energy use by 1.
+        internal static void RestoreDecodedStorage(GameItem machine)
+        {
+            if (machine?.identifier == BottlePrinter)
+            {
+                if (BottlePrinterCreatedPatch.Active)
+                {
+                    ApplyStorage(machine);
+                    AttachPrinter(machine);
+                }
+                else if (MachineHelper.GetBodyStorage(machine, 1) is GameGridInventory output)
+                    PrinterOutput.Restore(machine, output);
+                return;
+            }
+            if (machine?.identifier == null || !Grids.ContainsKey(machine.identifier))
+                return;
+            // A refused factory cannot attach the callback that restores rows after the game's load handler.
+            Attach(machine);
+            ApplyStorage(machine);
+        }
+
+        // Only machines whose Storage steps affect power reach this routine.
         private static void ApplyBasePower(GameItem machine)
         {
             if (!machine.IsTag(BasePowerTag))
@@ -65,7 +115,17 @@ namespace MachineUpgrades
             attached.Add(machine, attachment);
         }
 
-        private static void OnMachineLoaded(GameItem item)
+        // The factory assigns both callbacks before the item receives its id. The game
+        // resets the output even for a drop that does not upgrade the printer.
+        internal static void AttachPrinter(GameItem machine)
+        {
+            if (machine == null || attached.TryGetValue(machine, out _))
+                return;
+            Attach(machine);
+            machine.onItemTargetThisFunc += (_, _) => OnMachineLoaded(machine);
+        }
+
+        internal static void OnMachineLoaded(GameItem item)
         {
             if (MachineUpgradesMod.Running)
                 PatchGuard.Run("restoring machine storage", item, RestoreStorage);

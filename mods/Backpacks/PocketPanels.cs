@@ -85,8 +85,13 @@ namespace Backpacks
         private static PixelElement Inner(MachineryPanel panel) =>
             panel == null ? null : panel.content is MachineryIntake intake ? intake.content : panel.content;
 
-        private static MachineryPanelRow Row(GameItem item) => item.contentWindow?.child as MachineryPanelRow
-            ?? throw new InvalidOperationException("Missing backpack panel row");
+        private static MachineryPanelRow Row(GameItem item)
+        {
+            var row = item.contentWindow?.child as MachineryPanelRow
+                ?? throw new InvalidOperationException("Missing backpack panel row");
+            BackpackWindowLayout.Track(row);
+            return row;
+        }
 
         private static int SlotCount(GraphNodeStorage root)
         {

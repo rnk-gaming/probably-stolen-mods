@@ -184,6 +184,8 @@ namespace Backpacks
             internal void Stack()
             {
                 int level = StorageRules.Clamp(Tag(Backpacks.StackTag), 0, 4);
+                if (!BackpackRules.ShowStackSize(level, On("backpack_stacking_enabled")))
+                    return;
                 var stackLater = new List<string>();
                 for (int n = level + 1; n < 4; n++)
                     stackLater.Add(Cost(BackpackRules.Materials, BackpackRules.Ingredients(n)));

@@ -1,4 +1,4 @@
-Off the Books: Storage Upgrades 1.8.1
+Off the Books: Storage Upgrades 1.9.0
 RnK Gaming
 
 WHAT IT DOES
@@ -24,9 +24,10 @@ the next step.
 - Red Imp Beer Case: drop an empty Red Imp Beer Case on another. It expands to three
   wide first (24x4), and the second row (24x8) comes with the sixth case. An expanded
   case shows how full it is, with the game's own pictures.
-- Fridge, Wine Rack, Aquaculture and Rat Cage expand further with Metal Ingots once
-  their own upgrades in the game are complete (Fridge chill zone 9x13 and freeze zone
-  7x13, Wine Rack 12x8, Aquaculture and Rat Cage 24x16). The Water Tank's capacity increases
+- Each Metal Ingot adds a column or a row to the AgeWell, from 6x4 to 12x16.
+- Fridge, Aquaculture and Rat Cage expand further with Metal Ingots once their own
+  upgrades in the game are complete (Fridge chill zone 9x13 and freeze zone 7x13,
+  Aquaculture and Rat Cage 24x16). The Water Tank's capacity increases
   from 12 to 48 million in six steps.
 - Scrap Compactor, Parts Organizer and Wire Spooler: each Metal Ingot adds one row,
   from 6x3 up to 6x12.

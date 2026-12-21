@@ -31,7 +31,18 @@ namespace Backpacks
                     StorageExpansionHelper.SetTabName(item, i, PageName(i));
         };
 
-        internal static void ExpandTabs(GameItem item, int count) => ShownContent.Run(item, () => AddTabs(item, count));
+        internal static void ExpandTabs(GameItem item, int count) => ShownContent.Run(item, () =>
+        {
+            try
+            {
+                AddTabs(item, count);
+            }
+            finally
+            {
+                // The game can replace the window child before validation throws.
+                BackpackWindowLayout.Track(item.contentWindow?.child as MachineryPanelRow);
+            }
+        });
 
         internal static bool Fits(MethodInfo method)
         {

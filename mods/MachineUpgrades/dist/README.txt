@@ -1,8 +1,8 @@
-Off the Books: Machine Upgrades 3.5.1
+Off the Books: Machine Upgrades 3.6.0
 RnK Gaming
 
 WHAT IT DOES
-You upgrade eleven machines by dragging materials onto a machine, as you upgrade the
+You upgrade twenty-one machines by dragging materials onto a machine, as you upgrade the
 game's Fridge. The available upgrades depend on the machine: storage, efficiency,
 performance, quality, or a special upgrade such as the Animal Cage's Reinforced Bars.
 Only the game's own materials are used. The mod needs no other mod.
@@ -25,9 +25,9 @@ supplies one piece per drop.
 THE UPGRADES
 The same material gives the same effect where possible:
 - Metal Ingot: Storage, +1 row per ingot, up to 12 rows. On machines with power, each
-  ingot also raises the nightly energy use by 1.
+  ingot also raises the nightly energy use by 1, except on the Ammo Reloading Press.
 - Electronic Parts (Common): Efficiency, +5% per step, 40 steps (200%).
-- Wire: Performance.
+- Wire: Performance on most machines.
 Efficiency does not reduce a machine's energy use below 1. Low Power Mode can still set
 the energy use to 0.
 In the lists below, 40 x 5% means 40 upgrade steps of 5% each.
@@ -35,7 +35,7 @@ In the lists below, 40 x 5% means 40 upgrade steps of 5% each.
 Furnace
 - Storage (Metal Ingot), 6 steps: Input and Output 9x6 -> 9x12.
 - Efficiency (Electronic Parts (Common)), 40 x 5%.
-- Quality (Advanced Flux Agent), 20 x 10%.
+- Quality (Flux Smelting Agent (Advanced)), 20 x 10%.
 - Batches (an empty Furnace), 5 steps: +1 batch per night each. A Turbo Booster runs
   all batches.
 
@@ -43,6 +43,13 @@ Furnace
 - Storage (Metal Ingot), 7 steps: Input 9x6 -> 9x12, Output 9x5 -> 9x12.
 - Efficiency, 40 x 5%. Performance (Wire), 20 x 5%.
 - Quality (Gun Parts), 25 x 4%.
+
+Bottle Printer
+- Capacity (Electronic Parts (Common)), 16 steps including the game's first 9.
+  The output expands from 6x4 at step 9 to 8x8 at step 15, with room for 4 Water Tanks.
+- Wine Bottle from step 4, 14 Energy. Jug of Water from step 6, 18 Energy.
+- Disposable Keycard (Blank) from step 8, 18 Energy. Water Tank at step 16, 420 Energy.
+- Printed bottles are no longer shabby.
 
 Recycler
 - Storage (Metal Ingot), 7 steps: Input and Output 7x5 -> 7x12.
@@ -96,9 +103,55 @@ Animal Cage
   would each cost one durability cost two in total. Upgrade steps and the carried part
   are saved.
 
-A Furnace or Desequencer used as an upgrade must be empty (an instruction note is fine)
-and have no Module Bay Expansion Kit. The upgrades it has from this mod are lost, and its
-value moves to the upgraded machine.
+Mirage Projector
+- Efficiency (Electronic Parts (Common)), 40 x 5%. Performance (Wire), 20 x 5%.
+- Quality (Glass Cullet), 20 x 5%.
+- Performance adds up to 25 to the shop's Attractiveness and Quality up to 50.
+  With two projectors, only one counts.
+
+DNA Manipulator
+- Efficiency (Electronic Parts (Common)), 40 x 5%. Performance (Wire), 20 x 10%.
+- Quality (Chemical Supplies (Common)), 20 x 2%.
+- Performance and Quality give half the listed bonuses. Quality adds up to 20
+  percentage points to the chance of success, starting with the next operation.
+
+Alarm System
+- Performance (Wire), 40 x 1%. Each step adds 1 to the Theft Prevention Rate.
+
+Ammo Reloading Press
+- Storage (Metal Ingot), 8 steps. Projectiles, gunpowder and cleaning input expand
+  from 4x4 to 4x12. Casings, primers and output expand from 6x4 to 6x12.
+  Cleaning output expands from 8x3 to 8x11.
+- Use the press's own upgrades for speed and energy use.
+
+Auto Butcher
+- Storage (Metal Ingot), 2 steps. The output tray expands from 10x10 to 10x12.
+
+Livestock Feed Dispenser
+- Storage (Metal Ingot), 8 steps. The container expands from 6x4 to 6x12.
+
+Recharger
+- Storage (an empty Recharger), 3 steps. Each step adds two rows, from 4x2 to 4x8,
+  with room for 4 to 16 batteries. The picture shows up to four batteries.
+- Charging (PowerBloc), 3 steps. Each step adds 2 to the charge each battery gets
+  a night, on top of the usual 3 or 6.
+
+PowerBloc
+- Output, 5 steps. Drop one cell for each step, in this order. Empty and full cells work.
+  Steps 1 and 2: Energy Cell, +1 charge a night each.
+  Steps 3 and 4: Energy Cell (Mk. II), +1 charge a night each.
+  Step 5: Self Charging Energy Cell, +4 charge a night.
+  Each battery or rechargeable machine beside a fully upgraded PowerBloc gets 10
+  or 12 charge a night, up from 2 or 4.
+
+AgeWell
+- Cycles (an empty AgeWell), 3 steps. Each step adds one more run a night.
+
+A Furnace, Desequencer or AgeWell used for an upgrade must be empty and have no
+Module Bay Expansion Kit. A Recharger used for an upgrade must be empty.
+An instruction note can stay inside.
+When you use a machine for an upgrade, including a PowerBloc, you lose its upgrades.
+The value of the machine you used moves to the machine you upgraded.
 
 SETTINGS
 All settings are in the Mods list and in Options, under Off the Books: Machine Upgrades.
@@ -110,6 +163,8 @@ All settings are in the Mods list and in Options, under Off the Books: Machine U
 - "Animal Cage: Reinforced Bars": switched on by default. Switched off, the cage has
   its usual wear and cannot be upgraded. Steps already made stay saved and work again
   when the setting is switched on.
+- Each extra Bottle Printer button has its own setting, switched on by default.
+  Reopen the printer window to see the change.
 
 WHAT IT CHANGES
 - Upgrade levels are stored on the machine in your save.
@@ -118,7 +173,7 @@ WHAT IT CHANGES
 
 BEFORE YOU REMOVE THIS MOD
 Empty upgraded machines first. Without the mod the storage returns to its usual size,
-and items in the extra rows can be lost.
+and items in the extra rows and columns can be lost.
 The Recycler's Input and Output return to 7x5. The Deconstructor's Input returns to
 6x4 and its Output to 13x8.
 A machine keeps the higher energy use of its Storage upgrade (one per level) after
@@ -127,6 +182,8 @@ An Animal Cage returns to its usual nightly wear. Its saved Reinforced Bars step
 remain on the cage and work again if the mod is put back.
 
 OTHER MODS
+- While Better Bottle Printer runs, Machine Upgrades keeps your saved Bottle Printer
+  steps and output contents. Better Bottle Printer controls new upgrades and printing.
 - Probably a Farm Story: the Furnace's extra batches also apply to Ironfruit smelting.
 
 WHEN SOMETHING SEEMS WRONG
