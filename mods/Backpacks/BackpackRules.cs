@@ -76,6 +76,8 @@ namespace Backpacks
         internal static int Choose(bool rows, bool width, bool tabs,
             bool stacking) => rows ? 1 : width ? 4 : tabs ? 2 : stacking ? 3 : 0;
 
+        internal static bool ShowStackSize(int level, bool stackingEnabled) => stackingEnabled || level > 0;
+
         // Every caller gets an independent recipe, including the mod and its tests.
         internal static int[] Ingredients(int level) =>
             level >= 0 && level < Recipes.Length ? (int[])Recipes[level].Clone() : null;

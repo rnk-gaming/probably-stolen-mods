@@ -5,6 +5,8 @@ namespace MachineUpgrades
 {
     internal static partial class Upgrades
     {
+        private const string MaxEnergyTag = "power_source_item_max_energy";
+        private const string EnergyValuePercentTag = "POWER_SOURCE_ITEM_VALUE_PERCENT_INT";
         private static ConfigEntry<bool> stackSteps;
         private static ConfigEntry<bool> nativeSteps;
         internal static Func<bool> StackSteps = () => stackSteps == null || stackSteps.Value;
@@ -23,18 +25,27 @@ namespace MachineUpgrades
             nativeSteps = ModConfig.For(id).Define("native_compacted_steps", true, TextTable.Early(TextKeys.Section),
                 TextTable.Later(TextKeys.NativeSteps), TextTable.Later(TextKeys.NativeStepsTip));
             CageWear.Configure(id);
+            foreach (BottlePrint recipe in BottlePrint.Recipes)
+                recipe.Configure(id);
         }
 
         internal static bool IsUpgradeable(GameItem item) =>
             item?.identifier != null && Machines.ContainsKey(item.identifier)
-            && (item.identifier != Recycler || RecyclerCreatedStorageRestorePatch.Available)
-            && (item.identifier != Deconstructor || DeconstructorCreatedStorageRestorePatch.Available);
+            && (OptionsFor(item.identifier).Available?.Invoke() ?? true);
 
         internal static Track FindTrack(GameItem machine, Effect effect)
         {
             if (!IsUpgradeable(machine))
                 return null;
-            foreach (Track track in Machines[machine.identifier])
+            Track track = FindDefinedTrack(machine.identifier, effect);
+            return track?.Available == true ? track : null;
+        }
+
+        private static Track FindDefinedTrack(string id, Effect effect)
+        {
+            if (!Machines.TryGetValue(id, out Track[] tracks))
+                return null;
+            foreach (Track track in tracks)
                 if (track.Effect == effect)
                     return track;
             return null;
@@ -50,6 +61,14 @@ namespace MachineUpgrades
             Track first = null;
             foreach (Track track in Machines[machine.identifier])
             {
+                if (!track.Available)
+                    continue;
+                if (track.Tiers != null)
+                {
+                    if (track.NextTier(Level(machine, track))?.Material == material)
+                        return track;
+                    continue;
+                }
                 if (track.Material != material)
                     continue;
                 if (first == null)
@@ -113,7 +132,8 @@ namespace MachineUpgrades
             int total = 0;
             if (IsUpgradeable(target))
                 foreach (Track track in Machines[target.identifier])
-                    total += Level(target, track);
+                    if (track.Available)
+                        total += Level(target, track);
             return new[] { total };
         }
 
@@ -124,6 +144,10 @@ namespace MachineUpgrades
             Track track = FindMaterialTrack(material, target);
             if (track == null || Level(target, track) >= track.Max)
                 return false;
+            if (track.Effect == Effect.Capacity && (BottlePrinterCreatedPatch.NativeCount(target) < 9
+                || BottlePrinterCreatedPatch.GameCanUpgrade(target)
+                || PrinterStep(target) >= PrinterLimit))
+                return false;
             if (track.Effect == Effect.ReinforcedBars
                 && (!CageWear.Active || Storage.Read(source, "CURRENT_USE_COUNT_INT") < 1))
                 return false;
@@ -133,9 +157,24 @@ namespace MachineUpgrades
                 return false;
             if (InIntegratedFarm(target))
                 return false;
-            if (track.UsesDonorMachine && !IsSpareMachine(source))
+            if (track.Material == target.identifier && !IsSpareMachine(source))
                 return false;
             return true;
+        }
+
+        internal const int PrinterLimit = 16;
+
+        // A save from another printer mod can already have more than nine native steps.
+        internal static int PrinterStep(GameItem printer)
+        {
+            int native = StorageRules.Clamp(BottlePrinterCreatedPatch.NativeCount(printer), 0, PrinterLimit);
+            return Math.Min(PrinterLimit, native + SavedPrinterSteps(printer));
+        }
+
+        internal static int SavedPrinterSteps(GameItem printer)
+        {
+            Track track = Machines[BottlePrinter][0];
+            return Math.Min(track.Max, Level(printer, track));
         }
 
         internal static bool CanApplySafely(GameItem source, GameItem target)
@@ -163,18 +202,20 @@ namespace MachineUpgrades
             {
                 Storage.Write(target, track.Tag, level);
                 stored = true;
-                target.unitValue += source.unitValue;
-                if (track.Effect == Effect.Storage)
+                target.unitValue += MaterialValue(source, track);
+                bool keepGameStats = OptionsFor(target.identifier).KeepGameStats;
+                if (track.Effect is Effect.Storage or Effect.Capacity)
                 {
                     ApplyStorage(target);
-                    if (HasPower(target))
+                    if (!keepGameStats && HasPower(target))
                         ApplyBasePower(target);
                 }
-                Update(target);
+                if (!keepGameStats)
+                    Update(target);
             }
             catch (Exception error)
             {
-                if (track.Effect == Effect.Storage && stored)
+                if (stored && track.Effect is Effect.Storage or Effect.Capacity)
                     // A grid may already have grown. Keep its saved level and pay;
                     // never shrink a live inventory after validation fails.
                     Storage.Fault("machine storage refresh", error);
@@ -188,6 +229,18 @@ namespace MachineUpgrades
 
             Material.UseOne(source);
             Storage.Guard("machine upgrade sound", Sound);
+        }
+
+        private static long MaterialValue(GameItem source, Track track)
+        {
+            long value = source.unitValue;
+            if (!track.FullChargeValue)
+                return value;
+            // The game's battery value uses current energy. PowerBloc upgrades count the cell at capacity.
+            long energy = source.GetTagReadonly(MaxEnergyTag).GetInt();
+            if (source.IsTag(EnergyValuePercentTag))
+                energy = energy * source.GetTagReadonly(EnergyValuePercentTag).GetInt() / 100;
+            return value + source.unitBaseValue + energy;
         }
 
         internal static bool ApplyStep(GameItem source, GameItem target) =>

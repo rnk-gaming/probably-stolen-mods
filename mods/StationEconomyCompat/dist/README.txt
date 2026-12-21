@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.10.0
+Off the Books: Station Economy Compatibility 2.10.1
 RnK Gaming
 
 WHAT IT DOES
@@ -23,8 +23,9 @@ The fixes:
 7. A stack of Wire, 3D Printing Filament or Metal Screws fills its spool or box as far
    as there is room in one drop, and is used for the upgrade steps of a machine or
    backpack that the stack covers.
-
-8. An event takes one item from a stack for each item it asks for or takes from the shop.
+8. Station Economy's buyers take compacted materials (Compacted Scrap Metal, Compacted
+   Junk, a Screw Box, a Wire Spool, a Filament Spool, an Electronic Parts Tray), at the
+   market price of the loose material.
 
 HOW TO USE IT
 Each part works by itself when its setting is switched on. Phone setting changes

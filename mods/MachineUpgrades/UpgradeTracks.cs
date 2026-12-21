@@ -1,8 +1,29 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MachineUpgrades
 {
-    internal enum Effect { Storage, Efficiency, Quality, Performance, Batches, Output, ReinforcedBars }
+    internal enum Effect
+    {
+        Storage, Efficiency, Quality, Performance, Batches, Output, ReinforcedBars, Charging, Cycles, Capacity
+    }
+
+    internal sealed class TrackTier
+    {
+        internal readonly string Material;
+        internal readonly string MaterialName;
+        internal readonly int Steps;
+        internal readonly int PerStep;
+
+        internal TrackTier(string material, string materialName, int steps, int perStep)
+        {
+            Material = material;
+            MaterialName = materialName;
+            Steps = steps;
+            PerStep = perStep;
+        }
+    }
 
     internal sealed class Track
     {
@@ -11,27 +32,67 @@ namespace MachineUpgrades
         internal readonly string MaterialName;
         internal readonly int Max;
         internal readonly int PerStep;
+        private readonly Func<bool> availability;
+        internal readonly TrackTier[] Tiers;
+        internal readonly bool FullChargeValue;
         internal string Tag { get; }
 
-        internal Track(Effect effect, string material, string materialName, int max, int perStep = 0)
+        internal Track(Effect effect, string material, string materialName, int max, int perStep = 0,
+            Func<bool> availability = null)
         {
             Effect = effect;
             Material = material;
             MaterialName = materialName;
             Max = max;
             PerStep = perStep;
+            this.availability = availability;
             // Levels are item tags, so they travel with the save. Build their keys once.
             Tag = "MACHINE_UPGRADES_" + effect.ToString().ToUpperInvariant() + "_INT";
         }
 
-        // Batches and Output consume an empty copy of the machine itself.
-        internal bool UsesDonorMachine => Effect == Effect.Batches || Effect == Effect.Output;
+        internal int RowsPerStep => PerStep == 0 ? 1 : PerStep;
+        internal bool Available => availability?.Invoke() ?? true;
+
+        internal Track(Effect effect, bool fullChargeValue, params TrackTier[] tiers)
+            : this(effect, null, null, tiers.Sum(tier => tier.Steps))
+        {
+            Tiers = tiers;
+            FullChargeValue = fullChargeValue;
+        }
+
+        internal TrackTier NextTier(int level)
+        {
+            foreach (TrackTier tier in Tiers)
+            {
+                if (level < tier.Steps)
+                    return tier;
+                level -= tier.Steps;
+            }
+            return null;
+        }
+
+        internal int BonusAt(int level)
+        {
+            if (Tiers == null)
+                return Math.Min(level, Max) * PerStep;
+            int bonus = 0;
+            foreach (TrackTier tier in Tiers)
+            {
+                int steps = Math.Min(level, tier.Steps);
+                bonus += steps * tier.PerStep;
+                level -= steps;
+                if (level == 0)
+                    break;
+            }
+            return bonus;
+        }
     }
 
     internal static partial class Upgrades
     {
         internal const string Furnace = "furnace";
         internal const string Printer = "printer";
+        internal const string BottlePrinter = "bottle_printer";
         internal const string Recycler = "recycler";
         internal const string Deconstructor = "deconstructor";
         internal const string Hydroponic = "hydroponic";
@@ -41,6 +102,15 @@ namespace MachineUpgrades
         internal const string Desequencer = "desequencer";
         internal const string ChemFinisher = "chem_finisher";
         internal const string Cage = "animal_cage";
+        internal const string AmmoPress = "ammo_press";
+        internal const string AutoButcher = "auto_butcher";
+        internal const string FeedDispenser = "livestock_feed_dispenser";
+        internal const string Projector = "mirage_projector";
+        internal const string Dna = "plant_dna_manipulator";
+        internal const string Alarm = "security_alarm";
+        internal const string Recharger = "recharger";
+        internal const string PowerBloc = "powerblock";
+        internal const string AgeWell = "wine_rack";
         // Matched by identifier only, with no reference to the other mod's assembly.
         internal const string IntegratedFarm = "agri_integrated_farm";
 
@@ -54,10 +124,48 @@ namespace MachineUpgrades
         private const string WaterFilterName = "item_water_filter_name";
 
         private static Track Efficiency40() => new Track(Effect.Efficiency, Electronic, ElectronicName, 40, 5);
+        private static Track Performance(int max = 20, int step = 5) =>
+            new Track(Effect.Performance, Wire, WireName, max, step);
+        private static Track GlassQuality() =>
+            new Track(Effect.Quality, "glass_cullet", "item_glass_cullet_name", 20, 5);
 
-        // Storage: each Metal Ingot adds one row, ending at 12 rows on every grid.
+        // Each Metal Ingot adds one row to each grid that has fewer than twelve rows.
         internal static readonly Dictionary<string, Track[]> Machines = new Dictionary<string, Track[]>
         {
+            { BottlePrinter, new[] { new Track(Effect.Capacity, Electronic, ElectronicName, 7) } },
+            { Projector, new[] { Efficiency40(), Performance(), GlassQuality() } },
+            {
+                Dna, new[]
+                {
+                    Efficiency40(),
+                    Performance(step: 10),
+                    new Track(Effect.Quality, "common_chemical", "item_common_chemical_name", 20, 2),
+                }
+            },
+            { Alarm, new[] { Performance(40, 1) } },
+            {
+                Recharger, new[]
+                {
+                    new Track(Effect.Storage, Recharger, "item_recharger_name", 3, 2),
+                    new Track(Effect.Charging, PowerBloc, "item_powerblock_name", 3, 2,
+                        () => RechargerCreatedStorageRestorePatch.ChargingAvailable),
+                }
+            },
+            {
+                PowerBloc, new[]
+                {
+                    new Track(Effect.Output, fullChargeValue: true,
+                        new TrackTier("energy_credit", "item_energy_credit_name", 2, 1),
+                        new TrackTier("energy_credit_ext", "item_energy_credit_ext_name", 2, 1),
+                        new TrackTier("energy_credit_breeder", "item_energy_credit_breeder_name", 1, 4)),
+                }
+            },
+            {
+                AgeWell, new[] { new Track(Effect.Cycles, AgeWell, "item_age_well_name", 3, 1) }
+            },
+            { AutoButcher, new[] { new Track(Effect.Storage, Ingot, IngotName, 2) } },
+            { FeedDispenser, new[] { new Track(Effect.Storage, Ingot, IngotName, 8) } },
+            { AmmoPress, new[] { new Track(Effect.Storage, Ingot, IngotName, 8) } },
             {
                 Cage, new[]
                 {
@@ -78,7 +186,7 @@ namespace MachineUpgrades
                 {
                     new Track(Effect.Storage, Ingot, IngotName, 7),
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    Performance(),
                     new Track(Effect.Quality, "gun_part", "item_gun_part_name", 25, 4),
                 }
             },
@@ -87,8 +195,8 @@ namespace MachineUpgrades
                 {
                     new Track(Effect.Storage, Ingot, IngotName, 7),
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 8, 25),
-                    new Track(Effect.Quality, "glass_cullet", "item_glass_cullet_name", 20, 5),
+                    Performance(8, 25),
+                    GlassQuality(),
                 }
             },
             {
@@ -96,7 +204,7 @@ namespace MachineUpgrades
                 {
                     new Track(Effect.Storage, Ingot, IngotName, 8),
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    Performance(),
                     new Track(Effect.Quality, "module_extractor", "item_module_extractor_name", 20, 10),
                 }
             },
@@ -106,7 +214,7 @@ namespace MachineUpgrades
                 {
                     new Track(Effect.Storage, Ingot, IngotName, 6),
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 10),
+                    Performance(step: 10),
                     new Track(Effect.Quality, "common_chemical", "item_common_chemical_name", 40, 5),
                 }
             },
@@ -115,7 +223,7 @@ namespace MachineUpgrades
                 MoistureFarm, new[]
                 {
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    Performance(),
                     new Track(Effect.Quality, WaterFilter, WaterFilterName, 150, 1),
                 }
             },
@@ -124,7 +232,7 @@ namespace MachineUpgrades
                 WaterPurifier, new[]
                 {
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    Performance(),
                     new Track(Effect.Quality, WaterFilter, WaterFilterName, 200, 1),
                 }
             },
@@ -132,14 +240,14 @@ namespace MachineUpgrades
                 Evaporator, new[]
                 {
                     Efficiency40(),
-                    new Track(Effect.Performance, Wire, WireName, 20, 5),
+                    Performance(),
                 }
             },
             {
                 // The game does not use Quality on the Desequencer.
                 Desequencer, new[]
                 {
-                    new Track(Effect.Efficiency, "powerblock", "item_powerblock_name", 8, 25),
+                    new Track(Effect.Efficiency, PowerBloc, "item_powerblock_name", 8, 25),
                     new Track(Effect.Performance, "module_extractor", "item_module_extractor_name", 8, 25),
                     new Track(Effect.Output, Desequencer, "item_desequencer_name", 3),
                 }

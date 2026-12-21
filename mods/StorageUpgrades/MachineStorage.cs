@@ -16,7 +16,7 @@ namespace StorageUpgrades
         internal static readonly Dictionary<string, int[][]> Machines = new Dictionary<string, int[][]>
         {
             { "fridge", new[] { new[] { 5, 9, 9, 13 }, new[] { 3, 9, 7, 13 } } },
-            { "wine_rack", new[] { new[] { 6, 4, 12, 8 } } },
+            { "wine_rack", new[] { new[] { 6, 4, 12, 16 } } },
             { "ras", new[] { new[] { 12, 8, 24, 16 } } },
             { "animal_cage", new[] { new[] { 10, 8, 24, 16 } } },
             { "scrap_compactor", new[] { new[] { 6, 3, 6, 12 } } },

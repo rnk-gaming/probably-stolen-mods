@@ -5,7 +5,7 @@ namespace MachineUpgrades
         // Powered machines carry this tag; the Chem Finisher has no energy draw.
         internal static bool HasPower(GameItem machine) => machine != null && machine.IsTag("machinery");
 
-        // The module bay is body storage 1 on every powered machine. Run the same
+        // The module bay is body storage 1 on machines with stat upgrades. Run the same
         // sequence as the game when a module is added or removed.
         internal static void RecomputeStats(GameItem machine)
         {
@@ -49,7 +49,7 @@ namespace MachineUpgrades
         // Low Power Mode sets 0 through a different path and remains unaffected.
         internal static void ClampPower(GameItem machine)
         {
-            if (!IsUpgradeable(machine) || !HasPower(machine))
+            if (!IsUpgradeable(machine) || !HasPower(machine) || OptionsFor(machine.identifier).KeepGameStats)
                 return;
             if (machine.GetTagReadonly("machinery_drawn_power").GetInt() < 1)
                 machine.ModifyTag("machinery_drawn_power", tag => tag.Enable().SetInt(1));

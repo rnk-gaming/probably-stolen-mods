@@ -127,7 +127,10 @@ namespace Backpacks
                 // the window. Keep the saved capacity and count that drop.
                 if (windowChanged || (panelsBefore != null ? Pockets.Changed(target,
                     panelsBefore) : plan.Slots == null && plan.Kind != 3 && Grew(target, windowBefore)))
+                {
+                    BackpackWindowLayout.Track(target.contentWindow?.child as MachineryPanelRow);
                     Storage.Fault("validating a grown backpack window", error);
+                }
                 else
                 {
                     RestoreTags(target, plan.Keys, before);

@@ -8,6 +8,7 @@ namespace MachineUpgrades
     {
         internal const string Health = "CAGE_HEALTH_TAG", Maximum = "CAGE_MAX_HEALTH_TAG";
         internal const string Remainder = "MACHINE_UPGRADES_CAGE_WEAR_THIRDS_INT";
+        private const string CageName = "husbandry_cage_name";
         private static ConfigEntry<bool> reinforcedBars;
         internal static Func<bool> Enabled = () => reinforcedBars == null || reinforcedBars.Value;
         internal static bool Available;
@@ -20,10 +21,10 @@ namespace MachineUpgrades
                 TextTable.Early(TextKeys.Section), SettingLabel, SettingTip);
 
         private static string SettingLabel() =>
-            TextTable.Get(TextKeys.CageBars, Upgrades.MaterialName("item_animal_cage_name"));
+            TextTable.Get(TextKeys.CageBars, Upgrades.MechanicName(CageName));
 
         private static string SettingTip() => TextTable.Get(TextKeys.CageBarsTip,
-            Upgrades.MaterialName("item_animal_cage_name"), Upgrades.MaterialName("item_module_extractor_name"));
+            Upgrades.MechanicName(CageName), Upgrades.MaterialName("item_module_extractor_name"));
 
         internal static void Attach(GameItem cage)
         {

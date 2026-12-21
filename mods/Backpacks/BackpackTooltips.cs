@@ -45,6 +45,8 @@ namespace Backpacks
                     tabs + 1, BackpackRules.MaxTabs(id) + 1,
                     material == null ? TextTable.Get(TextKeys.TooltipLimit)
                     : TextTable.Get(TextKeys.TooltipNextProgress, Name(material), 0, 1))));
+                if (!BackpackRules.ShowStackSize(level, Switch("backpack_stacking_enabled")))
+                    return;
                 int[] recipe = BackpackRules.Ingredients(level), progress = Progress(item);
                 string needs = UpgradeProgress.Describe(BackpackRules.Materials, recipe, progress);
                 Storage.Line(builder, Disabled("backpack_stacking_enabled", TextTable.Get(TextKeys.TooltipStack,

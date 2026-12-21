@@ -1,18 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 
 namespace MachineUpgrades
 {
     // Priority.Last makes our wrapper outermost, so other mods' cycle wrappers run
     // once per batch too. Factory results do not have their identifiers yet.
-    [HarmonyPatch(typeof(MachineFurnace), nameof(MachineFurnace.Furnace))]
+    [HarmonyPatch(typeof(MachineFurnace), nameof(MachineFurnace.Furnace), new Type[0])]
     [HarmonyPriority(Priority.Last)]
     internal static class FurnaceCreatedUpgradePatch
     {
-        private static readonly Action<GameItem> Prepare = PrepareFurnace;
+        internal static bool Available = true;
+        internal static Func<MethodInfo> FindFactory = () =>
+            AccessTools.DeclaredMethod(typeof(MachineFurnace), nameof(MachineFurnace.Furnace), Type.EmptyTypes);
+        private static readonly Action<GameItem> Attach = PrepareFurnace;
 
-        private static void Postfix(GameItem __result) => PatchGuard.Run("preparing furnace", __result, Prepare);
+        private static bool Prepare() => Available = MachineFactoryShape.Prepare(
+            typeof(MachineFurnace), FindFactory, nameof(MachineFurnace.Furnace), Upgrades.Furnace);
+
+        private static void Postfix(GameItem __result) => PatchGuard.Run("preparing furnace", __result, Attach);
 
         private static void PrepareFurnace(GameItem item)
         {
@@ -21,28 +28,46 @@ namespace MachineUpgrades
         }
     }
 
-    [HarmonyPatch(typeof(MachinePrinter), nameof(MachinePrinter.Printer))]
+    [HarmonyPatch(typeof(MachinePrinter), nameof(MachinePrinter.Printer), new Type[0])]
     internal static class PrinterCreatedStorageRestorePatch
     {
+        internal static bool Available = true;
+        internal static Func<MethodInfo> FindFactory = () =>
+            AccessTools.DeclaredMethod(typeof(MachinePrinter), nameof(MachinePrinter.Printer), Type.EmptyTypes);
         private static readonly Action<GameItem> Attach = Upgrades.Attach;
+
+        private static bool Prepare() => Available = MachineFactoryShape.Prepare(
+            typeof(MachinePrinter), FindFactory, nameof(MachinePrinter.Printer), Upgrades.Printer);
 
         private static void Postfix(GameItem __result) => PatchGuard.Run("preparing printer", __result, Attach);
     }
 
     // The Old Hydroponic System uses the same factory.
-    [HarmonyPatch(typeof(MachineHydroponic), nameof(MachineHydroponic.Hydroponic))]
+    [HarmonyPatch(typeof(MachineHydroponic), nameof(MachineHydroponic.Hydroponic), new Type[0])]
     internal static class HydroponicCreatedStorageRestorePatch
     {
+        internal static bool Available = true;
+        internal static Func<MethodInfo> FindFactory = () => AccessTools.DeclaredMethod(
+            typeof(MachineHydroponic), nameof(MachineHydroponic.Hydroponic), Type.EmptyTypes);
         private static readonly Action<GameItem> Attach = Upgrades.Attach;
+
+        private static bool Prepare() => Available = MachineFactoryShape.Prepare(
+            typeof(MachineHydroponic), FindFactory, nameof(MachineHydroponic.Hydroponic), Upgrades.Hydroponic);
 
         private static void Postfix(GameItem __result) =>
             PatchGuard.Run("preparing hydroponic system", __result, Attach);
     }
 
-    [HarmonyPatch(typeof(MachineChemFinisher), nameof(MachineChemFinisher.ChemFinisher))]
+    [HarmonyPatch(typeof(MachineChemFinisher), nameof(MachineChemFinisher.ChemFinisher), new Type[0])]
     internal static class ChemFinisherCreatedStorageRestorePatch
     {
+        internal static bool Available = true;
+        internal static Func<MethodInfo> FindFactory = () => AccessTools.DeclaredMethod(
+            typeof(MachineChemFinisher), nameof(MachineChemFinisher.ChemFinisher), Type.EmptyTypes);
         private static readonly Action<GameItem> Attach = Upgrades.Attach;
+
+        private static bool Prepare() => Available = MachineFactoryShape.Prepare(
+            typeof(MachineChemFinisher), FindFactory, nameof(MachineChemFinisher.ChemFinisher), Upgrades.ChemFinisher);
 
         private static void Postfix(GameItem __result) => PatchGuard.Run("preparing chem finisher", __result, Attach);
     }
