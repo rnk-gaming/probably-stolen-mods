@@ -74,6 +74,8 @@ tooltip_use,"Using it uses one item. A machine takes items one by one while it a
 tooltip_requests,"Split stacks before requests or barters."
 tooltip_barters,"Split stacks before barters."
 tooltip_requests_only,"Split stacks before requests."
+save_waiting_for_upgrade,"Waiting for the upgrade to use the dropped item."
+save_waiting_for_materials,"Waiting to record compacted materials that have no room."
 category_ACCESS_CARD,"Stack limit: keycards"
 category_AMMUNITION,"Stack limit: ammunition"
 category_MEDICAL,"Stack limit: medical items"

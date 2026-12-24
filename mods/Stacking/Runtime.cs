@@ -39,7 +39,10 @@ namespace Stacking
                 UpgradeDropTargets.Install();
                 BackpackUpgrade.Install();
                 PackedMaterials.TryInstall();
+                if (Mode == StackMode.Own || PackedMaterials.Installed)
+                    MiddaySave.Install();
                 Bridge.InstallPackedUsable();
+                Bridge.InstallGourds();
                 if (Mode != StackMode.Blocked)
                 {
                     SplitLook.TryInstall();
@@ -52,6 +55,11 @@ namespace Stacking
                 VarietyGuard.TryInstall();
                 RequestGuard.TryInstall();
                 BarterGuard.TryInstall();
+                if (Mode != StackMode.Blocked)
+                {
+                    KeycardAbsorption.TryInstall();
+                    UnitSites.TryInstall();
+                }
                 Bridge.Report("mode", Mode == StackMode.Own
                     ? "using Stacking's own engine. ItemStacks must be switched off."
                     : Mode == StackMode.Economy

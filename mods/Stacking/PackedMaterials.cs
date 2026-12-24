@@ -17,6 +17,7 @@ namespace Stacking
         [ThreadStatic] private static PackChange current;
         private static readonly List<HeldPack> held = new List<HeldPack>();
         private static bool returning;
+        private static Func<GameItem, GameItem, bool> canMerge;
         internal static bool Extracting => extractionDepth > 0;
 
         private sealed class HeldPack
@@ -29,6 +30,8 @@ namespace Stacking
         {
             internal int ExtractionDepth;
             internal GameItem Original, Changed;
+            internal GameItem Destination, ChangedDestination;
+            internal bool Separated;
             internal PackChange Outer;
         }
 
@@ -37,7 +40,8 @@ namespace Stacking
             if (item == null)
                 return false;
             for (PackChange change = current; change != null; change = change.Outer)
-                if (ReferenceEquals(item, change.Original) || ReferenceEquals(item, change.Changed))
+                if (ReferenceEquals(item, change.Original) || ReferenceEquals(item, change.Changed)
+                    || ReferenceEquals(item, change.Destination) || ReferenceEquals(item, change.ChangedDestination))
                     return true;
             return false;
         }
@@ -140,7 +144,7 @@ namespace Stacking
                 current = __state;
                 if (pack.unitCount > 1)
                 {
-                    GameItem single = Separate(pack, __originalMethod.Name == "ConsumeUnit");
+                    GameItem single = Separate(pack, __originalMethod.Name == "ConsumeUnit", ref __state.Separated);
                     if (single == null)
                         return false;
                     __args[index] = single;
@@ -157,6 +161,52 @@ namespace Stacking
             }
         }
 
+        private static bool MergePrefix(ref GameItem __0, ref GameItem __1, out PackChange __state)
+        {
+            __state = null;
+            if (!Installed || __0 == null || __1 == null || (__0.unitCount <= 1 && __1.unitCount <= 1))
+                return true;
+
+            // Use the game's ownership, kind and capacity questions before moving either pack.
+            if (!canMerge(__0, __1))
+                return false;
+
+            try
+            {
+                if (Busy(__0) || Busy(__1))
+                    return false;
+                __state = new PackChange
+                {
+                    ExtractionDepth = extractionDepth,
+                    Outer = current,
+                    Original = __0,
+                    Destination = __1
+                };
+                current = __state;
+                if (!SplitMergePack(ref __0, ref __state.Changed, ref __state.Separated)
+                    || !SplitMergePack(ref __1, ref __state.ChangedDestination, ref __state.Separated))
+                    return false;
+                TargetFrames.ChangedSource(__state.Original, __0);
+                return true;
+            }
+            catch (Exception error)
+            {
+                bool separated = __state?.Separated == true;
+                Bridge.Fault("separating compacted materials for a merge", error, separated,
+                    separated ? "Merge stopped and placed materials retained." : null);
+                return !separated;
+            }
+        }
+
+        private static bool SplitMergePack(ref GameItem pack, ref GameItem changed, ref bool separated)
+        {
+            changed = pack.unitCount > 1 ? Separate(pack, false, ref separated) : pack;
+            if (changed == null)
+                return false;
+            pack = changed;
+            return true;
+        }
+
         // A void finalizer restores nested state and leaves the game's exception intact.
         private static void ChangeFinalizer(PackChange __state)
         {
@@ -168,7 +218,7 @@ namespace Stacking
                 RememberHeld();
         }
 
-        private static GameItem Separate(GameItem stack, bool consume)
+        private static GameItem Separate(GameItem stack, bool consume, ref bool separated)
         {
             int count = stack.unitCount;
             var before = new UnitState(stack, true);
@@ -201,8 +251,10 @@ namespace Stacking
                 placing = outer;
                 // Placement is non-destructive. No room means no change, with the
                 // untouched unit returned rather than discarded by the shop spill.
-                if (single == null || ReferenceEquals(single, stack)
-                    || (single.parentInventory == null && !IsHeld(single)))
+                if (single != null && !ReferenceEquals(single, stack)
+                    && (single.parentInventory != null || IsHeld(single)))
+                    separated = true;
+                else
                 {
                     if (single != null && !ReferenceEquals(single, stack))
                         single.unitCount = 0;

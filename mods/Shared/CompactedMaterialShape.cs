@@ -13,8 +13,12 @@ namespace LocalMods
         {
             AccessTools.Method("MaterialCompactorHelper:CanUseUnitOn", new[] { typeof(GameItem), typeof(GameItem) }),
             AccessTools.Method("MaterialCompactorHelper:UseUnitOn", new[] { typeof(GameItem), typeof(GameItem) }),
-            AccessTools.Method("MaterialCompactorHelper:GetCount", new[] { typeof(GameItem) })
+            AccessTools.Method("MaterialCompactorHelper:GetCount", new[] { typeof(GameItem) }),
+            AccessTools.Method("MaterialCompactorHelper:KindOfCompacted", new[] { typeof(GameItem) }),
+            AccessTools.Method("MaterialCompactorHelper:IsUsableOnTargets",
+                new[] { typeof(MaterialCompactorHelper.Kind) })
         };
+        private static Type compactorType;
         private static bool installed;
         private static bool tried;
         private static string patchOwner;
@@ -24,12 +28,15 @@ namespace LocalMods
             method != null && !method.IsGenericMethod
             && MemberShape.DeclaredMethod(method, type, name, true, result, args);
 
-        internal static bool Fits(Type type, MethodInfo can, MethodInfo apply, MethodInfo getCount) =>
+        internal static bool Fits(Type type, MethodInfo[] methods) =>
             type != null && (type.IsPublic || type.IsNestedPublic) && type.IsAbstract && type.IsSealed
             && !type.IsGenericType && !type.ContainsGenericParameters
-            && Routine(type, can, "CanUseUnitOn", typeof(bool), typeof(GameItem), typeof(GameItem))
-            && Routine(type, apply, "UseUnitOn", typeof(void), typeof(GameItem), typeof(GameItem))
-            && Routine(type, getCount, "GetCount", typeof(int), typeof(GameItem))
+            && methods?.Length == 5
+            && Routine(type, methods[0], "CanUseUnitOn", typeof(bool), typeof(GameItem), typeof(GameItem))
+            && Routine(type, methods[1], "UseUnitOn", typeof(void), typeof(GameItem), typeof(GameItem))
+            && Routine(type, methods[2], "GetCount", typeof(int), typeof(GameItem))
+            && Routine(type, methods[3], "KindOfCompacted", typeof(MaterialCompactorHelper.Kind), typeof(GameItem))
+            && Routine(type, methods[4], "IsUsableOnTargets", typeof(bool), typeof(MaterialCompactorHelper.Kind))
             && MemberShape.Property(FindTargetUseProperty(),
                 typeof(Action<GameItem, GameItem>), false, publicGetter: true, noIndex: true);
 
@@ -45,17 +52,17 @@ namespace LocalMods
             {
                 Type type = FindType();
                 MethodInfo[] methods = FindMethods();
-                if (methods == null || methods.Length != 3)
-                    throw new InvalidOperationException("Material compactor methods differ; keeping one-unit drops.");
+                if (!Fits(type, methods))
+                    throw new InvalidOperationException("Material compactor shape differs; keeping one-unit drops.");
                 can = methods[0];
                 apply = methods[1];
-                MethodInfo getCount = methods[2];
-                if (!Fits(type, can, apply, getCount))
-                    throw new InvalidOperationException("Material compactor shape differs; keeping one-unit drops.");
+                compactorType = type;
                 ready = accepts;
                 repeat = stackSteps;
                 progress = readProgress;
-                count = (Func<GameItem, int>)Delegate.CreateDelegate(typeof(Func<GameItem, int>), getCount);
+                count = Bind<Func<GameItem, int>>(methods[2]);
+                gameKind = Bind<Func<GameItem, MaterialCompactorHelper.Kind>>(methods[3]);
+                nativeUse = Bind<Func<MaterialCompactorHelper.Kind, bool>>(methods[4]);
                 patchOwner = owner + ".compacted";
                 harmony = new Harmony(patchOwner);
                 // A failed removal may leave our old callbacks installed.
@@ -71,9 +78,8 @@ namespace LocalMods
                     prefix: new HarmonyMethod(typeof(NativeUse), "Prefix") { priority = Priority.First + 1 },
                     postfix: new HarmonyMethod(typeof(NativeUse), "Postfix") { priority = Priority.Last },
                     finalizer: new HarmonyMethod(typeof(NativeUse), "Finalizer"));
-                use = (Action<GameItem, GameItem>)Delegate.CreateDelegate(typeof(Action<GameItem, GameItem>), apply);
-                canUse = (Func<GameItem, GameItem, bool>)Delegate.CreateDelegate(
-                    typeof(Func<GameItem, GameItem, bool>), can);
+                use = Bind<Action<GameItem, GameItem>>(apply);
+                canUse = Bind<Func<GameItem, GameItem, bool>>(can);
                 installed = true;
             }
             catch (Exception error)
@@ -82,6 +88,8 @@ namespace LocalMods
                 Storage.Fault("connecting compacted upgrade materials", error);
             }
         }
+
+        private static T Bind<T>(MethodInfo method) where T : Delegate => (T)method.CreateDelegate(typeof(T));
 
         internal static void Uninstall()
         {
@@ -101,6 +109,9 @@ namespace LocalMods
                 count = null;
                 use = null;
                 canUse = null;
+                gameKind = null;
+                nativeUse = null;
+                compactorType = null;
                 progress = null;
                 NativeRepeat = () => false;
                 Stage = (source, target) => 0;

@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.21.0
+Off the Books: Stacking 1.21.1
 RnK Gaming
 
 WHAT IT DOES
@@ -30,6 +30,7 @@ Only matching goods merge: name, value, labels and other properties must match.
 Clean and stolen goods stay apart. Different heat or purity stay apart.
 Empty liquid containers of one kind stack, whatever they held.
 Goods with durability stack when their durability is equal.
+Matching Wine Gourds from Probably a Farm Story stack.
 Both items must be yours. Bought prices may differ;
 the stack keeps the price of the item it joins.
 The number on a stack shows how many items it holds. The stack's value, and the
@@ -54,6 +55,18 @@ are repaired or the parts run out. Switch off "Use parts on a whole stack" in th
 settings to repair one module for each use.
 Marketplace requests and barters take only the items they ask for and leave the
 rest of the stack. A customer who wants variety takes one item of a stack.
+The Cartel Handler counts every item in a stack of Dream Dust at the weekly pickup.
+Li Bei Wen counts each item you donate in a stack of Chemical Supplies (Common)
+or Chemical Supplies (Restricted).
+A gunsmith order takes one gun from a stack and pays for one.
+An animal eating at night eats one food item from a stack.
+The Auto Butcher gives you the cuts from each animal or fish it butchers.
+Each animal and fish in a stack counts towards the number you keep.
+A burglar can steal any one item from a stack, and the night log shows which.
+The Repo Slip shows how many items the Loan Shark took from each stack.
+Radioactive Waste comes back one barrel at a time, in the morning or with Georgio.
+Barrels that do not fit on the counter are lost.
+Revoking a permit removes one copy from a stack.
 
 WHAT STACKS
 Without Station Economy, goods also stack in both zones of an owned fridge,
@@ -64,7 +77,7 @@ Glass Shards stack. Wrapping one shard in a stack makes one shiv.
 The following do not form new stacks:
 - Containers and items with contents or an inventory inside.
 - Items you switch on or set up from their slot.
-- Liquor, lottery tickets and scratch cards.
+- Liquor (except Wine Gourds from Probably a Farm Story), lottery tickets and scratch cards.
 - Cigarettes added by a tobacco mod.
 Goods the game or another mod already stacks keep that rule. Stacking also applies
 its rule to the materials and medicine it already stacked, keycards and Extra items.
@@ -95,6 +108,8 @@ Stacking: when switched off, new stacking and this mod's limits are switched off
 Existing stacks keep their value and can still be split and used. Activating an
 existing stack still uses one item at a time, but a use that changes the item changes
 the whole stack.
+With Stacking off, burglars, the Loan Shark, gunsmiths, hungry animals, the Auto Butcher
+and permit revocations can take a whole stack for one item.
 Smuggler's Bays, Machine Bays, Supply crates, Backpacks: each allows stacks in the
 places it names.
 Stacking in the backpack requires upgrades: items stack in a backpack only after
@@ -103,8 +118,8 @@ does not. Backpacks from other mods don't need the upgrade. Switch this setting 
 to stack in any backpack you own.
 Requests take items from stacks: a request takes only the items it asks for.
 Barters take items from stacks: a barter takes one item for each item it asks for.
-This covers the Trash Can and customer offers with conditions. Rewards and offers
-without conditions work as in the base game.
+This covers the Underground Exchange and customer offers with conditions.
+Free rewards and offers without conditions work as in the base game.
 Refuse stacks when items are not taken: when "Requests take items from stacks"
 or "Barters take items from stacks" is switched off or cannot be used, a stack is
 refused for that request or barter. When this setting is switched off, the game may
@@ -113,6 +128,10 @@ A customer who wants variety takes one item of a stack: one item stays on the co
 and the rest goes to the shop's storage. What does not fit stays in the stack and
 is sold with it. If the mod cannot confirm that the split will work, the stack is
 sold whole.
+With Probably Personal, "Stack goods from different sellers" ignores the seller
+and price unless either item has a condition or a known fault.
+Possible fakes with a price tag from Probably Personal do not stack, even at
+the same price from the same seller.
 Ignore stated wear when it matches the real wear: items of equal wear stack when a
 seller's stated wear matches the real wear or is missing. Used-up filters can stack
 when their durability is equal.
@@ -157,11 +176,18 @@ Faucet Filter: a dropped stack loses one item: a stack dropped on Faucet Filter'
 faucet loses one item and the rest stays. A single item is destroyed as usual.
 Without Station Economy, a dropped stack also uses one item and the rest stays.
 It works only if Faucet Filter is installed when the game starts.
+If Faucet Filter uses a dropped item after the drop, manual saves and autosaves
+wait briefly for it to use the item.
 
 WHAT IT CHANGES
+Merging compacted materials changes one block, tray, box or spool from each stack.
+The merge needs room for anything split from a stack.
 A compacted material that finds no room is kept with your save. The mod tries to
-place the material again later, including after a load. A stack is an item with a
-count above one, and that count is saved. Stacks made by Item Stacks keep working.
+place the material again later, including after a load. Manual saves and autosaves
+can wait briefly while the mod retries the record. The game still saves at the end
+of the day. The mod keeps an unreadable record for recovery and starts a fresh one.
+A stack is an item with a count above one, and that count is saved. Stacks made by
+Item Stacks keep working.
 The mod has its own settings; settings of Item Stacks are not carried over.
 
 BEFORE YOU REMOVE THIS MOD

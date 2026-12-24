@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
@@ -14,11 +15,48 @@ namespace Stacking
             internal int TakenIn = -1;
         }
 
-        private static readonly ConditionalWeakTable<GameItem, Debt> owed =
+        private static ConditionalWeakTable<GameItem, Debt> owed =
             new ConditionalWeakTable<GameItem, Debt>();
+        private static readonly List<Debt> pending = new List<Debt>();
+        private const string ModId = "rnk.stacking";
+        private static bool blocked;
         internal static Func<int> Frame = () => Time.frameCount;
         // The next update is in this frame or the next; keep one further frame too.
         internal const int Frames = 2;
+
+        internal static void Reset()
+        {
+            owed = new ConditionalWeakTable<GameItem, Debt>();
+            pending.Clear();
+            UpdateBlock();
+        }
+
+        private static void UpdateBlock() =>
+            MiddaySave.Update(ModId, TextKeys.SaveWaitingForUpgrade, pending.Count != 0, ref blocked);
+
+        internal static void Expire()
+        {
+            if (!blocked && pending.Count == 0)
+                return;
+            try
+            {
+                int frame = Frame();
+                for (int i = pending.Count - 1; i >= 0; i--)
+                {
+                    Debt debt = pending[i];
+                    if (debt.Units > 0 && Fresh(debt, frame))
+                        continue;
+                    debt.Units = 0;
+                    pending.RemoveAt(i);
+                }
+                UpdateBlock();
+            }
+            catch (Exception error)
+            {
+                Reset();
+                Bridge.Fault("expiring deferred payments", error);
+            }
+        }
 
         private static bool Fresh(Debt debt, int frame)
         {
@@ -30,6 +68,8 @@ namespace Stacking
         {
             int frame = Frame();
             Debt debt = owed.GetOrCreateValue(stack);
+            if (debt.Units == 0 && MiddaySave.Connected)
+                pending.Add(debt);
             if (!Fresh(debt, frame))
             {
                 debt.Units = 0;
@@ -37,6 +77,7 @@ namespace Stacking
             }
             debt.Frame = frame;
             debt.Units++;
+            UpdateBlock();
         }
 
         internal static bool Pending(GameItem item)
@@ -66,11 +107,18 @@ namespace Stacking
             debt.Units--;
             if (item.unitCount <= 1)
             {
+                // The original Destroy still has to run. The next tick releases the block.
+                debt.Units = 0;
                 owed.Remove(item);
                 return false;
             }
             debt.TakenIn = frame;
             TakeUnit(item);
+            if (debt.Units == 0)
+            {
+                pending.Remove(debt);
+                UpdateBlock();
+            }
             return true;
         }
 

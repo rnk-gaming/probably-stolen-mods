@@ -8,7 +8,7 @@ namespace ShopkeepingSuite
     public sealed class SuiteMod : IMod
     {
         internal const string Id = "rnk.shopkeeping-suite";
-        internal const string Version = "0.14.0";
+        internal const string Version = "0.14.1";
         public void Init(ModManifest manifest)
         {
             try
@@ -36,6 +36,7 @@ namespace ShopkeepingSuite
             {
                 Shapes.Apply();
                 PreviewLifecycle.Enable();
+                SubscribeSaving();
                 ModHook.OnCreateTooltipLate -= SuiteRuntime.Tooltip;
                 ModHook.OnGameLoadedEarly -= SuiteRuntime.Loaded;
                 ModHook.OnShutterOpenedLate -= SuiteRuntime.Opened;
@@ -80,6 +81,7 @@ namespace ShopkeepingSuite
 
             try
             {
+                UnsubscribeSaving();
                 ModHook.OnCreateTooltipLate -= SuiteRuntime.Tooltip;
                 ModHook.OnGameLoadedEarly -= SuiteRuntime.Loaded;
                 ModHook.OnShutterOpenedLate -= SuiteRuntime.Opened;
@@ -96,13 +98,34 @@ namespace ShopkeepingSuite
             }
         }
 
+        internal static void SubscribeSaving()
+        {
+            UnsubscribeSaving();
+            ModHook.OnAfterhourLeaveLate += HandsHome.Returned;
+            ModHook.OnGameSaving += SuiteRuntime.Saving;
+            ModHook.OnGameLoadedInit += SuiteRuntime.ClearRecovery;
+            ModHook.OnNewGameStarted += SuiteRuntime.NewRun;
+        }
+
+        internal static void UnsubscribeSaving()
+        {
+            ModHook.OnAfterhourLeaveLate -= HandsHome.Returned;
+            ModHook.OnGameSaving -= SuiteRuntime.Saving;
+            ModHook.OnGameLoadedInit -= SuiteRuntime.ClearRecovery;
+            ModHook.OnNewGameStarted -= SuiteRuntime.NewRun;
+        }
+
         internal static Action<string> Log = message => Debug.LogWarning(message);
         static readonly HashSet<string> reported = new HashSet<string>();
         private static readonly Action<string, Exception> writeFault = WriteFault;
         private static readonly Action<string, Exception> fault = Fault;
 
-        private static void WriteFault(string where, Exception error) =>
-            Log("[Shopkeeping Suite] " + where + ": " + error.Message);
+        private static void WriteFault(string where, Exception error)
+        {
+            string message = error.Message;
+            Log("[Shopkeeping Suite] " + where + ": "
+                + (string.IsNullOrWhiteSpace(message) ? error.GetType().Name : message));
+        }
 
         internal static void Fault(string where, Exception error) =>
             FaultGuard.Report(reported, where, writeFault, error);
@@ -152,5 +175,8 @@ namespace ShopkeepingSuite
         }
 
         internal static void Guard(string where, Action action) => FaultGuard.Run(where, action, fault);
+
+        internal static MiddaySaveHold SaveHold(string id, string wait, string release) =>
+            new MiddaySaveHold(id, wait, release, message => ReputationFeed.Notify(message, "default"), fault);
     }
 }

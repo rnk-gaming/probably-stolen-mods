@@ -5,6 +5,9 @@ namespace FaucetUpgrades
 {
     internal static partial class GameAccess
     {
+        private const string SaveBagId = "save_bag";
+        internal static Func<bool> SaveBagAvailable = () => FaucetShapes.HasSaveBag(SaveBagId);
+
         private static PlayerStore Store()
         {
             if (!PlayerStore.HasInstance)
@@ -23,7 +26,7 @@ namespace FaucetUpgrades
             store.savedItemFeatureList = new List<ItemFeature>();
             try
             {
-                return store.EncodeSaveItem("save_bag", port.Inventory, null);
+                return store.EncodeSaveItem(SaveBagId, port.Inventory, null);
             }
             finally
             {

@@ -1,6 +1,7 @@
 # Off the Books: Machine Upgrades. English texts. To translate, copy this file to the language's
 # code (zh.csv for Chinese, de.csv for German) and change the text after the first comma.
 # Keep {0}, {1} and so on: the game puts a name or a number there.
+save_block_material,"an upgrade material is being removed"
 options_title,"Off the Books: Machine Upgrades"
 section_machine_upgrades,"Machine Upgrades"
 option_stack_steps,"Several upgrade steps per dropped stack or compacted material"

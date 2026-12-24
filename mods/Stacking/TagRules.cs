@@ -13,6 +13,14 @@ namespace Stacking
         internal static bool SourceNote(bool ignore, string key, bool known, bool ownedA, bool ownedB) =>
             ignore && known && key == SourceTable && ownedA && ownedB;
 
+        // Probably Personal settles a debt per item and seller, then destroys the found item.
+        internal const string FakeFound = "MC_FAKE_FOUND";
+        internal const string FakePaid = "MC_FAKE_PAID";
+        internal const string FakeReason = "items with the tag " + FakePaid + " and a possible fault do not stack.";
+        internal static bool SellerKey(string key) => key == "MC_FAKE_SELLER" || key == FakePaid;
+        internal static bool SellerNote(bool ignore, string key, bool known, bool neededA, bool neededB) =>
+            ignore && known && SellerKey(key) && !neededA && !neededB;
+
         // The game leaves both tags switched off on goods too cheap to count as stolen.
         internal const string StolenMark = "STOLEN_TAG", StolenValue = "STOLEN_VALUE_INT";
         internal static bool StolenKey(string key) => key == StolenMark || key == StolenValue;

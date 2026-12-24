@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.10.2
+Off the Books: Backpacks 1.10.3
 RnK Gaming
 
 WHAT IT DOES
@@ -22,6 +22,7 @@ upgrade material in the backpack, drop it in the backpack's window.
   consumed stays in the block, tray, box or spool, and the drop continues.
   Switch off the setting "Several upgrade steps per dropped stack or compacted
   material" to get one step per drop.
+- Fixed: a used upgrade material could come back after loading a save made during the day.
 - Several selected items are used for one step each. With Off the Books: Stacking,
   a selected stack is used for all the steps it covers, and the rest stays where it was.
 The backpack's tooltip shows what it has and what the next step needs. Right-click a

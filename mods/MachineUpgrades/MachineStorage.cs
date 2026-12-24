@@ -8,6 +8,7 @@ namespace MachineUpgrades
     {
         internal const string BasePowerTag = "MACHINE_UPGRADES_BASE_POWER_INT";
         internal const int MaxRows = 12;
+        private const int RecyclerBaseRows = 7;
         private static readonly Action<GameItem> RestoreStorage = ApplyStorage;
         private static readonly Action<GameItem> Loaded = OnMachineLoaded;
         private static readonly ConditionalWeakTable<GameItem, object> attached =
@@ -19,7 +20,7 @@ namespace MachineUpgrades
         {
             { Furnace, new[] { new[] { 2, 9, 6 }, new[] { 3, 9, 6 } } },
             { Printer, new[] { new[] { 2, 9, 6 }, new[] { 4, 9, 5 } } },
-            { Recycler, new[] { new[] { 2, 7, 5 }, new[] { 3, 7, 5 } } },
+            { Recycler, new[] { new[] { 2, 9, RecyclerBaseRows }, new[] { 3, 9, RecyclerBaseRows } } },
             { Deconstructor, new[] { new[] { 2, 6, 4 }, new[] { 3, 13, 8 } } },
             { Hydroponic, new[] { new[] { 4, 9, 6 } } },
             { ChemFinisher, new[] { new[] { 2, 6, 4 } } },
@@ -64,7 +65,7 @@ namespace MachineUpgrades
             {
                 if (MachineHelper.GetBodyStorage(machine, grid[0]) is GameGridInventory inventory)
                 {
-                    int rows = Math.Min(MaxRows, grid[2] + level * track.RowsPerStep);
+                    int rows = StorageRows(grid, track, level);
                     inventory.SetShape(Math.Max(grid[1], inventory.inventoryShape?.width ?? 0),
                         Math.Max(rows, inventory.inventoryShape?.height ?? 0));
                     inventory.Validate();
@@ -72,6 +73,18 @@ namespace MachineUpgrades
             }
             machine.contentWindow?.Validate();
             machine.Validate();
+        }
+
+        private static int StorageRows(int[] grid, Track track, int level) =>
+            Math.Min(MaxRows, grid[2] + level * track.RowsPerStep);
+
+        private static bool RecyclerCanAddRow(GameItem machine, Track track, int next)
+        {
+            foreach (int[] grid in Grids[Recycler])
+                if (MachineHelper.GetBodyStorage(machine, grid[0]) is GameGridInventory inventory
+                    && inventory.inventoryShape is GridShape shape && shape.height < StorageRows(grid, track, next))
+                    return true;
+            return false;
         }
 
         internal static void RestoreDecodedStorage(GameItem machine)

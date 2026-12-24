@@ -52,7 +52,8 @@ namespace StationEconomyCompat
             }
             catch (Exception error)
             {
-                ReportFault(ref installFaultSaid, "registering compacted materials with Station Economy", error);
+                Bridge.ReportFaultOnce(ref installFaultSaid,
+                    "registering compacted materials with Station Economy", error);
             }
         }
 
@@ -66,7 +67,7 @@ namespace StationEconomyCompat
             catch (AmbiguousMatchException error)
             {
                 attempted = true;
-                ReportFault(ref installFaultSaid, "reading the compacted material classifier shape", error);
+                Bridge.ReportFaultOnce(ref installFaultSaid, "reading the compacted material classifier shape", error);
                 return;
             }
             if (!Fits(shape))
@@ -111,20 +112,6 @@ namespace StationEconomyCompat
             SayLeftOff(ShapeChanged);
         }
 
-        private static void ReportFault(ref int reported, string where, Exception error)
-        {
-            if (Interlocked.Exchange(ref reported, 1) != 0)
-                return;
-            try
-            {
-                Bridge.Log("[Station Economy Compat] a fault in " + where + ". " + error.ToString());
-            }
-            catch (Exception)
-            {
-                // Reporting must not let a fault escape into Station Economy.
-            }
-        }
-
         private static string Classify(GameItem item, MarketLookup lookup)
         {
             // The extension keeps its delegate even while this mod is disabled.
@@ -132,13 +119,17 @@ namespace StationEconomyCompat
                 return null;
             try
             {
-                if (item.identifier is string identifier
-                    && CompactedMaterialKinds.LooseUnits.TryGetValue(identifier, out string unit))
-                    return lookup.NameOf(unit);
+                if (item.identifier is string identifier)
+                {
+                    if (item is CompactedCollectors.LooseMaterial)
+                        return lookup.NameOf(identifier);
+                    if (CompactedMaterialKinds.LooseUnits.TryGetValue(identifier, out string unit))
+                        return lookup.NameOf(unit);
+                }
             }
             catch (Exception error)
             {
-                ReportFault(ref lookupFaultSaid, "classifying a compacted material", error);
+                Bridge.ReportFaultOnce(ref lookupFaultSaid, "classifying a compacted material", error);
             }
             return null;
         }

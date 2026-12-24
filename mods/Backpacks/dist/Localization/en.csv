@@ -1,5 +1,6 @@
 # Off the Books: Backpacks. English texts. To translate, copy this file to the language's
 # code (zh.csv for Chinese, de.csv for German) and change the text after the first comma. Keep {0}, {1} and so on.
+save_block_material,"an upgrade material is being removed"
 tab_hover_name,"Dragging items onto compartment tabs"
 tab_hover_description,"Hold a dragged item or selection over a tab for 0.35 seconds to open that compartment, and drop it there to move it in. Works on backpack and storage bay tabs, including backpacks in slots. Items that do not fit stay where they were."
 scavengers_pack_name,"Scavenger's Pack"

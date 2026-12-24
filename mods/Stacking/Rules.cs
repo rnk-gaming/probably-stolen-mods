@@ -10,6 +10,9 @@ namespace Stacking
         internal static bool StorageBay(string identifier) =>
             identifier != null && identifier.Contains("storage_bay");
 
+        internal static bool WineGourd(string identifier) =>
+            identifier is "wine_gourd_s" or "wine_gourd" or "wine_gourd_l" or "wine_gourd_xl";
+
         internal static string IdentifierRefusal(string identifier)
         {
             if (string.IsNullOrEmpty(identifier))

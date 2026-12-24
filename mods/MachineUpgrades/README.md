@@ -7,7 +7,7 @@ Upgrade the following machines. Drag materials onto a machine, the way you alrea
 | | |
 |---|---|
 | Mod id | `rnk.machine-upgrades` |
-| Version | 3.6.0 |
+| Version | 3.6.1 |
 | Needs | Nothing. Skips the Integrated Farm of Probably a Farm Story when that mod runs. |
 
 ## What you get
@@ -25,7 +25,7 @@ Upgrade the following machines. Drag materials onto a machine, the way you alrea
 
 - **Furnace:** storage 9x6 to 9x12. Efficiency 40 x 5%. Quality with Advanced Flux Agent, 20 x 10%. An empty Furnace dropped on it gives one more batch a night, up to five extra batches. A Turbo Booster runs all batches.
 - **3D Printer:** input 9x6 to 9x12, output 9x5 to 9x12. Efficiency 40 x 5%. Performance 20 x 5%. Quality with Gun Parts, 25 x 4%.
-- **Recycler:** input and output 7x5 to 7x12, in 7 Storage steps. Efficiency with Electronic Parts (Common), 40 x 5%. Performance with Wire, 8 x 25%: 4 to 12 items a night. Quality with Glass Cullet, 20 x 5%. Quality beyond a recipe's maximum yield has no further effect on that recipe.
+- **Recycler:** Input and Output 9x7 to 9x12 in 5 Storage steps. Efficiency with Electronic Parts (Common), 40 x 5%. Performance with Wire, 8 x 25%: 4 to 12 items a night. Quality with Glass Cullet, 20 x 5%. Quality beyond a recipe's maximum yield has no further effect on that recipe.
 - **Deconstructor:** input 6x4 to 6x12, output 13x8 to 13x12, in 8 Storage steps. Output reaches 12 rows at step 4; input keeps expanding through step 8. Efficiency with Electronic Parts (Common), 40 x 5%. Performance with Wire, 20 x 5%: 16 to 32 parts a night. Quality with Module Extractor (Basic), 20 x 10%; the yield bonus is half the Quality bonus.
 - **Hydroponic System** (the old one too): output 9x6 to 9x12. Efficiency 40 x 5%. Performance 20 x 10%. Quality with Chemical Supplies (Common), 40 x 5%. Performance and quality give half the listed bonuses.
 - **Moisture Farm:** efficiency 40 x 5%. Performance 20 x 5%. Quality with Water Filters, 150 x 1%, and Pure Water at 150%.

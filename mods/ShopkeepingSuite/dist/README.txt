@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.14.0
+Off the Books: Shopkeeping Suite 0.14.1
 RnK Gaming
 
 WHAT IT DOES
@@ -38,7 +38,7 @@ has four pages: Today, Run, Customer and Standing. The Today page opens when the
 shutter closes.
 - Today: sales, purchases, other costs and the result of the day, with the stamp
   "DAY n CLOSED" after closing. When the standing tally is switched on, it also lists
-  what each faction gained and lost today.
+  what each faction gained and lost today. The tally is updated when the game saves.
 - Run: the totals since the ledger began.
 - Customer: the person at the counter and the goods they want and can afford.
 - Standing: every faction, with its standing at the start of the day, the change today
@@ -69,7 +69,7 @@ The game's own animal mark keeps its colour.
 
 A 3D Printer Chip on offer gets a cyan diamond in its bottom left corner when you
 already own the same chip. The tooltip states "You already own the same chip."
-Chips in 3D Printers and containers count too.
+Chips in 3D Printers, containers and the hidden stash count too.
 
 Price arrows appear in the top right corner of goods, also outside the shop: green up
 means more expensive than usual, red down means cheaper than usual. One arrow starts at
@@ -99,7 +99,7 @@ The settings window in the Mods list shows each slider's number after its name,
 and the game's Options menu shows it beside the slider.
 - Enable Shopkeeping Suite: switches all aids off together.
 - Open Shopkeeping Suite: the key for the window. Default F6.
-- Hands are emptied at home: puts an item left in your hand after an outing into storage.
+- Hands are emptied at home: puts items left in your hands or the outing backpack slot into storage.
 - Fill empty bottles from a container: fills bottles dropped on a container of liquid.
 - Check for appraisal customers first: checks the appraiser's certificate first when
   choosing Display Case customers.
@@ -135,16 +135,16 @@ and the game's Options menu shows it beside the slider.
 WHAT IT CHANGES
 - Fill empty bottles from a container pours liquid into your empty bottles and puts
   each filled bottle beside the stack, then into the shop's storage. It stops when the
-  liquid runs out or there is no room.
+  liquid runs out or there is no room. A filled bottle that could not be put away is
+  brought into the shop's storage or the backroom when there is room.
 - Fill in the correct appraisal value writes the value onto the item, once per item.
   You can still change it in the panel.
-- Hands are emptied at home moves items into your storage. After an outing the game can
-  leave an item, or all but one item of a stack, in a hand slot at home, out of reach.
-  After the item has been there for a second, the aid places it in the back room, the
-  shop or the Display Case as room allows, and a notice states that. When there is no
-  room it warns once and tries again every few seconds. An item in the
-  outing backpack slot is only reported: take it out on your next outing. Some mods
-  refuse to save while a hand holds an item.
+- Hands are emptied at home moves items left in your hands or in the outing backpack
+  slot into the backroom, the shop or the Display Case. When there is no room, it
+  warns and tries again every few seconds.
+- While items or a filled bottle wait for room, autosave and manual saving can wait
+  for up to 30 seconds. Make room when the notice appears. The mod tries again before
+  the night save runs.
 - Check for appraisal customers first: the game checks the appraiser's certificate
   first when choosing Display Case customers. Without the aid, several Display Case
   signs can fill the day before the game checks the certificate. On days an appraisal

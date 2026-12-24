@@ -100,6 +100,8 @@ namespace MachineUpgrades
                 if (!track.Available)
                     continue;
                 int level = Level(item, track);
+                if (item.identifier == Recycler && track.Effect == Effect.Storage)
+                    level = Math.Min(level, track.Max);
                 if (track.Effect == Effect.ReinforcedBars && !CageWear.Available && level == 0)
                     continue;
                 string material = MaterialName(track.MaterialName);

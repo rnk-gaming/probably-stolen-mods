@@ -112,6 +112,8 @@ namespace ShopkeepingSuite
                 typeof(string) }), typeof(bool), false, null, typeof(string)),
             M("chip_data", "GeneralHelper.IsItemEffectivelyOwned", AccessTools.Method(typeof(GeneralHelper),
                 "IsItemEffectivelyOwned", new[] { typeof(GameItem) }), typeof(bool), true, null, typeof(GameItem)),
+            M("chip_data", "HiddenStashHelper.GetParkedItems", typeof(HiddenStashHelper).GetMethod("GetParkedItems",
+                Type.EmptyTypes), typeof(List<GameItem>), true, null),
             M("chip_data", "GraphNodeStorage.children", typeof(GraphNodeStorage).GetProperty("children",
                 BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod(), typeof(List<GraphNodeStorage>), false,
                 null)

@@ -11,5 +11,8 @@ namespace StationEconomyCompat
 
         internal static bool TranslatorFits(MethodInfo translate) =>
             MemberShape.Method(translate, typeof(string), true, true, typeof(string));
+
+        internal static bool HistoryFits(MethodInfo history) =>
+            MemberShape.Method(history, typeof(void), false, true, typeof(string)) && !history.IsAbstract;
     }
 }

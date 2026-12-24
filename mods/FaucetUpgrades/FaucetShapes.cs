@@ -23,7 +23,12 @@ namespace FaucetUpgrades
         private static readonly Lazy<bool> tooltip = new Lazy<bool>(() => Checked("faucet tooltips", CheckTooltip));
         private static readonly Lazy<bool> split = new Lazy<bool>(() => Checked("faucet stack drops", CheckSplit));
         private static readonly Lazy<bool> durability = new Lazy<bool>(CheckDurability);
+        private static readonly Lazy<bool> saveRetry = new Lazy<bool>(() => Checked("faucet save retry", () =>
+            Method(typeof(AutosaveHelper).GetMethod("Tick", Type.EmptyTypes),
+                typeof(AutosaveHelper), "Tick", true, typeof(void))));
         private static readonly Lazy<bool> windowSharing = new Lazy<bool>(CheckWindowSharing);
+        private static readonly Lazy<Func<string, bool>> saveBagLookup =
+            new Lazy<Func<string, bool>>(() => BindSaveBagLookup(FindSaveBagLookup));
         private static readonly Lazy<bool> windowHandler = new Lazy<bool>(() =>
             HandlerFits(() => typeof(PixelWindow).GetProperty("handler", Any)));
         private static readonly Lazy<bool> panelDestroy = new Lazy<bool>(() =>
@@ -32,9 +37,11 @@ namespace FaucetUpgrades
         internal static bool TooltipFits() => tooltip.Value;
         internal static bool SplitFits() => split.Value;
         internal static bool DurabilityFits() => durability.Value;
+        internal static bool SaveRetryFits() => saveRetry.Value;
         internal static bool WindowSharingFits() => windowSharing.Value;
         internal static bool WindowHandlerFits() => windowHandler.Value;
         internal static bool PanelDestroyFits() => panelDestroy.Value;
+        internal static bool HasSaveBag(string id) => saveBagLookup.Value(id);
 
         private static bool HandlerFits(Func<PropertyInfo> find)
         {
@@ -85,8 +92,6 @@ namespace FaucetUpgrades
                 typeof(EmporiumEntry), "ApplyFaucetState", false, typeof(void), typeof(bool))
             && Method(typeof(GameItem).GetMethod("Target", Any, null, new[] { typeof(GameItem) }, null),
                 typeof(GameItem), "Target", false, typeof(void), typeof(GameItem))
-            && Method(typeof(PlayerStore).GetMethod("SaveGame", Type.EmptyTypes),
-                typeof(PlayerStore), "SaveGame", false, typeof(void))
             && Method(typeof(WaterHelper).GetMethod("AddWater", new[]
                 {
                     typeof(GameItem), typeof(int), typeof(int), typeof(bool), typeof(int), typeof(int), typeof(bool)
@@ -128,6 +133,27 @@ namespace FaucetUpgrades
                 typeof(MachineryIntake), "Attach", false, typeof(bool), typeof(PixelElement))
             && Method(typeof(PixelWindow).GetMethod("IsVisible", Type.EmptyTypes),
                 typeof(PixelWindow), "IsVisible", false, typeof(bool));
+
+        private static MethodInfo FindSaveBagLookup() =>
+            typeof(DirectoryMaster).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                .SingleOrDefault(method => method.Name == "Has" && method.IsGenericMethodDefinition
+                    && method.GetGenericArguments().Length == 1 && method.ReturnType == typeof(bool)
+                    && MemberShape.Parameters(method, typeof(string)));
+
+        internal static Func<string, bool> BindSaveBagLookup(Func<MethodInfo> find)
+        {
+            Func<string, bool> lookup = null;
+            Checked("faucet save bag lookup", () =>
+            {
+                var method = find()?.MakeGenericMethod(typeof(GameItem));
+                if (!Method(method, typeof(DirectoryMaster), "Has", true, typeof(bool), typeof(string)))
+                    return false;
+                lookup = (Func<string, bool>)method.CreateDelegate(typeof(Func<string, bool>));
+                return true;
+            });
+            // Without a lookup, let the existing save path try to capture the slots.
+            return lookup ?? (_ => true);
+        }
 
         private static bool CheckContentWindowSetter() =>
             Method(typeof(GameItem).GetMethod("SetContentWindow", new[] { typeof(PixelWindow) }),

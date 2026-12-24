@@ -1,4 +1,7 @@
 # English additions for Station Economy's own table. Chinese<TAB>English, the table's escapes.
+{0} 亿	{0}
+你打电话说有货要出？我是{0}来收货的。	You called about goods to sell? I'm from {0}, here to collect.
+这趟带了 {0} 信用点，按货论价。	I brought {0} credits. Each item gets its own price.
 机动	Mobile
     买料明细：{0}	    Materials bought: {0}
     军工工人 {0}（平均日薪 ${1}），入伍离岗 {2}，各家编制 {3}，因为没货买不成 {4} 次	    Arms workers {0} (average daily pay ${1}), left work to enlist {2}, headcount of all sides {3}, {4} purchases failed for lack of goods
@@ -203,7 +206,7 @@ ${0}</color> <color=#ffffff70>起（{1}）	from ${0}</color> <color=#ffffff70>({
 60 人整套超科技（属性 88 上下）	60 people in full Hypertech (attributes around 88)
 600，拿着。走后门，别走大街	600, take it. Use the back door, stay off the main street
 687 号空间站　·　第 {0} 天	Station 687　·　Day {0}
-687 号空间站管理局粮食储备库。加工食品、营养果、填料草都收，价钱看站里的存粮，最多五折。	Grain reserve of the Station 687 Authority. Takes processed food, nutrient fruit and filler grass; the price depends on the station's food stock, at most half price.
+687 号空间站管理局粮食储备库。加工食品、营养果、填料草都收，价钱看站里的存粮，最多五折。	Grain reserve of the Station 687 Authority. Takes processed food, Nutrifruit and Fillerweed; the price depends on the station's food stock, at most half price.
 687 号站 · {0}	Station 687 · {0}
 687 号站已是自治领	Station 687 is already a dominion
 687 号站是个好地方，希望它不会烂在你手里。静候回复。	Station 687 is a good place; we hope it does not rot in your hands. We await your reply.
@@ -1397,6 +1400,7 @@ wb·软件	wb·Software
 {0} 签了劳工合同	{0} signed a labour contract
 {0} 签了劳工合同：半年内走不了，工钱 ×{1}	{0} signed a labour contract: cannot leave for half a year, wages ×{1}
 {0} 算一套值 {1}	{0} values one unit at {1}
+{0} 粒	{0} doses
 {0} 精度 {1} 火力 {2}	{0} accuracy {1} firepower {2}
 {0} 紧接着再卖 0.3%（不用等一个月）：卖掉 {1}%，拿到 {2}	{0} Selling another 0.3% straight after (no month's wait): sold {1}%, received {2}
 {0} 级 覆盖 {1}% 耐久 {2} 原版效率 {3}% 精度 {4} 闪避 {5}	Class {0} Cover {1}% Durability {2} Base-game efficiency {3}% Accuracy {4} Dodge {5}
@@ -1708,6 +1712,10 @@ wb·软件	wb·Software
 {0}情报误差 {1}%	{0}Intelligence error {1}%
 {0}情报误差 {1}%：显示「{2}」（照常推演 {3}%，共 {4} 场）	{0}Intelligence error {1}%: shows "{2}" (played out as reported {3}%, {4} fights in all)
 {0}想拉盟友，可没有哪家肯借人。再往后就只能押上全部家当了，大概一周后。	{0} wanted allies, but no faction would lend people. After that, all that is left is to stake everything, in about a week.
+{0}我们都收，摆上柜台看看。窖藏要放好些年才出手，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	We buy: {0}. Put it on the counter. A cellar wine waits years before it is sold on, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+{0}我们都收，摆上柜台看看。管理局的预算有限，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	We buy: {0}. Put it on the counter. The Authority's budget is tight, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+{0}我们都收，摆上柜台看看。这些我们厂里自己就产，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	We buy: {0}. Put it on the counter. We make these goods ourselves, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+{0}我们都收，摆上柜台看看。黑市收货，只能压价，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	We buy: {0}. Put it on the counter. This is the black market, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
 {0}打下 {1}	{0}took {1}
 {0}打下 {1}：贺九认了	{0}took {1}: He Jiu gives in
 {0}打完	{0}after the fight
@@ -2276,7 +2284,7 @@ wb·软件	wb·Software
 · 6. 两边都回绝：indep={0}，第三科第 {1} 天来、卡特尔第 {2} 天来	· 6. Both sides refused: indep={0}, the Third Section comes on day {1}, the Cartel on day {2}
 · 60 人整套超科技（属性 88 上下）	· 60 people in full Hypertech (attributes around 88)
 · 687 号空间站　·　第 {0} 天	· Station 687　·　Day {0}
-· 687 号空间站管理局粮食储备库。加工食品、营养果、填料草都收，价钱看站里的存粮，最多五折。	· Grain reserve of the Station 687 Authority. Takes processed food, nutrient fruit and filler grass; the price depends on the station's food stock, at most half price.
+· 687 号空间站管理局粮食储备库。加工食品、营养果、填料草都收，价钱看站里的存粮，最多五折。	· Grain reserve of the Station 687 Authority. Takes processed food, Nutrifruit and Fillerweed; the price depends on the station's food stock, at most half price.
 · 687 号站已是自治领	· Station 687 is already a dominion
 · 687 号站是个好地方，希望它不会烂在你手里。静候回复。	· Station 687 is a good place; we hope it does not rot in your hands. We await your reply.
 · 687号站开启托管新篇	· Station 687 opens a new chapter of trusteeship
@@ -2886,6 +2894,7 @@ wb·软件	wb·Software
 · {0} 签了劳工合同	· {0} signed a labour contract
 · {0} 签了劳工合同：半年内走不了，工钱 ×{1}	· {0} signed a labour contract: cannot leave for half a year, wages ×{1}
 · {0} 算一套值 {1}	· {0} values one unit at {1}
+· {0} 粒	· {0} doses
 · {0} 精度 {1} 火力 {2}	· {0} accuracy {1} firepower {2}
 · {0} 紧接着再卖 0.3%（不用等一个月）：卖掉 {1}%，拿到 {2}	· {0} Selling another 0.3% straight after (no month's wait): sold {1}%, received {2}
 · {0} 终止上市，你的 {1}仓位已按最后价格 {2} 平仓，盈亏计入保证金账户。	· {0} is delisted; your {1} position was closed at the last price {2}, and the profit or loss went to the margin account.
@@ -3150,6 +3159,10 @@ wb·软件	wb·Software
 · {0}情报误差 {1}%	· {0}Intelligence error {1}%
 · {0}情报误差 {1}%：显示「{2}」（照常推演 {3}%，共 {4} 场）	· {0}Intelligence error {1}%: shows "{2}" (played out as reported {3}%, {4} fights in all)
 · {0}想拉盟友，可没有哪家肯借人。再往后就只能押上全部家当了，大概一周后。	· {0} wanted allies, but no faction would lend people. After that, all that is left is to stake everything, in about a week.
+· {0}我们都收，摆上柜台看看。窖藏要放好些年才出手，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	· We buy: {0}. Put it on the counter. A cellar wine waits years before it is sold on, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+· {0}我们都收，摆上柜台看看。管理局的预算有限，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	· We buy: {0}. Put it on the counter. The Authority's budget is tight, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+· {0}我们都收，摆上柜台看看。这些我们厂里自己就产，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	· We buy: {0}. Put it on the counter. We make these goods ourselves, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
+· {0}我们都收，摆上柜台看看。黑市收货，只能压价，只能按行情 {1}收，各样货看缺不缺，货越缺给得越高，货多了就只能压价。	· We buy: {0}. Put it on the counter. This is the black market, so we pay {1} of the market price: more for what is scarce, less for what there is plenty of.
 · {0}打下 {1}	· {0}took {1}
 · {0}打下 {1}：贺九认了	· {0}took {1}: He Jiu gives in
 · {0}打完	· {0}after the fight
@@ -3905,7 +3918,11 @@ wb·软件	wb·Software
 · 一场的经过（火箭＋毒气 vs 4 步枪在掩体后）：	· How one fight went (rocket + gas vs 4 rifles behind cover):
 · 一场的经过：	· How one fight went:
 · 一块塑性炸药	· a Plastic Explosive
-· 一天一趟，一趟最多八件。从店里挑货，他替你送到买主手里，按行情的八成收钱带回；一天跑不了几家，找不到出得起价的买主时，东西原样带回。违禁品和赃物他不送。	· One trip a day, eight items a trip at most. Pick goods from the shop and he takes them to a buyer, collects 80% of the market price and brings it back. He cannot visit many in a day; when no buyer can pay the price, the goods come back as they were. He does not carry contraband or stolen goods.
+· 一天。到期不还的，他带两个人去把人押来：进你的公司干活，或者编进武装。工钱扣掉饭钱全拿来抵债。押来的心里有怨，可能跑，跑了可能去治安部告你。	· One day. He brings in a debtor to work the debt off. They may run and report you.
+· 一天。回来告诉你这人干什么的、家里几口、欠没欠债、沾没沾药。	· One day. He tells you their work, family, debts and drug use.
+· 一天。有人要来寻仇，他带钱去谈。	· One day. Someone wants revenge; he takes money and talks it out.
+· 一天。送 5,000 到一位富豪府上。	· One day. Delivers 5,000 to a rich household.
+· 一天一趟，一趟最多八件。从店里挑货，他替你送到买主手里，按行情的八成收钱带回；一天跑不了几家，找不到出得起价的买主时，东西原样带回。违禁品和赃物他不送。	· One trip a day, up to eight items, sold at 80% of market. No contraband or stolen goods.
 · 一天大约利润	· Approx. profit per day
 · 一年 {0}	· One year {0}
 · 一年内控股的公司欠债倒闭 {0} 家	· {0} controlled companies failed in debt within a year
@@ -3931,6 +3948,7 @@ wb·软件	wb·Software
 · 丁（排异偏高）：不安排	· D (high rejection): nothing arranged
 · 七号	· No. 7
 · 七号矿带塌方|一整段岩层压下来，三条巷道被埋，伤员已经抬回来十几个，索科洛夫和 GP 合作社都停了工|矿石产量减半，金属锭、建材、机器会一路涨；约 20 天后才能复工|{0}	· Cave-in in Belt Seven|A whole layer of rock came down and three tunnels are buried; over ten injured have been carried back, and both Sokolov and the GP Cooperative have stopped work|Ore output is halved; metal ingots, building materials and machines keep rising; work resumes in about 20 days|{0}
+· 七天。回来告诉你这人有没有偷钱、有没有被人收买。	· Seven days. He tells you whether this person steals or has been bought.
 · 七宗罪不能随便加	· The seven sins cannot be added freely
 · 七宗罪核心	· Seven Sins core
 · 七队	· Squad 7
@@ -3950,6 +3968,7 @@ wb·软件	wb·Software
 · 三哥，龚四海在街上找我麻烦，请您帮着打个招呼。	· Third Brother, Gong Sihai is giving me trouble on the street. Please have a word with him.
 · 三处要地已拔，局势已定。打管理局大楼那天，东门归我们。	· The three key sites are cleared and the matter is settled. On the day of the Authority building, the east gate is ours.
 · 三处要地已拔，局势已定。打管理局大楼那天，东门归我们。事先说好，天亮以后，新桌子上得有我们的一把椅子。	· The three key sites are cleared and the matter is settled. On the day of the Authority building, the east gate is ours. Agreed beforehand: after dawn there is a chair for us at the new table.
+· 三天。店里最近不对劲（货到不齐、客人变少、有人传闲话），他去打听是谁在出钱。	· Three days. Something is wrong at the shop; he finds out who is paying for it.
 · 三成	· three tenths
 · 三条路（可以叠加）：	· Three ways (they can be combined):
 · 三波打光：{0}，仇恨值 {1}，停火到第 {2} 天	· All three waves used up: {0}, hatred value {1}, ceasefire until day {2}
@@ -4142,6 +4161,8 @@ wb·软件	wb·Software
 · 两名步枪手穿的是表里指定的软甲，没有换成更高档的重甲	· Both riflemen wear the soft armour the table names, not the higher-tier heavy armour
 · 两名步枪手：一人拿到表里指定的步枪，另一人因库里没有第二把而保持空手，没有拿更高档的机枪（{0}、{1}）	· Two riflemen: one gets the rifle the table names; the other stays empty-handed because there is no second one, and does not take the higher-tier machine gun ({0}, {1})
 · 两处同一个词的句子不再被当成改动很大	· A sentence with the same word in two places is no longer treated as heavily changed
+· 两天。到期不还的，他去要。他不打人。	· Two days. He collects an overdue debt. He does not hit people.
+· 两天。哪家公司对你断了货，他带 2,000 托人去说。说不成钱带回来。	· Two days. A company cut you off; he takes 2,000 to settle it, and brings it back if it fails.
 · 两头都是熟人，我不掺和	· I know both sides; I am staying out of it
 · 两头都是熟人，我不掺和。	· I know both sides; I am staying out of it.
 · 两家之间没有往来款	· No loans between the two companies
@@ -4170,6 +4191,7 @@ wb·软件	wb·Software
 · 中午好	· Good afternoon
 · 中华船舶账上的钱不够，欠的债也多，第一银行不肯再借（{0} 艘要 {1}）。	· China Shipping does not have the money and owes too much; First Bank will not lend more ({0} ships cost {1}).
 · 中华船舶账上的钱不够，欠的债也多，第一银行不肯再借（它要出 {0}）。	· China Shipping does not have the money and owes too much; First Bank will not lend more (its part is {0}).
+· 中央水处理厂收水员	· Central Water Plant - Water Purchasing buyer
 · 中层以上	· Middle level and up
 · 中层区买地 $100,000（契税 ${0}）、盖房 $200,000；卖两套拿 ${1}，成本 ${2}，土地增值税 ${3}	· Land bought in the middle levels for $100,000 (deed tax ${0}), built for $200,000; two units sold for ${1}, cost ${2}, land value tax ${3}
 · 中弹死	· Shot dead
@@ -4453,7 +4475,7 @@ wb·软件	wb·Software
 · 会举牌：{0}	· Would bid: {0}
 · 会悄悄从利润里拿钱，周报的账对不上；只有查账或报警才抓得到	· Quietly takes money out of the profit, so the weekly report does not add up; only an audit or a police report catches it
 · 会来抢 {0} 的：{1}	· Would come to seize {0}: {1}
-· 传世年份荧光莓酒（7 分，陈了 {0} 天）	· Heirloom vintage glowberry wine (7 points, aged {0} days)
+· 传世年份荧光莓酒（7 分，陈了 {0} 天）	· Heirloom vintage BloomBerry wine (7 points, aged {0} days)
 · 传奇	· Legend
 · 传奇「{0}」{1} 就位	· Legend "{0}" {1} in place
 · 传奇「{0}」{1} 战死	· Legend "{0}" {1} killed in action
@@ -4485,6 +4507,7 @@ wb·软件	wb·Software
 · 余光未冷	· Afterglow Still Warm
 · 余额、存款借款、收支明细、保险	· Balance, savings and loans, account history, insurance
 · 作废	· void
+· 作物、食品、肉鱼、活鼠活鱼	· Food and Beverage, live rats and live fish (not eel, caviar, grain, hops or seeds)
 · 你 {0}%、总部 {1}%、管理局 {2}%、银行 {3}%、MNSL {4}%	· You {0}%, head office {1}%, Authority {2}%, bank {3}%, MNSL {4}%
 · 你一直没让出「{0}」的生意，{1}即将停止向你供货。	· You never gave up the "{0}" business; {1} is about to stop supplying you.
 · 你下令中华船舶扩建一个泊位（{0} 周后建成），造价 {1}	· You ordered China Shipping to build one more berth (finished in {0} weeks) for {1}
@@ -5159,7 +5182,7 @@ wb·软件	wb·Software
 · 加了 50 万；	· Added 500,000;
 · 加到	· Raise to
 · 加到 {0} 留下	· Raise to {0}, stays
-· 加工食品、面包谷物、营养果、填料草、合成肉（最多五折，看库存）	· Processed food, bread and grain, nutrient fruit, filler grass, synthetic meat (up to 50% off, depending on stock)
+· 加工食品、面包谷物、营养果、填料草、合成肉（最多五折，看库存）	· Processed Food, bread and grain, Nutrifruit, Fillerweed, synthetic meat (pays up to half, depending on stock)
 · 加热	· Heating
 · 加热板 / 蒸发器	· Heating Plate / evaporator
 · 加薪	· Raise pay
@@ -5272,6 +5295,7 @@ wb·软件	wb·Software
 · 卡特尔的规矩就一条：收了人家的钱，就得护着人家的命。	· The Cartel has one rule: whoever takes someone's money protects that someone's life.
 · 卡特尔算下来不划算，今天不打	· By the cartel's sums it does not pay; no attack today
 · 卡迈克尔制药 采购部	· Carmichael Pharma, Purchasing
+· 卡迈克尔采购员	· Carmicheal Pharmaceutical buyer
 · 卡顿	· Stutter
 · 卢的一句已发。塞尔皮科办案那句：{0} 	· Lu's line is sent. Serpico's line on the case: {0} 
 · 即将发生	· Coming up
@@ -5462,6 +5486,7 @@ wb·软件	wb·Software
 · 合作愉快，需要再找我们。	· A pleasure working with you. Call us when you need us again.
 · 合同	· Contracts
 · 合同工 {0} 人、黑户约 {1} 人；累计偷渡进来 {2}、遣返 {3}；黑户方针：{4}	· Contract workers {0}, unregistered about {1}; stowaways in all {2}, deported {3}; policy on the unregistered: {4}
+· 合同约定的货物	· The goods the tender names
 · 合并的熔炉按台平均显示（三台合计省电 60%，每台显示 {0}%）	· Merged Furnaces show the average per machine (three together save 60% power; each shows {0}%)
 · 合成肉	· Peat
 · 合约价值	· Contract value
@@ -5858,6 +5883,7 @@ wb·软件	wb·Software
 · 嫌命长直说，拿这点碎银子来买我们的地盘，做梦呢？	· If you're tired of living, say so. Buy our turf with this loose change? Dream on.
 · 嫌工资不够活——工资只够日常开销的 {0} 倍	· say the wage is not enough to live on: it covers only {0}x daily expenses
 · 嫌工资缩水——实际到手比他们过惯的日子少了 {0}%（现在是日常开销的 {1} 倍）	· say the wage has shrunk: what they actually get is {0}% less than the life they were used to (now {1}x daily expenses)
+· 子午线兵工采购员	· Meridian Ballistics Procurement Office buyer
 · 子车	· Ziju
 · 字号放大	· Larger text
 · 字号缩小	· Smaller text
@@ -5994,7 +6020,7 @@ wb·软件	wb·Software
 · 对方赔偿讲和：{0}	· The other side pays for peace: {0}
 · 对方这次的准备：{0}。	· The other side's preparations this time: {0}.
 · 对方这次的准备：挑了 {0} 落单的时候下手。	· The other side's preparation this time: it chose to strike when {0} was alone.
-· 对照·原版荧光莓酒：种子 ${0}×2（果子 ${1}）成本 ${2} → 4 分 ${3}（{4}%）、7 分 ${5}（{6}%）	· For comparison, the game's own glowberry wine: seed ${0}×2 (fruit ${1}) cost ${2} → 4 points ${3} ({4}%), 7 points ${5} ({6}%)
+· 对照·原版荧光莓酒：种子 ${0}×2（果子 ${1}）成本 ${2} → 4 分 ${3}（{4}%）、7 分 ${5}（{6}%）	· For comparison, the game's own BloomBerry wine: seed ${0}×2 (fruit ${1}) cost ${2} → 4 points ${3} ({4}%), 7 points ${5} ({6}%)
 · 对照（原来的算法）：一步追上落下的差距，反而涨了 {0}%	· For comparison (the old way): it catches up the whole gap in one step and rises {0}% instead
 · 对照（原来的算法）：多备 {0}，是这笔单子的 {1} 倍	· For comparison (the old way): {0} more stocked, {1}x this order
 · 对照：没交庇护费、没赔过钱，照常按谁硬交{0}	· For comparison: with no protection money and no payment made, whoever is weaker pays as usual{0}
@@ -6215,6 +6241,7 @@ wb·软件	wb·Software
 · 市面上肯卖给你的「机器」不够（还差约 {0} 件）。可以先从别的渠道弄进库房，比如走黑市从站外进货。	· Not enough "machines" on the market are sold to you (about {0} short). You can get them into the storeroom another way first, such as ordering from outside through the black market.
 · 布伦南	· Brennan
 · 布兰德	· Brand
+· 帕斯泰尔农牧收购员	· Pastel - Agriculture buyer
 · 帕斯泰尔少了 10 名王牌：{0}；账上 ${1} → ${2}；人还在路上，眼下能用的王牌 {3}/{4}｜{5}	· Pastel is 10 aces short: {0}; account ${1} → ${2}; they are still on the way, aces usable now {3}/{4}｜{5}
 · 带 {0} 去{1}装了{2}，歇 {3} 天。	· Took {0} to {1} to have {2} fitted; {3} days of rest.
 · 带投掷物	· With throwables
@@ -6385,6 +6412,7 @@ wb·软件	wb·Software
 · 当场付的进货单列 300 万	· Stock paid on the spot listed separately as 3,000,000
 · 当场动手：{0}	· Fights on the spot: {0}
 · 当天 8 笔：当场提醒 {0} 笔（大额货款、罚款、头一回的分红），其余 5 笔并进账单	· 8 entries that day: {0} notified on the spot (large payments for goods, fines, a first dividend), the other 5 merged into the bill
+· 当天。给你选的人送一笔钱，500、2,000 或 5,000。	· Same day. Delivers 500, 2,000 or 5,000 to the person you pick.
 · 当天不发，第二天早上合成一条：{0}	· Not sent the same day; combined into one the next morning: {0}
 · 当天事件收尾	· Wrapping up the day's events
 · 当天提货 {0} 份，货款 {1} 夜里进公司	· {0} collected that day; payment of {1} goes to the company at night
@@ -6528,6 +6556,8 @@ wb·软件	wb·Software
 · 我是柯林斯	· This is Collins
 · 我是赛琳·霍尔特大校。马先生，前两波的损失由我来讨回。这是军人之间的事，别让无关的人留在楼里。	· I am Senior Colonel Selene Holt. Mr Ma, I am here to collect for the losses of the first two waves. This is between soldiers; let nobody stay in the building who has no part in it.
 · 我替您问问。（给{0}发消息）	· I'll ask for you. (Message {0})
+· 我没给他送过东西	· I never gave him anything
+· 我没给他送过东西。	· I never gave him anything.
 · 我派人去	· I will send people
 · 我派人去。	· I will send people.
 · 我派我的人去矿上，护着工友	· I will send my people to the mine to guard the workers
@@ -6638,6 +6668,9 @@ wb·软件	wb·Software
 · 扣掉工资、原料、税	· After wages, materials and tax
 · 执照：注册费 5,000 → {0}	· Licences: registration fee 5,000 → {0}
 · 扩了私兵	· Private troops expanded
+· 扩建工地材料	· Expansion site materials (Material of any kind: ore, metal, scrap, chemicals, electronics, cloth)
+· 扩建工地采购员	· Station Expansion Site buyer
+· 扩建材料	· Material of any kind: ore, metal, scrap, chemicals, electronics, cloth
 · 扩建设施	· Expand facilities
 · 扩成{0} {1}	· Expand to {0} {1}
 · 扩编换装	· expands and re-equips
@@ -7247,6 +7280,7 @@ wb·软件	wb·Software
 · 普通模组加傲慢 → {0}	· Pride added to an ordinary module → {0}
 · 普通滤材	· Ordinary filter material
 · 普通滤材 {0}	· Ordinary filter material {0}
+· 普通酒、荧光莓	· Alcohol except the top wine grades, BloomBerry
 · 普通队员	· Regular member
 · 晴　宵禁	· Clear　Curfew
 · 智能	· Smart
@@ -7449,6 +7483,7 @@ wb·软件	wb·Software
 · 枪匠拓展（预览版）：{0}；登记进订货目录 {1} 样；挂到供应商货单上 {2} 样（其中子弹 {3} 样）	· Gunsmith Expansion (preview): {0}; {1} kinds entered in the order catalogue; {2} kinds on suppliers' goods lists ({3} of them ammunition)
 · 枪匠拓展（预览版）：枪 {0} 把、配件 {1} 个；装上配件共 {2} 次，装了以后数值有变化的 {3} 把；{4}	· Gunsmith Expansion (preview): {0} guns, {1} parts; parts fitted {2} times, {3} guns whose values changed after fitting; {4}
 · 枪匠里造不出单独物品的（是别的枪改出来的）：{0}	· Not buildable as separate items in Gunsmith (converted from other guns): {0}
+· 枪械、配件、刀具、弹药	· Weapons, Armor and Ammunition that your permit covers
 · 枪械配件算散货；鱼肉（大小块）、净水滤材不算	· Gun attachments count as loose lots; fish meat (large and small pieces) and water filter material do not
 · 枪械：队长与枪法高者优先；护甲：身甲一件 + 头盔（面具、背包）一件，体魄高者优先；近战：格斗高者优先；伤员最后	· Guns: leaders and the best shots first; armor: one body piece + one helmet (mask, pack), the strongest first; melee: the best fighters first; the wounded last
 · 枪法 +40；无视目标掩体；任何枪械 35% 概率命中要害；看穿光学迷彩与隐身	· Marksmanship +40; ignores the target's cover; 35% chance of a vital hit with any gun; sees through optical camouflage and stealth
@@ -7636,6 +7671,7 @@ wb·软件	wb·Software
 · 每罐	· Per jar
 · 每股 {0}（一手 {1}）　卖出每股约 {2}	· {0} per share ({1} per lot)  selling gives about {2} per share
 · 每行只剩一种作物，行名就是这种作物	· Each row holds one crop, and the row is named after it
+· 毒品毒药、梦帽菇、钥匙卡、违禁货	· Drugs and poisons, Dream Caps, keycards, Weapons, Ammunition, anything contraband
 · 毒雾	· Poison cloud
 · 比 {0} 周前	· vs {0} weeks ago
 · 比 {0} 天前　{1}	· Vs {0} days ago  {1}
@@ -8174,6 +8210,7 @@ wb·软件	wb·Software
 · 理赔通知：贵户{0}的损失经核定属于「失修免责」（出事前楼况已不足三成），本公司不予赔付。	· Claim notice: the loss at {0} is assessed as "no cover for neglect" (the building's condition was under 30% before the event); the company pays nothing.
 · 瑶池仙酿：后五个月大起大落 {0} 次，缺货日子 {1}%，设备配平 {2}，生产倾向 {3}	· Jade Pool Nectar: {0} big swings in the last five months, short of stock on {1}% of days, equipment balance {2}, production leaning {3}
 · 瓶子打印机	· Bottle Printer
+· 瓶装水、配给水、净水滤材	· Water of every grade, ice, water filters
 · 生产	· Production
 · 生命低于两成时 30% 概率无差别攻击	· Below 20% health, 30% chance to attack friend and foe alike
 · 生成问题报告	· Make a problem report
@@ -8306,6 +8343,7 @@ wb·软件	wb·Software
 · 督战官	· Overseer
 · 瞄准线	· Aim line
 · 瞳孔深处有一片不会熄灭的星空。	· Deep in the pupil is a starry sky that does not go out.
+· 知道了	· Got it
 · 知道了，不挑你的理。第三科的门一直开着。	· Understood, no hard feelings. The Third Section's door stays open.
 · 短信·左栏 {0}	· Messages · left column {0}
 · 短信·阿良	· Messages · Aliang
@@ -8322,6 +8360,7 @@ wb·软件	wb·Software
 · 石广生	· Shi Guangsheng
 · 矿上的条件一切照旧	· the mine's terms stay as they are
 · 矿业 · 七号矿带	· Mining · Belt Seven
+· 矿石、金属、废料、电子元件、塑料	· Material: ore, metal, scrap, electronics, plastic, fuel (not chemicals, flux or cloth)
 · 矿石：站里日产 {0}→{1}，出口 {2}，行情 {3}→{4}，矿工 {5}→{6}，索科洛夫账 {7}→{8} 百万	· Ore: station output per day {0}→{1}, exports {2}, market price {3}→{4}, miners {5}→{6}, Sokolov's account {7}→{8} million
 · 码头·供电	· Docks·power supply
 · 码头上都在搬{0}的货，清一色全是{1}，听说总部直接拨的专款。	· Everyone on the docks is moving {0}'s cargo, and all of it is {1}. I hear the head office sent special funds directly.
@@ -8373,6 +8412,7 @@ wb·软件	wb·Software
 · 私兵·{0}	· Private troops·{0}
 · 私兵·每周	· Private troops·weekly
 · 私兵每天的饷合计 ${0}万；一队每天：{1} ${2}、{3} ${4}、{5} ${6}	· Private troops' pay per day in all ${0} ten-thousands; a squad per day: {1} ${2}, {3} ${4}, {5} ${6}
+· 种子、饲料、鱼苗、活鼠、韧棉布料	· Seeds, grain and hops, BloomBerry, farm produce, feed, fry, live rats, Kotton cloth
 · 秘书那边的话也改口：{0}	· The secretary's wording changes too: {0}
 · 租出 {0}/{1} 间，每间每周 {2}	· {0}/{1} let, {2} each a week
 · 租户欠租	· Tenants behind on rent
@@ -8803,6 +8843,7 @@ wb·软件	wb·Software
 · 类型	· Type
 · 粉饰中	· being dressed up
 · 粮	· Food
+· 粮食储备库收粮员	· Authority Grain Reserve buyer
 · 粮食（最多五折，看库存）	· Food (at most half price, depends on stock)
 · 精度 {0}	· Accuracy {0}
 · 精度 {0}（体魄越高影响越小）	· Accuracy {0} (matters less the higher the Body)
@@ -8814,6 +8855,7 @@ wb·软件	wb·Software
 · 精锐（突击步枪＋陶瓷重甲头盔＋军用义眼、神经加速、皮下板，能力 75）	· Crack (assault rifle + heavy ceramic armor and helmet + military cybereye, neural accelerator, subdermal plate, ability 75)
 · 系统重置	· System reset
 · 索科洛夫仓里没有能提的货	· Sokolov's warehouse has no goods that can be taken
+· 索科洛夫回收员	· Sokolov Heavy Industry Recycling buyer
 · 索科洛夫矿区罢工被一伙武装人员驱散，矿工今日复工	· The strike in the Sokolov mining district was broken up by a group of armed people; the miners are back at work today
 · 索科洛夫重工 · 保安部	· Sokolov Heavy Industries · Security Department
 · 索科洛夫重工没惹你，被黑市打出来的仇 50：没动静；到 95：{0}	· Sokolov Heavy Industries did nothing to you; with a grudge of 50 from the black market's attacks it stays quiet; at 95: {0}
@@ -8822,6 +8864,8 @@ wb·软件	wb·Software
 · 繁荣	· Boom
 · 红点到货：重新看枪、两人各装上一个（装了 {0} 件）	· Red dots delivered: the guns are looked at again and both get one ({0} fitted)
 · 红点瞄准镜放进了「{0}」	· The red dot sight went into "{0}"
+· 红魔鬼收酒员	· Red Imp Brewery buyer
+· 红魔鬼窖藏收购员	· Red Imp - Cellar Acquisitions buyer
 · 约得：{0}（按现价成交）	· Yields about: {0} (filled at the current price)
 · 约需：{0}（按现价成交）	· Needs about: {0} (filled at the current price)
 · 约需：{0}（按现价成交）{1}	· Needs about: {0} (at the current price){1}
@@ -8950,6 +8994,7 @@ wb·软件	wb·Software
 · 网络升级里买	· Buy under network upgrades
 · 网购里 {0} 种货，其中枪 {1} 种；第一次认一遍 {2} 毫秒，之后 {3} 毫秒	· {0} kinds of goods in the online shop, {1} of them guns; first recognition pass {2} ms, afterwards {3} ms
 · 罗兰·克劳斯	· Roland Kraus
+· 罗非鱼植皮片、植皮罗非鱼卵	· Tilapia Skin Graft, Graft Tilapia Roe
 · 罚	· Fine
 · 罚款	· Fine
 · 罚款：管理局物价科	· Fine: Authority Price Section
@@ -9149,6 +9194,7 @@ wb·软件	wb·Software
 · 自选	· Watchlist
 · 自选 {0}	· Watchlist {0}
 · 致马老板：鉴于当前市场环境恶化，我方同意按清算估值出让名下全部股份，详情如下。	· To Boss Ma: as the market has worsened, we agree to sell all our shares at liquidation value; details below.
+· 臻品窖藏以上的好酒	· Wine of the top grades (no counterfeits)
 · 航道又堵了，老路子还在	· The lanes are blocked again. The old route is still there
 · 舰船不在能抢走的货里	· Ships are not among the goods that can be looted
 · 舰队	· The fleet
@@ -9177,6 +9223,7 @@ wb·软件	wb·Software
 · 荧光莓酒按酒质分三档：10 分以上是瑶池仙酿，5～9 分是臻品，1～4 分是普通。这一行是{0}的那一档；0 分的不能喝，不算在里面。	· BloomBerry wine comes in three grades by quality: 10 points and up is Jade Pool Nectar, 5 to 9 is Reserve, 1 to 4 is Ordinary. This row is the {0} grade; wine at 0 points cannot be drunk and is not counted.
 · 药剂未能存入军械库	· The serums could not be stored in the Armory
 · 药剂未能存入军械库。	· The serums could not be stored in the Armory.
+· 药品、化学品、咖啡豆、梦帽菇	· Medical (not contraband or skin grafts), Chemical Supplies, flux, coffee beans, Dream Caps
 · 莉娜	· Lina
 · 莉娜·沃斯	· Lina Voss
 · 莫爷，龚四海来收份子，麻烦您替我说句话。	· Master Mo, Gong Sihai has come to collect a share. Would you put in a word for me?
@@ -9557,6 +9604,7 @@ wb·软件	wb·Software
 · 资本的走狗，今天就先让你一步。这笔钱，我们会用来武装更多受苦的人。	· Lapdog of capital, today we give you this step. The money will arm more of those who suffer.
 · 资金不足：自 {0} 起未安排	· Not enough funds: nothing arranged from {0} on
 · 资金与升级	· Funds and upgrades
+· 赈济用粮	· Relief food (Processed Food, Nutrifruit, Fillerweed, synthetic meat)
 · 赌	· Gambling
 · 赌档分账	· Gambling den shares
 · 赌档的台子不够，输红眼的人在门外闹事	· The gambling dens are short of tables, and losers make trouble outside
@@ -9701,7 +9749,9 @@ wb·软件	wb·Software
 · 达夫雷只派民兵：从等级最低的地方抽（{0}）	· Davre sends militia only: drawn from the lowest-level places ({0})
 · 达夫雷多招了 14 名精英、6 名王牌、5 名普通：编成 {0} 支新的精锐队（机动），能派出来的 {1} → {2} 人；5 名普通编不满一队，留着补缺	· Davre hired 14 more elites, 6 aces and 5 regulars: formed into {0} new elite squads (mobile); people that can be sent {1} → {2}; 5 regulars do not fill a squad and are kept to fill gaps
 · 达夫雷持股 {0}% → {1}%	· Davray's holding {0}% → {1}%
+· 达夫雷收货员	· Davray Foods buyer
 · 达夫雷派总部的队出来要担的风险：你没打过它 ${0}；你昨天刚打过它 ${1}（只派外围的民兵是 ${2}）	· The risk Davre takes in sending its headquarters squad: ${0} if you never attacked it; ${1} if you attacked it yesterday (${2} for sending only the outer militia)
+· 达夫雷精品食品部采购员	· Davray - Fine Foods buyer
 · 达夫雷缺 30 名王牌：平时——{0}；昨天刚打过仗——{1}	· Davre is 30 aces short: in normal times {0}; having fought yesterday {1}
 · 过 20 天不加薪：{0} 忠诚 {1} → {2}（奖金换来的慢慢回落，没回到 50 以下）	· 20 days with no raise: {0} loyalty {1} → {2} (what a bonus gained fades slowly, not below 50)
 · 过 4 天：每天那张下了 {0} 次、每 2 天那张 {1} 次、暂停那张 {2} 次（应为 4、2、0）	· 4 days on: the daily list ordered {0} times, the two-day list {1} times, the paused list {2} times (should be 4, 2, 0)
@@ -9829,8 +9879,8 @@ wb·软件	wb·Software
 · 这一页出错了：{0}	· This page hit an error: {0}
 · 这不是买卖，柜台上价钱是 0。拍卖会在{0}开，底价按那时候市价的七成五，成交抽一成佣金，流拍收底价两个点的手续费，东西送回来。	· This is not a sale; the price on the counter is 0. The auction is held {0}; the reserve is 75% of the market price at that time, a sale costs 10% commission, and an unsold lot costs a fee of 2% of the reserve and is sent back.
 · 这不是退让，是例行调防。经费我部收下了，记住，治安部随时盯着你。	· This is not a retreat; it is a routine redeployment. The department accepts the funds. Remember: Security is watching you at all times.
-· 这个不归我们收（{0}）。{1}	· This is not ours to buy ({0}). {1}
-· 这个不归我们收（{0}）。你找{1}，他们收。	· This is not ours to buy ({0}). Go to {1}; they buy it.
+· 这个不归我们收（{0}）。{1}	· We don't buy this ({0}). {1}
+· 这个不归我们收（{0}）。你找{1}，他们收。	· We don't buy this ({0}). The {1} does: call them from Contacts.
 · 这个人在站里没有亲属、熟人	· This person has no relatives or acquaintances on the station
 · 这个存档不是 40 万人口的新档，不会折人	· This save is not a new one with a population of 400 thousand; people are not folded
 · 这个存档没有暗格，测不了	· This save has no hidden compartment; cannot be tested
@@ -9946,6 +9996,8 @@ wb·软件	wb·Software
 · 这点钱你拿着，别带头闹了	· Take this bit of money and stop leading the trouble
 · 这点钱你拿着，别带头闹了。	· Take this bit of money and stop leading the trouble.
 · 这点钱打发叫花子呢？想空手套白狼，门儿都没有！	· Is this what you throw to beggars? Something for nothing? Not a chance!
+· 这种东西我不签	· I won't sign something like this
+· 这种东西我不签。	· I won't sign something like this.
 · 这种人在站里很抢手	· People like this are in demand on the station
 · 这种货每件都不一样（词条、纯度、酒质），一行最多 {0} 件	· Every piece of these goods differs (affixes, purity, liquor quality); at most {0} per row
 · 这笔账我们算过了，打下去不划算，所以站归你自治了。	· We have done the sums: fighting on does not pay, so the station is yours to rule.
@@ -10105,6 +10157,7 @@ wb·软件	wb·Software
 · 配开局的记录{0}	· Record of the starting set-up{0}
 · 配开局：{0}	· Starting set-up: {0}
 · 配方原料	· Recipe materials
+· 配给用水	· Ration water (Water of any grade, ice)
 · 配装：{0} 人里 {1} 人拿上了编制指定的突击步枪	· Equipping: {1} of {0} hold the assault rifle set for the squad
 · 配送	· Shipping
 · 配额合约	· Quota contracts
@@ -10113,6 +10166,7 @@ wb·软件	wb·Software
 · 酸黄瓜	· Pickled Cucumber
 · 酿酒师分出 {0}% 的产出酿果酒	· Brewers give {0}% of their output to fruit wine
 · 酿酒拓展	· Brewing Expansion
+· 采购科验收员	· Logistics Services Procurement Section buyer
 · 重伤倒	· Down, badly wounded
 · 重大恶性案件：管理局 {0} 于 14 区当铺内遇害，治安部全员戒备，正全力追捕凶手。	· A grave crime: {0} of the Authority was killed in a pawnshop in zone 14. All of Security is on alert and in pursuit of the killer.
 · 重挑 {0} 人，处境分平均 {1}（全站随便抽是 {2}，越高越不稳）	· Re-picked {0} people, average situation score {1} (a random draw from the whole station gives {2}; higher is less stable)
@@ -10230,6 +10284,7 @@ wb·软件	wb·Software
 · 防爆重甲	· Bomb suit
 · 阵亡抚恤：从黑市账上出一个月的饷，进了下层居民手里	· Death benefit: a month's pay from the black market's account goes to Lower Levels residents
 · 阶段：{0}　下一步：{1}	· Stage: {0}  Next: {1}
+· 阿什文医疗采购员	· Ashvin Medical buyer
 · 阿良	· A-Liang
 · 阿良 st={0}，办成 {1} 件；下一步 → {2}	· Aliang st={0}, {1} errands done; next → {2}
 · 阿良 帮手 派他去办事	· Aliang, helper: send him on errands
@@ -10636,6 +10691,7 @@ wb·软件	wb·Software
 · 鲍三在码头太嚣张，上头让我去敲打敲打。马老板借几个人过来撑场子，分局欠你个人情。	· Bao San is too bold at the docks, and those above want me to rap his knuckles. Boss Ma, lend a few people to back us up, and the station house owes you a favour.
 · 鲍三在码头立住了脚，手底下换了一批更年轻的伙计。他把码头的规矩改得更严，唯独你店里出来的货，一律免检放行。	· Bao San has found his feet at the docks, with a younger crew under him. He made the docks' rules stricter; only goods from your shop pass without inspection.
 · 鲍三这次拼了老命，没打下来。马老板，你的人似乎没出全力啊。	· Bao San fought for his life this time, and we did not take it. Boss Ma, your people did not seem to give their all.
+· 鳗鱼、鱼子酱	· Eel, caviar
 · 鹰眼	· Hawkeye
 · 黑市一天的饷 {0}：{1}	· The black market's pay for a day, {0}: {1}
 · 黑市不在这笔钱里	· The black market is not covered by this money
@@ -10651,6 +10707,7 @@ wb·软件	wb·Software
 · 黑市平时撑不住的程度 {0}；人打掉三分之二、账上没钱以后 {1}（它的人对东家的感情按这个打折，最多打掉八成，要价跟着低）	· How near the black market normally is to breaking: {0}; with two thirds of its people gone and no money, {1} (its people's attachment to their employer is discounted by this, by 80% at most, and their asking pay falls with it)
 · 黑市改好了记录，三个月内信用分 +150。	· The black market changed the record: credit score +150 for three months.
 · 黑市有几个老油条在打听你的底细，我让人盯着，有动静再跟你说。	· A few old hands of the black market are asking about you; I have them watched and will tell you if anything stirs.
+· 黑市来人	· Black Market contact's buyer
 · 黑市来打你时，记着仇的 {0} 各自算账：跟来的 {1}	· When the black market attacks you, each of the {0} with a grudge does its own sums: {1} join
 · 黑市比你强时：{0}	· When the black market is stronger than you: {0}
 · 黑市没雇佣兵（按它的账不划算，或钱不够）	· The black market hired no mercenaries (it does not pay by its sums, or it lacks the money)
@@ -11054,7 +11111,7 @@ wb·软件	wb·Software
 · ，转催收 {0} 笔	· , {0} sent to collection
 · ，还从{0}雇了一队佣兵	· , and hired a squad of mercenaries from {0}
 · ，还收买了一个要去你那儿应聘的人	· , and bought someone who was going to apply to you
-· ，还被当成荧光莓酒	· , and still treated as Bloomberry Wine
+· ，还被当成荧光莓酒	· , and still treated as BloomBerry wine
 · ，还赔你 ${0}	·  and pay you ${0}
 · ，连砍 {0} 人	· , cuts {0} people in a row
 · ，雇了佣兵「{0}」	· , hired the mercenaries "{0}"
@@ -11914,9 +11971,13 @@ wb·软件	wb·Software
 一场的经过：	How one fight went:
 一块塑性炸药	a Plastic Explosive
 一块生肉	A piece of raw meat
-一天。有人要来寻仇，他带钱去谈	One day. Someone's coming for revenge; he takes money and goes to talk
+一天。到期不还的，他带两个人去把人押来：进你的公司干活，或者编进武装。工钱扣掉饭钱全拿来抵债。押来的心里有怨，可能跑，跑了可能去治安部告你。	One day. He brings in a debtor to work the debt off. They may run and report you.
+一天。回来告诉你这人干什么的、家里几口、欠没欠债、沾没沾药。	One day. He tells you their work, family, debts and drug use.
+一天。有人要来寻仇，他带钱去谈	One day. Someone wants revenge; he takes money and talks it out
+一天。有人要来寻仇，他带钱去谈。	One day. Someone wants revenge; he takes money and talks it out.
+一天。送 5,000 到一位富豪府上。	One day. Delivers 5,000 to a rich household.
 一天一包，雷打不动	A pack a day, without fail
-一天一趟，一趟最多八件。从店里挑货，他替你送到买主手里，按行情的八成收钱带回；一天跑不了几家，找不到出得起价的买主时，东西原样带回。违禁品和赃物他不送。	One trip a day, eight items a trip at most. Pick goods from the shop and he takes them to a buyer, collects 80% of the market price and brings it back. He cannot visit many in a day; when no buyer can pay the price, the goods come back as they were. He does not carry contraband or stolen goods.
+一天一趟，一趟最多八件。从店里挑货，他替你送到买主手里，按行情的八成收钱带回；一天跑不了几家，找不到出得起价的买主时，东西原样带回。违禁品和赃物他不送。	One trip a day, up to eight items, sold at 80% of market. No contraband or stolen goods.
 一天到晚弯着腰，背都直不起来	Bent over all day long. Can't straighten my back
 一天攒 {0} 名的火候（约 {1} 天出一名）	{0} of seasoning gathered a day (one in about {1} days)
 一天看六十个号，每个人三分钟	Sixty patients a day, three minutes each
@@ -11974,6 +12035,7 @@ wb·软件	wb·Software
 七号	No. 7
 七号巷道又渗水了，没人敢说	Tunnel 7 is leaking again, and nobody dares say a word
 七号矿带塌方|一整段岩层压下来，三条巷道被埋，伤员已经抬回来十几个，索科洛夫和 GP 合作社都停了工|矿石产量减半，金属锭、建材、机器会一路涨；约 20 天后才能复工|{0}	Cave-in in Belt Seven|A whole layer of rock came down and three tunnels are buried; over ten injured have been carried back, and both Sokolov and the GP Cooperative have stopped work|Ore output is halved; metal ingots, building materials and machines keep rising; work resumes in about 20 days|{0}
+七天。回来告诉你这人有没有偷钱、有没有被人收买。	Seven days. He tells you whether this person steals or has been bought.
 七宗罪不能随便加	The seven sins cannot be added freely
 七宗罪核心	Seven Sins core
 七折甩给你，要多少拿多少	I'll dump it on you at 30% off, take as much as you want
@@ -11999,6 +12061,7 @@ wb·软件	wb·Software
 三哥，龚四海在街上找我麻烦，请您帮着打个招呼。	Third Brother, Gong Sihai is giving me trouble on the street. Please have a word with him.
 三处要地已拔，局势已定。打管理局大楼那天，东门归我们。	The three key sites are cleared and the matter is settled. On the day of the Authority building, the east gate is ours.
 三处要地已拔，局势已定。打管理局大楼那天，东门归我们。事先说好，天亮以后，新桌子上得有我们的一把椅子。	The three key sites are cleared and the matter is settled. On the day of the Authority building, the east gate is ours. Agreed beforehand: after dawn there is a chair for us at the new table.
+三天。店里最近不对劲（货到不齐、客人变少、有人传闲话），他去打听是谁在出钱。	Three days. Something is wrong at the shop; he finds out who is paying for it.
 三年。之前在码头卸货	Three years. Unloaded cargo at the docks before that
 三成	three tenths
 三条路（可以叠加）：	Three ways (they can be combined):
@@ -12321,6 +12384,8 @@ wb·软件	wb·Software
 两名步枪手穿的是表里指定的软甲，没有换成更高档的重甲	Both riflemen wear the soft armour the table names, not the higher-tier heavy armour
 两名步枪手：一人拿到表里指定的步枪，另一人因库里没有第二把而保持空手，没有拿更高档的机枪（{0}、{1}）	Two riflemen: one gets the rifle the table names; the other stays empty-handed because there is no second one, and does not take the higher-tier machine gun ({0}, {1})
 两处同一个词的句子不再被当成改动很大	A sentence with the same word in two places is no longer treated as heavily changed
+两天。到期不还的，他去要。他不打人。	Two days. He collects an overdue debt. He does not hit people.
+两天。哪家公司对你断了货，他带 2,000 托人去说。说不成钱带回来。	Two days. A company cut you off; he takes 2,000 to settle it, and brings it back if it fails.
 两头吃？干掉吧	Playing both sides? Get rid of him
 两头都是熟人，我不掺和	I know both sides; I am staying out of it
 两头都是熟人，我不掺和。	I know both sides; I am staying out of it.
@@ -12361,6 +12426,7 @@ wb·软件	wb·Software
 个，按老办法算）：对不上	, counted the old way): mismatched
 中华船舶账上的钱不够，欠的债也多，第一银行不肯再借（{0} 艘要 {1}）。	China Shipping does not have the money and owes too much; First Bank will not lend more ({0} ships cost {1}).
 中华船舶账上的钱不够，欠的债也多，第一银行不肯再借（它要出 {0}）。	China Shipping does not have the money and owes too much; First Bank will not lend more (its part is {0}).
+中央水处理厂收水员	Central Water Plant - Water Purchasing buyer
 中层以上	Middle level and up
 中层区买地 $100,000（契税 ${0}）、盖房 $200,000；卖两套拿 ${1}，成本 ${2}，土地增值税 ${3}	Land bought in the middle levels for $100,000 (deed tax ${0}), built for $200,000; two units sold for ${1}, cost ${2}, land value tax ${3}
 中弹时由此件护甲防护的几率	The chance that this piece takes the hit
@@ -12783,7 +12849,7 @@ wb·软件	wb·Software
 会举牌：{0}	Would bid: {0}
 会克扣的 {0} 人（{1}%）；按原来的规矩是 {2} 人（{3}%）	{0} who would skim ({1}%); by the old rule {2} ({3}%)
 会来抢 {0} 的：{1}	Would come to seize {0}: {1}
-传世年份荧光莓酒（7 分，陈了 {0} 天）	Heirloom vintage glowberry wine (7 points, aged {0} days)
+传世年份荧光莓酒（7 分，陈了 {0} 天）	Heirloom vintage BloomBerry wine (7 points, aged {0} days)
 传奇 倒下！	Legend down!
 传奇「{0}」{1} 就位	Legend "{0}" {1} in place
 传奇「{0}」{1} 战死	Legend "{0}" {1} killed in action
@@ -12836,6 +12902,7 @@ wb·软件	wb·Software
 余额不足，无法增资	Insufficient balance, can't add capital
 余额不足，无法认购	Insufficient balance, can't subscribe
 作废	void
+作物、食品、肉鱼、活鼠活鱼	Food and Beverage, live rats and live fish (not eel, caviar, grain, hops or seeds)
 你 {0}%，{1}。	You {0}%, {1}.
 你<b>不允许</b>打扫店面	You are <b>NOT</b> allowed to clean the storefront
 你一个人看店挺不容易的	Can't be easy minding the shop by yourself
@@ -13915,7 +13982,7 @@ wb·软件	wb·Software
 加到	Raise to
 加到 {0} 留下	Raise to {0}, stays
 加就加吧，懒得计较	Raise it if you want, I can't be bothered to argue
-加工食品、面包谷物、营养果、填料草、合成肉（最多五折，看库存）	Processed food, bread and grain, nutrient fruit, filler grass, synthetic meat (up to 50% off, depending on stock)
+加工食品、面包谷物、营养果、填料草、合成肉（最多五折，看库存）	Processed Food, bread and grain, Nutrifruit, Fillerweed, synthetic meat (pays up to half, depending on stock)
 加强型液压臂，单手托得住重机枪	Reinforced hydraulic arms; can hold up a heavy machine gun one-handed
 加强型液压臂，可单手托举重机枪	A reinforced hydraulic arm that can hold up a heavy machine gun one-handed
 加派护卫，押车的从 {0} 人到 {1} 人	More guards, the escort goes from {0} to {1} people
@@ -14049,6 +14116,7 @@ wb·软件	wb·Software
 卡特尔的地盘是用血换的，不是拿钱买的！今天非废了你不可！	The Cartel's turf was paid for in blood, not bought with money! Today you get crippled!
 卡特尔的规矩就一条：收了人家的钱，就得护着人家的命。	The Cartel has one rule: whoever takes someone's money protects that someone's life.
 卡特尔算下来不划算，今天不打	By the cartel's sums it does not pay; no attack today
+卡迈克尔采购员	Carmicheal Pharmaceutical buyer
 卡顿	Stutter
 卢的一句已发。塞尔皮科办案那句：{0} 	Lu's line is sent. Serpico's line on the case: {0} 
 卢的谢礼：任选一份	Lou's thank-you gift: pick one
@@ -14326,6 +14394,7 @@ wb·软件	wb·Software
 合作愉快，需要再找我们。	A pleasure working with you. Call us when you need us again.
 合同工 {0} 人、黑户约 {1} 人；累计偷渡进来 {2}、遣返 {3}；黑户方针：{4}	Contract workers {0}, unregistered about {1}; stowaways in all {2}, deported {3}; policy on the unregistered: {4}
 合同已经结了	The contract's already closed
+合同约定的货物	The goods the tender names
 合并的熔炉按台平均显示（三台合计省电 60%，每台显示 {0}%）	Merged Furnaces show the average per machine (three together save 60% power; each shows {0}%)
 合计 {0} 秒（复制品上跑的；不含原版游戏自己过夜的时间，也不含醒来后车间分帧跑的那一段）	Total {0} s (run on a copy; without the base game's own time for the night, and without the part the workshop runs over several frames after waking)
 合计（下单全额付清）<color=#{0}><size=22><b> ${1}</b></size></color>	Total (paid in full on ordering)<color=#{0}><size=22><b> ${1}</b></size></color>
@@ -15085,6 +15154,7 @@ wb·软件	wb·Software
 威胁接管	Threatens to take over
 嫉妒：{0} → {1}；店里最强（{2}）；在工作 {3}	Envy: {0} → {1}; strongest in the shop ({2}); working {3}
 嫌命长直说，拿这点碎银子来买我们的地盘，做梦呢？	If you're tired of living, say so. Buy our turf with this loose change? Dream on.
+子午线兵工采购员	Meridian Ballistics Procurement Office buyer
 子女争产，股份拆开了	The children fought over the estate; the shares were split
 子弹穿深比它高＝全伤；一样＝只吃 45%；比它低＝只吃 12%	A bullet with higher penetration does full damage; equal, 45%; lower, 12%
 子车	Ziju
@@ -15253,7 +15323,7 @@ wb·软件	wb·Software
 对方赔偿讲和：{0}	The other side pays for peace: {0}
 对方这次的准备：{0}。	The other side's preparations this time: {0}.
 对方这次的准备：挑了 {0} 落单的时候下手。	The other side's preparation this time: it chose to strike when {0} was alone.
-对照·原版荧光莓酒：种子 ${0}×2（果子 ${1}）成本 ${2} → 4 分 ${3}（{4}%）、7 分 ${5}（{6}%）	For comparison, the game's own glowberry wine: seed ${0}×2 (fruit ${1}) cost ${2} → 4 points ${3} ({4}%), 7 points ${5} ({6}%)
+对照·原版荧光莓酒：种子 ${0}×2（果子 ${1}）成本 ${2} → 4 分 ${3}（{4}%）、7 分 ${5}（{6}%）	For comparison, the game's own BloomBerry wine: seed ${0}×2 (fruit ${1}) cost ${2} → 4 points ${3} ({4}%), 7 points ${5} ({6}%)
 对照（原来的算法）：一步追上落下的差距，反而涨了 {0}%	For comparison (the old way): it catches up the whole gap in one step and rises {0}% instead
 对照（原来的算法）：多备 {0}，是这笔单子的 {1} 倍	For comparison (the old way): {0} more stocked, {1}x this order
 对照：没交庇护费、没赔过钱，照常按谁硬交{0}	For comparison: with no protection money and no payment made, whoever is weaker pays as usual{0}
@@ -15537,6 +15607,7 @@ wb·软件	wb·Software
 布伦南	Brennan
 布兰德	Brand
 希望以后还能再见到你	I hope I'll see you again sometime
+帕斯泰尔农牧收购员	Pastel - Agriculture buyer
 帕斯泰尔少了 10 名王牌：{0}；账上 ${1} → ${2}；人还在路上，眼下能用的王牌 {3}/{4}｜{5}	Pastel is 10 aces short: {0}; account ${1} → ${2}; they are still on the way, aces usable now {3}/{4}｜{5}
 带 {0} 去{1}装了{2}，歇 {3} 天。	Took {0} to {1} to have {2} fitted; {3} days of rest.
 带头给	took the lead in giving
@@ -15754,6 +15825,7 @@ wb·软件	wb·Software
 当场付的进货单列 300 万	Stock paid on the spot listed separately as 3,000,000
 当场动手：{0}	Fights on the spot: {0}
 当天 8 笔：当场提醒 {0} 笔（大额货款、罚款、头一回的分红），其余 5 笔并进账单	8 entries that day: {0} notified on the spot (large payments for goods, fines, a first dividend), the other 5 merged into the bill
+当天。给你选的人送一笔钱，500、2,000 或 5,000。	Same day. Delivers 500, 2,000 or 5,000 to the person you pick.
 当天不发，第二天早上合成一条：{0}	Not sent the same day; combined into one the next morning: {0}
 当天出口进账 {0}；酒剩 {1}、纯水剩 {2}；公司账上 {3}；{4}	Export income of the day {0}; liquor left {1}, pure water left {2}; company account {3}; {4}
 当天提货 {0} 份，货款 {1} 夜里进公司	{0} collected that day; payment of {1} goes to the company at night
@@ -16250,6 +16322,8 @@ wb·软件	wb·Software
 我没有足够的信用点	I don't have enough Credits
 我没有足够的信用点买纯水	I don't have the Credits for Pure Water
 我没法上去打听，但私家侦探可以	I can't go up there and ask questions, but a private investigator could
+我没给他送过东西	I never gave him anything
+我没给他送过东西。	I never gave him anything.
 我派人去	I will send people
 我派人去。	I will send people.
 我派我的人去矿上，护着工友	I will send my people to the mine to guard the workers
@@ -16516,6 +16590,9 @@ wb·软件	wb·Software
 扩大档案箱的容量	Expand the size of the dossier
 扩建后的机器放置区域	A expanded bay for storing machines
 扩建后的物品存放区域	An expanded bay for storing items
+扩建工地材料	Expansion site materials (Material of any kind: ore, metal, scrap, chemicals, electronics, cloth)
+扩建工地采购员	Station Expansion Site buyer
+扩建材料	Material of any kind: ore, metal, scrap, chemicals, electronics, cloth
 扩编换装	expands and re-equips
 扫了 {0} 种物品	Scanned {0} items
 扫货从公司账上付款，货进仓库	Sweeps are paid from the company account; goods go to the warehouse
@@ -17317,6 +17394,7 @@ wb·软件	wb·Software
 普通模组加傲慢 → {0}	Pride added to an ordinary module → {0}
 普通滤材	Ordinary filter material
 普通滤材 {0}	Ordinary filter material {0}
+普通酒、荧光莓	Alcohol except the top wine grades, BloomBerry
 普通队员	Regular member
 晴　宵禁	Clear　Curfew
 智能	Smart
@@ -17637,6 +17715,7 @@ wb·软件	wb·Software
 枪托内侧烙有一枚天平纹章	A scales-of-justice crest is branded inside the stock
 枪是合法卖的，杀人的是他不是我	The gun was sold legally. He's the killer, not me
 枪械 {0}、护甲 {1}、近战 {2}	Firearms {0}, armor {1}, melee {2}
+枪械、配件、刀具、弹药	Weapons, Armor and Ammunition that your permit covers
 枪械配件算散货；鱼肉（大小块）、净水滤材不算	Gun attachments count as loose lots; fish meat (large and small pieces) and water filter material do not
 枪法 +40；无视目标掩体；任何枪械 35% 概率命中要害；看穿光学迷彩与隐身	Marksmanship +40; ignores the target's cover; 35% chance of a vital hit with any gun; sees through optical camouflage and stealth
 枪管上缠着一圈烧焦的隔热布	A strip of scorched heat cloth is wound round the barrel
@@ -17895,6 +17974,7 @@ wb·软件	wb·Software
 每股 {0}（一手 {1}）　卖出每股约 {2}	{0} per share ({1} per lot)  selling gives about {2} per share
 每行只剩一种作物，行名就是这种作物	Each row holds one crop, and the row is named after it
 毒剂舱的封条上印着三重警告标志	The agent tank's seal bears a triple warning symbol
+毒品毒药、梦帽菇、钥匙卡、违禁货	Drugs and poisons, Dream Caps, keycards, Weapons, Ammunition, anything contraband
 毒雾	Poison cloud
 比价</b>　<color=#ffffff60><size=13>同类货物不同供应商的价格（由低到高）	Price comparison</b>　<color=#ffffff60><size=13>The same good at different suppliers (cheapest first)
 比你硬（{0}），不交；	Stronger than you ({0}), won't pay; 
@@ -18618,6 +18698,7 @@ wb·软件	wb·Software
 瑶池仙酿：后五个月大起大落 {0} 次，缺货日子 {1}%，设备配平 {2}，生产倾向 {3}	Jade Pool Nectar: {0} big swings in the last five months, short of stock on {1}% of days, equipment balance {2}, production leaning {3}
 瑶池年份{0}	Jade Pool Vintage {0}
 瓶子打印机	Bottle Printer
+瓶装水、配给水、净水滤材	Water of every grade, ice, water filters
 瓶身上的批号已被刮去	The batch number on the vial has been scratched off
 瓶身上的批号被刮掉了	The batch number has been scratched off the vial
 生产	Production
@@ -18858,6 +18939,7 @@ wb·软件	wb·Software
 瞳孔深处有一片不会熄灭的星空	Deep in the pupil is a starry sky that does not go out
 瞳孔深处有一片不会熄灭的星空。	Deep in the pupil is a starry sky that does not go out.
 知情不报者，同罪	Those who withhold information will be treated as accomplices
+知道了	Got it
 知道了。孩子明天不去了	Understood. The kid won't go tomorrow
 知道了。我去拦	Got it. I'll go stop it
 知道了。我这就去治安部	Got it. I'm going to Security now
@@ -18883,6 +18965,7 @@ wb·软件	wb·Software
 矿上的条件一切照旧	the mine's terms stay as they are
 矿上那点工钱，够吃够住就不错了	Mine pay barely covers food and rent
 矿业 · 七号矿带	Mining · Belt Seven
+矿石、金属、废料、电子元件、塑料	Material: ore, metal, scrap, electronics, plastic, fuel (not chemicals, flux or cloth)
 矿石：站里日产 {0}→{1}，出口 {2}，行情 {3}→{4}，矿工 {5}→{6}，索科洛夫账 {7}→{8} 百万	Ore: station output per day {0}→{1}, exports {2}, market price {3}→{4}, miners {5}→{6}, Sokolov's account {7}→{8} million
 码头·供电	Docks·power supply
 码头三号仓那个搬货的小伙子，昨晚下工就没回来，他妈打着手电在码头找了一宿。	That young guy who hauls cargo at Dock Warehouse 3 didn't come home after his shift last night. His mom searched the docks all night with a flashlight.
@@ -18949,6 +19032,7 @@ wb·软件	wb·Software
 私兵·{0}	Private troops·{0}
 私兵·每周	Private troops·weekly
 私兵每天的饷合计 ${0}万；一队每天：{1} ${2}、{3} ${4}、{5} ${6}	Private troops' pay per day in all ${0} ten-thousands; a squad per day: {1} ${2}, {3} ${4}, {5} ${6}
+种子、饲料、鱼苗、活鼠、韧棉布料	Seeds, grain and hops, BloomBerry, farm produce, feed, fry, live rats, Kotton cloth
 种子自己收、自己种回去（平均一天补种	Seeds are collected and replanted by themselves (on average, replanted per day
 种的人吃不起，吃的人不会种	The ones who grow it can't afford it, and the ones who eat it can't grow it
 秘书那边的话也改口：{0}	The secretary's wording changes too: {0}
@@ -19423,6 +19507,7 @@ wb·软件	wb·Software
 米酒	Rice Wine
 粉饰中	being dressed up
 粮我送	I'll send the food
+粮食储备库收粮员	Authority Grain Reserve buyer
 粮食（最多五折，看库存）	Food (at most half price, depends on stock)
 精度 {0}	Accuracy {0}
 精度 {0}（体魄越高影响越小）	Accuracy {0} (matters less the higher the Body)
@@ -19434,6 +19519,7 @@ wb·软件	wb·Software
 糟了，我得赶紧走，刚刚收到呼叫	Shit, I gotta go soon, just got paged
 系统重置	System reset
 索科洛夫仓里没有能提的货	Sokolov's warehouse has no goods that can be taken
+索科洛夫回收员	Sokolov Heavy Industry Recycling buyer
 索科洛夫矿区罢工被一伙武装人员驱散，矿工今日复工	The strike in the Sokolov mining district was broken up by a group of armed people; the miners are back at work today
 索科洛夫重工 · 保安部	Sokolov Heavy Industries · Security Department
 索科洛夫重工 建筑部	Sokolov Heavy Industry, Construction Dept.
@@ -19443,6 +19529,8 @@ wb·软件	wb·Software
 紧。所以要找靠得住的商户	Tight. That's why we need reliable merchants
 红点到货：重新看枪、两人各装上一个（装了 {0} 件）	Red dots delivered: the guns are looked at again and both get one ({0} fitted)
 红点瞄准镜放进了「{0}」	The red dot sight went into "{0}"
+红魔鬼收酒员	Red Imp Brewery buyer
+红魔鬼窖藏收购员	Red Imp - Cellar Acquisitions buyer
 约得：{0}（按现价成交）	Yields about: {0} (filled at the current price)
 约需：{0}（按现价成交）	Needs about: {0} (filled at the current price)
 约需：{0}（按现价成交）{1}	Needs about: {0} (at the current price){1}
@@ -19612,6 +19700,7 @@ wb·软件	wb·Software
 网购里 {0} 种货，其中枪 {1} 种；第一次认一遍 {2} 毫秒，之后 {3} 毫秒	{0} kinds of goods in the online shop, {1} of them guns; first recognition pass {2} ms, afterwards {3} ms
 罗兰·克劳斯	Roland Kraus
 罗德尔拍卖行寄来的拍卖结算单	An auction settlement statement from Rodell Auction House
+罗非鱼植皮片、植皮罗非鱼卵	Tilapia Skin Graft, Graft Tilapia Roe
 罚	Fine
 罚款：管理局物价科	Fine: Authority Price Section
 罢工多扛了 {0} 天	the strike held {0} more days
@@ -19966,6 +20055,7 @@ wb·软件	wb·Software
 至少要等风头过去	Until the heat is off, at least
 致马老板：鉴于当前市场环境恶化，我方同意按清算估值出让名下全部股份，详情如下。	To Boss Ma: as the market has worsened, we agree to sell all our shares at liquidation value; details below.
 臻品 {0}、普通 {1}、种子 {2}；站里果酒产量 {3}，酿果酒的店 {4} 家	Premium {0}, ordinary {1}, seed {2}; station fruit wine output {3}, {4} shops brewing fruit wine
+臻品窖藏以上的好酒	Wine of the top grades (no counterfeits)
 航道又堵了，老路子还在	The lanes are blocked again. The old route is still there
 舰船不在能抢走的货里	Ships are not among the goods that can be looted
 舰长听到这个消息肯定会很高兴	The Captain's gonna love to hear that
@@ -19999,6 +20089,7 @@ wb·软件	wb·Software
 药便宜了，赶紧把家里的备上	Meds are cheap. Better stock up at home
 药剂未能存入军械库	The serums could not be stored in the Armory
 药剂未能存入军械库。	The serums could not be stored in the Armory.
+药品、化学品、咖啡豆、梦帽菇	Medical (not contraband or skin grafts), Chemical Supplies, flux, coffee beans, Dream Caps
 药品却永远不够用	and there's never enough meds
 药已经放进您后柜台了	The drugs are already in your back counter
 药效不强，但感觉很舒服	It was subtle but pleasant
@@ -20643,6 +20734,7 @@ wb·软件	wb·Software
 资金不足，未缴纳；	No money in the account, won't pay; 
 资金不足：自 {0} 起未安排	Not enough funds: nothing arranged from {0} on
 资金与升级	Funds and upgrades
+赈济用粮	Relief food (Processed Food, Nutrifruit, Fillerweed, synthetic meat)
 赊给你	I'll put it on credit
 赌	Gambling
 赌档分账	Gambling den shares
@@ -20846,7 +20938,9 @@ wb·软件	wb·Software
 达夫雷只派民兵：从等级最低的地方抽（{0}）	Davre sends militia only: drawn from the lowest-level places ({0})
 达夫雷多招了 14 名精英、6 名王牌、5 名普通：编成 {0} 支新的精锐队（机动），能派出来的 {1} → {2} 人；5 名普通编不满一队，留着补缺	Davre hired 14 more elites, 6 aces and 5 regulars: formed into {0} new elite squads (mobile); people that can be sent {1} → {2}; 5 regulars do not fill a squad and are kept to fill gaps
 达夫雷持股	Davray holds
+达夫雷收货员	Davray Foods buyer
 达夫雷派总部的队出来要担的风险：你没打过它 ${0}；你昨天刚打过它 ${1}（只派外围的民兵是 ${2}）	The risk Davre takes in sending its headquarters squad: ${0} if you never attacked it; ${1} if you attacked it yesterday (${2} for sending only the outer militia)
+达夫雷精品食品部采购员	Davray - Fine Foods buyer
 达夫雷缺 30 名王牌：平时——{0}；昨天刚打过仗——{1}	Davre is 30 aces short: in normal times {0}; having fought yesterday {1}
 过 20 天不加薪：{0} 忠诚 {1} → {2}（奖金换来的慢慢回落，没回到 50 以下）	20 days with no raise: {0} loyalty {1} → {2} (what a bonus gained fades slowly, not below 50)
 过 4 天：每天那张下了 {0} 次、每 2 天那张 {1} 次、暂停那张 {2} 次（应为 4、2、0）	4 days on: the daily list ordered {0} times, the two-day list {1} times, the paused list {2} times (should be 4, 2, 0)
@@ -21033,8 +21127,8 @@ wb·软件	wb·Software
 这东西连封条都还好好的	It is still sealed and all
 这个不合规矩，我不要	That's not proper. I don't want it
 这个不够	This isn't enough
-这个不归我们收（{0}）。{1}	This is not ours to buy ({0}). {1}
-这个不归我们收（{0}）。你找{1}，他们收。	This is not ours to buy ({0}). Go to {1}; they buy it.
+这个不归我们收（{0}）。{1}	We don't buy this ({0}). {1}
+这个不归我们收（{0}）。你找{1}，他们收。	We don't buy this ({0}). The {1} does: call them from Contacts.
 这个不能说	Can't say
 这个人不在了	That person is gone
 这个人在站里没有亲属、熟人	This person has no relatives or acquaintances on the station
@@ -21287,6 +21381,8 @@ wb·软件	wb·Software
 这点钱打发叫花子呢？想空手套白狼，门儿都没有！	Is this what you throw to beggars? Something for nothing? Not a chance!
 这瓶我请。熬过去就好了	This bottle's on me. You'll get through it
 这种东西我不碰	I don't touch stuff like that
+这种东西我不签	I won't sign something like this
+这种东西我不签。	I won't sign something like this.
 这种东西我已经买过一个了	I bought one of these already
 这种事你别掺和，丢了饭碗不值	Stay out of this. It's not worth losing your job over
 这种事别来找我	Don't come to me with this kind of thing
@@ -21570,6 +21666,7 @@ wb·软件	wb·Software
 配开局：{0}	Starting set-up: {0}
 配方原料	Recipe materials
 配方给你	Here's the formula
+配给用水	Ration water (Water of any grade, ice)
 配给站今天开门晚了，队排到拐角	The Commissary opened late today. Line went around the corner
 配装：{0} 人里 {1} 人拿上了编制指定的突击步枪	Equipping: {1} of {0} hold the assault rifle set for the squad
 配额	Quota
@@ -21585,6 +21682,7 @@ wb·软件	wb·Software
 酸黄瓜	Pickled Cucumber
 酿酒师分出 {0}% 的产出酿果酒	Brewers give {0}% of their output to fruit wine
 酿酒拓展	Brewing Expansion
+采购科验收员	Logistics Services Procurement Section buyer
 里面什么情况，打听不到	No word on what's inside
 重伤倒	Down, badly wounded
 重大恶性案件：管理局 {0} 于 14 区当铺内遇害，治安部全员戒备，正全力追捕凶手。	A grave crime: {0} of the Authority was killed in a pawnshop in zone 14. All of Security is on alert and in pursuit of the killer.
@@ -21775,6 +21873,7 @@ wb·软件	wb·Software
 阵亡抚恤：从黑市账上出一个月的饷，进了下层居民手里	Death benefit: a month's pay from the black market's account goes to Lower Levels residents
 阶段：{0}　下一步：{1}	Stage: {0}  Next: {1}
 阿什文医保{0}	Ashvin health insurance {0}
+阿什文医疗采购员	Ashvin Medical buyer
 阿良 st={0}，办成 {1} 件；下一步 → {2}	Aliang st={0}, {1} errands done; next → {2}
 阿良不在了	A-Liang is gone
 阿良修好了店里那把晃荡的凳子	A-Liang fixed the wobbly stool in the shop
@@ -22304,6 +22403,7 @@ wb·软件	wb·Software
 鲍三在码头太嚣张，上头让我去敲打敲打。马老板借几个人过来撑场子，分局欠你个人情。	Bao San is too bold at the docks, and those above want me to rap his knuckles. Boss Ma, lend a few people to back us up, and the station house owes you a favour.
 鲍三在码头立住了脚，手底下换了一批更年轻的伙计。他把码头的规矩改得更严，唯独你店里出来的货，一律免检放行。	Bao San has found his feet at the docks, with a younger crew under him. He made the docks' rules stricter; only goods from your shop pass without inspection.
 鲍三这次拼了老命，没打下来。马老板，你的人似乎没出全力啊。	Bao San fought for his life this time, and we did not take it. Boss Ma, your people did not seem to give their all.
+鳗鱼、鱼子酱	Eel, caviar
 鳞片在光下呈暗绿色	The scales look dark green under light
 鹰眼	Hawkeye
 黑名单为空：全部物品都会搬运	The blacklist is empty: everything moves
@@ -22323,6 +22423,7 @@ wb·软件	wb·Software
 黑市开的赌档。越穷的人去得越勤	Gambling dens run by the Black Market. The poorer the patron, the more often they come
 黑市改好了记录，三个月内信用分 +150。	The black market changed the record: credit score +150 for three months.
 黑市有几个老油条在打听你的底细，我让人盯着，有动静再跟你说。	A few old hands of the black market are asking about you; I have them watched and will tell you if anything stirs.
+黑市来人	Black Market contact's buyer
 黑市来打你时，记着仇的 {0} 各自算账：跟来的 {1}	When the black market attacks you, each of the {0} with a grudge does its own sums: {1} join
 黑市比你强时：{0}	When the black market is stronger than you: {0}
 黑市没雇佣兵（按它的账不划算，或钱不够）	The black market hired no mercenaries (it does not pay by its sums, or it lacks the money)
@@ -22734,7 +22835,7 @@ wb·软件	wb·Software
 ，转催收 {0} 笔	, {0} sent to collection
 ，还从{0}雇了一队佣兵	, and hired a squad of mercenaries from {0}
 ，还收买了一个要去你那儿应聘的人	, and bought someone who was going to apply to you
-，还被当成荧光莓酒	, and still treated as Bloomberry Wine
+，还被当成荧光莓酒	, and still treated as BloomBerry wine
 ，还赔你 ${0}	 and pay you ${0}
 ，连砍 {0} 人	, cuts {0} people in a row
 ，雇了佣兵「{0}」	, hired the mercenaries "{0}"

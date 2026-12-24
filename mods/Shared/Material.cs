@@ -1,6 +1,9 @@
 // Compiled separately into each mod. No state crosses assembly boundaries.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Reflection;
+using HarmonyLib;
 
 namespace LocalMods
 {
@@ -120,15 +123,10 @@ namespace LocalMods
                 if (spent.ContainsKey(item))
                     return;
                 Frame owner = holding > 0 ? frame : null;
-                spent[item] = owner;
-                if (owner != null)
-                    return;
-                try
-                {
-                    Destroy(item);
-                    spent.Remove(item);
-                }
-                catch (Exception error) { Storage.Fault("removing a used-up stack", error); }
+                if (owner == null)
+                    Remove(item, false);
+                else
+                    spent[item] = owner;
             }
         }
 
@@ -138,10 +136,16 @@ namespace LocalMods
         // game's routine has run; the count then differs from the noted one and that
         // mod leaves it alone. Each call owns a frame, so a call inside another one
         // never removes what the outer call holds. A held item is spent: it pays for
-        // nothing more, and a removal that fails is tried again at the next call.
+        // nothing more, and a removal that fails is retried between drops.
         internal sealed class Frame { internal Frame Previous; }
+        private static readonly Frame removing = new Frame(), expired = new Frame();
         private static Frame frame;
         private static readonly Dictionary<GameItem, Frame> spent = new Dictionary<GameItem, Frame>();
+        internal const string SaveBlockText = "save_block_material";
+        private static readonly string saveBlock = typeof(Material).Assembly.GetName().Name + ".spent-material";
+        private const double RetryWindow = 5, RetryInterval = 0.25;
+        internal static Func<double> Clock = () => (double)Stopwatch.GetTimestamp() / Stopwatch.Frequency;
+        private static double retryUntil, nextRetry;
         private static int holding;
 
         internal static bool Spent(GameItem item) => item != null && spent.ContainsKey(item);
@@ -164,25 +168,140 @@ namespace LocalMods
                         open = true;
                 if (open)
                     frame = mine.Previous;
+                Drain(mine);
+            }
+            catch (Exception error) { Storage.Fault("ending a drop", error); }
+        }
+
+        private static void Drain(Frame owner, bool lastAttempt = false)
+        {
+            if (spent.Count != 0)
+            {
                 var due = new List<GameItem>();
-                foreach (KeyValuePair<GameItem, Frame> entry in spent)
-                    if (entry.Value == mine || entry.Value == null)
+                foreach (var entry in spent)
+                    if (entry.Value == owner || entry.Value == null)
                         due.Add(entry.Key);
                 foreach (GameItem item in due)
                 {
-                    try
-                    {
-                        Destroy(item);
-                        spent.Remove(item);
-                    }
-                    catch (Exception error)
-                    {
-                        spent[item] = null;
-                        Storage.Fault("removing a used-up stack", error);
-                    }
+                    if (spent.TryGetValue(item, out Frame current) && (current == owner || current == null))
+                        Remove(item, current == null);
+                    if (!lastAttempt || !spent.TryGetValue(item, out current) || current != null)
+                        continue;
+                    spent[item] = expired;
+                    Storage.Fault("removing an upgrade material before saving",
+                        new InvalidOperationException("Removal timed out; the material remains spent for this run."));
                 }
             }
-            catch (Exception error) { Storage.Fault("ending a drop", error); }
+            if (retryUntil != 0 && !spent.ContainsValue(null) && !spent.ContainsValue(removing))
+                ClearBlock();
+        }
+
+        private static void Remove(GameItem item, bool retry)
+        {
+            var inventory = item.parentInventory;
+            int before = item.unitCount;
+            bool reducing = false;
+            spent[item] = removing;
+            try
+            {
+                // Destroy can mark the item destroyed before the inventory has expelled it.
+                if (retry && inventory != null && item is GameItemElement element && element.IsDestroyed())
+                {
+                    if (!inventory.Expel(item) && item.parentInventory != null)
+                        throw new InvalidOperationException("The inventory still holds the destroyed material.");
+                }
+                else if (retry && before > 1)
+                {
+                    reducing = true;
+                    SetUnits(item, before - 1);
+                }
+                else
+                    Destroy(item);
+                spent.Remove(item);
+            }
+            catch (Exception error)
+            {
+                Storage.FaultWithStack("removing a used-up stack", error);
+                if (reducing && item.unitCount < before || item.parentInventory == null
+                    && (item.unitCount < 1 || inventory != null && item is GameItemElement removed
+                        && removed.IsDestroyed()))
+                {
+                    spent.Remove(item);
+                    return;
+                }
+                spent[item] = null;
+                if (retryUntil == 0)
+                    Storage.Guard("blocking a save during material removal", StartRetry);
+            }
+        }
+
+        private static void StartRetry()
+        {
+            if (!RemovalTick.Available)
+                return;
+            double now = Clock();
+            string reason = TextTable.Get(SaveBlockText);
+            retryUntil = now + RetryWindow;
+            nextRetry = now + RetryInterval;
+            AutosaveHelper.SetModBlock(saveBlock, reason);
+        }
+
+        internal static void Enable()
+        {
+            ModHook.OnGameLoadedInit -= Reset;
+            ModHook.OnGameLoadedInit += Reset;
+        }
+
+        internal static void Disable()
+        {
+            ModHook.OnGameLoadedInit -= Reset;
+            Reset();
+        }
+
+        private static void Reset()
+        {
+            spent.Clear();
+            frame = null;
+            ClearBlock();
+        }
+
+        private static void ClearBlock()
+        {
+            if (retryUntil != 0)
+                Storage.Guard("clearing the material save block", () => AutosaveHelper.ClearModBlock(saveBlock));
+            retryUntil = nextRetry = 0;
+        }
+
+        // Tick runs even with automatic saving off. Set the block at the failure so
+        // SaveNow also sees it if its coroutine resumes before the next tick.
+        [HarmonyPatch]
+        private static class RemovalTick
+        {
+            private static readonly MethodInfo tick = AccessTools.Method("AutosaveHelper:Tick", Type.EmptyTypes);
+            internal static bool Available => tick != null && tick.IsPublic && tick.IsStatic
+                && tick.ReturnType == typeof(void);
+            private static MethodInfo TargetMethod() => tick;
+
+            private static bool Prepare() => Available;
+
+            private static void Prefix()
+            {
+                if (retryUntil == 0)
+                    return;
+                try
+                {
+                    double now = Clock();
+                    if (now < nextRetry)
+                        return;
+                    nextRetry = now + RetryInterval;
+                    Drain(null, lastAttempt: now >= retryUntil);
+                }
+                catch (Exception error)
+                {
+                    ClearBlock();
+                    Storage.Fault("retrying upgrade material removal", error);
+                }
+            }
         }
 
         internal static bool Held(GameItem source, Func<bool> drop)

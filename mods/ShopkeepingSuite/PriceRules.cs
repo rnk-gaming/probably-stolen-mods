@@ -19,7 +19,7 @@ namespace ShopkeepingSuite
         internal float MarketUntil = float.PositiveInfinity;
         internal List<PriceEntry> Events;
         internal string SignType;
-        internal bool MarketRead;
+        internal bool MarketRead, HasCollector;
         internal int MarketCount, MarketSeen;
     }
 
@@ -92,7 +92,7 @@ namespace ShopkeepingSuite
 
         private static string Signed(long value) => (value > 0 ? "+" : "")
             + value.ToString(CultureInfo.InvariantCulture) + "%";
-        internal static string Tooltip(PriceAnswer answer, IDictionary<string, string> text)
+        internal static string Tooltip(PriceAnswer answer, IDictionary<string, string> text, string marketKey)
         {
             if (answer == null || answer.Total == 0 && answer.SignType == null)
                 return "";
@@ -109,7 +109,7 @@ namespace ShopkeepingSuite
             int market = Total(0, answer.Factor);
             if (market != 0)
                 parts.Add(sign ? string.Format(CultureInfo.InvariantCulture, text[TextKeys.PriceSignMarket],
-                Signed(market), answer.MarketCount) : text[TextKeys.PriceMarket] + " " + Signed(market));
+                Signed(market), answer.MarketCount) : text[marketKey] + " " + Signed(market));
             string line = sign ? string.Format(CultureInfo.InvariantCulture, text[TextKeys.PriceSignNow],
                 text[SignPrices.NameKey(answer.SignType)], answer.Total == 0 ? text[TextKeys.PriceSignUsual]
                 : Signed(answer.Total)) : string.Format(CultureInfo.InvariantCulture, text[TextKeys.PriceNow],

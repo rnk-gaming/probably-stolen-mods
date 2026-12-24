@@ -58,6 +58,8 @@ namespace ShopkeepingSuite
             Member("identifier", (MemberInfo)typeof(GameItem).GetField("identifier", Any)
                 ?? typeof(GameItem).GetProperty("identifier", Any), typeof(string));
             Member("invElement", typeof(EmporiumEntry).GetProperty("invElement", Any), typeof(GameGridInventory));
+            Member("backInvinvElement", (MemberInfo)typeof(EmporiumEntry).GetField("backInvinvElement", Any)
+                ?? typeof(EmporiumEntry).GetProperty("backInvinvElement", Any), typeof(GameGridInventory));
             Member("Instance", (MemberInfo)typeof(EmporiumEntry).GetField("Instance", Any)
                 ?? typeof(EmporiumEntry).GetProperty("Instance", Any), typeof(EmporiumEntry), true);
             Member("current", (MemberInfo)typeof(OverlayHandler).GetField("current", Any)

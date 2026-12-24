@@ -1,4 +1,4 @@
-Off the Books: Probably a Farm Story Tweaks 3.4.4
+Off the Books: Probably a Farm Story Tweaks 3.4.5
 RnK Gaming
 
 WHAT IT DOES
@@ -7,6 +7,8 @@ Smuggler on every visit. This mod uses the following chances for each machine on
 visit, so a machine is not always for sale:
 - 25% while you own none of that machine
 - 5% once you own one
+Machines in the hidden stash count as yours. If the stash cannot be read, the chances
+are based on the machines you own in the shop.
 Research requirements are kept: the cooking machine and the takeaway terminal need
 Cooking research; the four perfume machines need Perfumery.
 A Fine or Luxury Wine Bottle shows the fermenting bottle while its wine ferments.

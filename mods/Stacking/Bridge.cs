@@ -9,6 +9,8 @@ namespace Stacking
     internal static partial class Bridge
     {
         internal const string EconomyId = "suoer.stationeconomy";
+        // Other mods of ours set this tag on grids that use machine bay stacking.
+        internal const string StackPlaceTag = "RNK_STACK_PLACE_TAG";
         internal static string HarmonyId = "mod.rnk.stacking";
         internal static bool Active, Installed;
         private static bool gaveUp, running;
@@ -49,6 +51,8 @@ namespace Stacking
             SplitLook.Reset();
             SortMerge.Reset();
             PackedMaterials.Reset();
+            Later.Reset();
+            MiddaySave.Disconnect();
             RestGuard.Reset();
             TargetGuard.Reset();
             NestedUseGuard.Reset();
@@ -56,7 +60,10 @@ namespace Stacking
             VarietyGuard.Reset();
             RequestGuard.Reset();
             BarterGuard.Reset();
+            UnitSites.Reset();
             Active = Installed = gaveUp = running = StampInstalled = PairInstalled = false;
+            sellerInstalled = false;
+            sellerItems = default;
             pairA = pairB = null;
             pairKnown = false;
             pairEmpty = 0;
@@ -65,6 +72,7 @@ namespace Stacking
             OkHolder = null;
             HasOwnRule = null;
             PackedUsableInstalled = packedUsableTried = false;
+            gourdsInstalled = false;
             reported.Clear();
         }
 
@@ -74,11 +82,12 @@ namespace Stacking
         internal static void Fault(string where, Exception error)
             => Fault(where, error, false);
 
-        internal static void Fault(string where, Exception error, bool details)
+        internal static void Fault(string where, Exception error, bool details, string consequence = null)
         {
             try
             {
-                Report(where, "a fault in " + where + "; leaving the original answer. "
+                string outcome = consequence == null ? "; leaving the original answer." : ". " + consequence;
+                Report(where, "a fault in " + where + outcome + " "
                     + (details ? error.ToString() : error.GetType().Name));
             }
             catch (Exception) { }
@@ -87,9 +96,13 @@ namespace Stacking
         // Mod discovery happens during startup; slot questions read the cached decision.
         internal static bool On() => Active && Installed && running && Switch("enabled") && EconomyOn();
 
+        // The harness creates bare inventories without initialising their tag dictionary.
+        internal static bool IsTaggedPlace(GameInventory inventory) =>
+            inventory.dict != null && inventory.IsTag(StackPlaceTag);
+
         internal static bool IsBackpack(GameInventory inventory)
         {
-            if (!(inventory is GameGridInventory))
+            if (!(inventory is GameGridInventory) || IsTaggedPlace(inventory))
                 return false;
             GameItem parent = Parent(inventory);
             return parent != null && Backpack(parent);
@@ -102,6 +115,8 @@ namespace Stacking
             GameItem parent = Parent(inventory);
             if (parent == null || !Owned(parent))
                 return false;
+            if (IsTaggedPlace(inventory))
+                return Switch("machine_bays");
             if (Backpack(parent))
                 return Switch("backpacks") && (!BackpackUpgrade.Needs(parent) || Upgrade(parent) >= 1);
             string group = Rules.ExtraPlace(parent.identifier);

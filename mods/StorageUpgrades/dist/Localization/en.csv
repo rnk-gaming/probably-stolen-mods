@@ -1,5 +1,6 @@
 # Off the Books: Storage Upgrades. English texts. To translate, copy this file to the language's
 # code (zh.csv for Chinese, de.csv for German) and change the text after the first comma. Keep {0}, {1} and so on.
+save_block_material,"an upgrade material is being removed"
 options_title,"Off the Books: Storage Upgrades"
 section_storage,"Storage"
 removal_option,"Before removing this mod: list what to move"

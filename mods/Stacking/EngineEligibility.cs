@@ -24,7 +24,8 @@ namespace Stacking
                     result.Reason = "a debug item or combat backpack";
                 else if (HasInventory(item))
                     result.Reason = "an inventory inside";
-                else if (item.state?.dict?.ContainsKey("ALCOHOL_VALUE") == true)
+                else if (item.state?.dict?.ContainsKey(ConsumableHelper.ALCOHOL_VALUE) == true
+                    && !Rules.WineGourd(item.identifier))
                     result.Reason = "liquor";
                 else if (item.onToggleSlotItemFunc != null || item.onConfigureSlotItemFunc != null)
                     result.Reason = "use from its slot";

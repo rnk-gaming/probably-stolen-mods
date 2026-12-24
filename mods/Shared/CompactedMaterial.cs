@@ -27,6 +27,8 @@ namespace LocalMods
         private static Func<GameItem, int> count;
         private static Action<GameItem, GameItem> use;
         private static Func<GameItem, GameItem, bool> canUse;
+        private static Func<GameItem, MaterialCompactorHelper.Kind> gameKind;
+        private static Func<MaterialCompactorHelper.Kind, bool> nativeUse;
         private static Func<GameItem, int[]> progress;
         [ThreadStatic] private static bool askingOther;
 
@@ -61,10 +63,36 @@ namespace LocalMods
             }
         }
 
-        // Usable kinds already call the compactor from their source delegate. Other
-        // kinds need this entry point; the caller leaves a foreign handler alone.
-        internal static bool NeedsTargetUse(GameItem source, GameItem target) =>
-            CanTarget(source, target) && source.onThisTargetItemFunc == null;
+        // Every pack has a merge callback. Only the game's usable kinds also
+        // have a source callback that unwraps a unit for the target.
+        internal static bool NeedsTargetUse(GameItem source, GameItem target)
+        {
+            if (!CanTarget(source, target))
+                return false;
+            var callback = source.onThisTargetItemFunc;
+            if (callback == null)
+                return true;
+            if (callback.GetInvocationList().Length != 1)
+                return false;
+            // CreateCompacted declares the merge callback on its compiler-generated nested type.
+            Type owner = callback.Method.DeclaringType;
+            if (owner?.DeclaringType != compactorType || owner?.Name != "<>c")
+                return false;
+            try
+            {
+                var kind = gameKind(source);
+                if (kind != null)
+                    return !nativeUse(kind);
+                Storage.Fault("identifying a compacted material kind",
+                    new InvalidOperationException("The game's kind lookup returned null."));
+                return false;
+            }
+            catch (Exception error)
+            {
+                Storage.Fault("checking how a compacted material targets an item", error);
+                return false;
+            }
+        }
 
         // Outside patch guards: exceptions from the game or another mod must propagate.
         internal static void UseOn(GameItem source, GameItem target) => use(source, target);
@@ -116,7 +144,7 @@ namespace LocalMods
         private static void UsePrefix(GameItem __0, GameItem __1, out Drop __state) =>
             __state = Begin(__0, __1, false);
 
-        // These prefixes run after every owner's recipe prefix, before Stacking
+        // These prefixes run after the recipe prefix of every mod that has one, before Stacking
         // separates the source. A recipe keeps ownership even when stack_steps is off.
         private static class NativeUse
         {

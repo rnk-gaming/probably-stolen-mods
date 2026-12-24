@@ -30,15 +30,22 @@ namespace LocalMods
             builder.AddLine(text, true, RenderHandler.ColorPalette.LightCyan);
         internal static long Faults;
         private static readonly Action<string, Exception> writeFault = WriteFault;
+        private static readonly Action<string, Exception> writeFaultWithStack = (where, error) =>
+            Log?.Invoke(Prefix + " a fault in " + where + ". " + error);
         private static readonly Action<string, Exception> fault = Fault;
 
-        internal static void Fault(string where, Exception error)
+        internal static void Fault(string where, Exception error) => ReportFault(where, error, writeFault);
+
+        internal static void FaultWithStack(string where, Exception error) =>
+            ReportFault(where, error, writeFaultWithStack);
+
+        private static void ReportFault(string where, Exception error, Action<string, Exception> write)
         {
             unchecked
             {
                 Faults++;
             }
-            FaultGuard.Report(reported, where, writeFault, error);
+            FaultGuard.Report(reported, where, write, error);
         }
 
         private static void WriteFault(string where, Exception error) =>

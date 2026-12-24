@@ -14,6 +14,7 @@ namespace Stacking
         private readonly string name, text, description, sprite, atlas;
         private readonly long value, baseValue, lateValue, backupValue;
         private readonly GridShape shape;
+        internal bool NeedsSeller => Features.NeedsSeller(State, modified, features);
 
         internal UnitState(GameItem item, bool own)
         {
@@ -57,8 +58,8 @@ namespace Stacking
             if (a.value != b.value || a.baseValue != b.baseValue
                 || a.lateValue != b.lateValue || a.backupValue != b.backupValue)
                 return "value";
-            return EngineRules.TagDifference(a.State, b.State, ref bottles)
-                ?? EngineRules.TagDifference(b.State, a.State, ref bottles);
+            return EngineRules.TagDifference(a, b, ref bottles)
+                ?? EngineRules.TagDifference(b, a, ref bottles);
         }
 
         internal void Apply(GameItem item, bool keepMissing = false)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
 using HarmonyLib;
 using UnityEngine;
 using LocalMods;
@@ -25,6 +26,20 @@ namespace StationEconomyCompat
 
         internal static void Fault(string where, Exception error) =>
             FaultGuard.Report(faulted, where, writeFault, error);
+
+        internal static void ReportFaultOnce(ref int reported, string where, Exception error)
+        {
+            if (Interlocked.Exchange(ref reported, 1) != 0)
+                return;
+            try
+            {
+                Log("[Station Economy Compat] a fault in " + where + ". " + error.ToString());
+            }
+            catch (Exception)
+            {
+                // Reporting must not let a fault escape into Station Economy.
+            }
+        }
 
         internal static void Guard(string where, Action action) => FaultGuard.Run(where, action, fault);
 
@@ -52,12 +67,15 @@ namespace StationEconomyCompat
         internal static void TryInstall()
         {
             CompactedGoods.TryInstall();
+            FarmStoryGoods.TryInstall();
             FurnaceFeed.TryInstall();
             FurnaceHopper.TryInstall();
             FundedShopFounding.TryInstall();
             BulkStackUse.TryInstall();
             EnglishAdditions.TryInstall();
+            PhoneEnglishLabels.TryInstall();
             EnglishNames.TryInstall();
+            EnglishHistory.TryInstall();
             EnglishPreviews.TryInstall();
             EnglishInitials.TryInstall();
             TryInstallFit();

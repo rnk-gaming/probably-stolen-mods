@@ -65,7 +65,7 @@ namespace FaucetUpgrades
             && Hook("OnNewGameStarted", typeof(Action<string>))
             && Hook("OnNetworkUpgradeUnlocked", typeof(Action<string>))
             && Hook("OnLeavingStoreEarly", typeof(Action)) && Hook("OnGoingSleepLate", typeof(Action))
-            && Hook("OnShutterOpenedLate", typeof(Action));
+            && Hook("OnShutterOpenedLate", typeof(Action)) && Hook("OnGameSaving", typeof(Action));
 
         private static bool Hook(string name, Type handler)
         {

@@ -10,10 +10,10 @@ namespace FaucetUpgrades
         internal static void Postfix() => FaucetRuntime.Guard("attaching faucet", FaucetRuntime.Attach);
     }
 
-    [HarmonyPatch(typeof(PlayerStore), nameof(PlayerStore.SaveGame), new Type[0])]
-    internal static class FaucetSavePatch
+    [HarmonyPatch(typeof(AutosaveHelper), nameof(AutosaveHelper.Tick), new Type[0])]
+    internal static class FaucetSaveRetryPatch
     {
-        [HarmonyPrepare] private static bool Prepare() => FaucetShapes.Fits();
-        internal static void Prefix() => FaucetRuntime.BeforeSave();
+        [HarmonyPrepare] private static bool Prepare() => FaucetShapes.Fits() && FaucetShapes.SaveRetryFits();
+        internal static void Prefix() => FaucetRuntime.TickSave();
     }
 }

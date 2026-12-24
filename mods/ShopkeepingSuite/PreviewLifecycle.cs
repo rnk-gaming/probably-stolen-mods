@@ -21,6 +21,7 @@ namespace ShopkeepingSuite
                 {
                     SearchPreview.Loading();
                     SearchPreview.Loaded();
+                    InspectionLamp.ShopLoaded();
                 }
             });
             InspectionLamp.Enable();
@@ -41,6 +42,7 @@ namespace ShopkeepingSuite
         private static void Loaded()
         {
             SearchPreview.Loaded();
+            InspectionLamp.ShopLoaded();
             // The research is registered here, when a game exists; never when the mod is enabled.
             // It also reads whether the research is bought.
             InspectionLamp.SettingsChanged();

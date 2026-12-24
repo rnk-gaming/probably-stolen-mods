@@ -142,7 +142,13 @@ namespace MachineUpgrades
             if (source == null || target == null || source == target)
                 return false;
             Track track = FindMaterialTrack(material, target);
-            if (track == null || Level(target, track) >= track.Max)
+            if (track == null)
+                return false;
+            int level = Level(target, track);
+            if (level >= track.Max)
+                return false;
+            if (track.Effect == Effect.Storage && target.identifier == Recycler
+                && !RecyclerCanAddRow(target, track, level + 1))
                 return false;
             if (track.Effect == Effect.Capacity && (BottlePrinterCreatedPatch.NativeCount(target) < 9
                 || BottlePrinterCreatedPatch.GameCanUpgrade(target)

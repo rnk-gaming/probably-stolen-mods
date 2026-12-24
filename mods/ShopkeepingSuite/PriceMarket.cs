@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
+using LocalMods;
 
 namespace ShopkeepingSuite
 {
@@ -13,6 +14,8 @@ namespace ShopkeepingSuite
         internal static Func<MethodInfo> Method = ()
             => AccessTools.Method(AccessTools.TypeByName("StationEconomy.Market"), "ValueFactor", new[] {
             typeof(GameItem) });
+        internal static Func<MethodInfo> CollectorMethod = () =>
+            AccessTools.Method(AccessTools.TypeByName("StationEconomy.Clients"), "CurrentCollector", Type.EmptyTypes);
         internal static Func<GameItem, double> Bind(Type type, MethodInfo method)
         {
             if (type == null || !type.IsClass || !type.IsAbstract || !type.IsSealed || !(type.IsPublic
@@ -27,10 +30,12 @@ namespace ShopkeepingSuite
 
         private bool checkedRunning, bound, failed;
         private Func<GameItem, double> reader;
+        private bool collectorChecked;
+        private Func<object> collector;
         private sealed class Cached
         {
             internal float At, ValidAt = float.NegativeInfinity;
-            internal double Value = 1;
+            internal (double Factor, bool HasCollector) Reading = (1, false);
             internal bool SampleFault;
         }
 
@@ -68,10 +73,44 @@ namespace ShopkeepingSuite
             SuiteMod.Fault("price market", error);
         }
 
-        private static double Retained(Cached value, float now) => now >= value.ValidAt
-            && now - value.ValidAt < 60f ? value.Value : 1;
+        private bool HasCollector()
+        {
+            try
+            {
+                if (!collectorChecked)
+                {
+                    collectorChecked = true;
+                    MethodInfo method = CollectorMethod();
+                    Type result = method?.ReturnType;
+                    if (result == null || result.IsValueType || !typeof(object).IsAssignableFrom(result)
+                        || !MemberShape.Method(method, result, true, false))
+                        throw new InvalidOperationException("Station Economy's CurrentCollector shape differs");
+                    collector = (Func<object>)method.CreateDelegate(typeof(Func<object>));
+                }
+
+                return collector?.Invoke() != null;
+            }
+            catch (Exception error)
+            {
+                collector = null;
+                SuiteMod.Fault("price collector", error);
+                return false;
+            }
+        }
+
+        private static bool Retained(Cached value, float now) => now >= value.ValidAt && now - value.ValidAt < 60f;
         internal float ValidUntil(GameItem item) => cache.TryGetValue(item, out Cached value) ? value.ValidAt + 60f
             : float.PositiveInfinity;
+        private void ReadFactor(GameItem item, Cached value, float now)
+        {
+            double factor = reader(item);
+            if (PriceRules.ValidFactor(factor))
+            {
+                value.Reading = (factor, HasCollector());
+                value.ValidAt = now;
+            }
+        }
+
         // The item display uses 1 for unknown. An average must exclude unknown readings.
         internal double ReadSample(GameItem item, float now)
         {
@@ -92,18 +131,11 @@ namespace ShopkeepingSuite
                     value.SampleFault = true;
                     cache.Remove(item);
                     cache.Add(item, value);
-                    double factor = reader(item);
-                    if (PriceRules.ValidFactor(factor))
-                    {
-                        value.ValidAt = now;
-                        value.Value = factor;
-                    }
-
+                    ReadFactor(item, value, now);
                     value.SampleFault = false;
                 }
 
-                return !value.SampleFault && now >= value.ValidAt && now - value.ValidAt < 60f ? value.Value
-                    : double.NaN;
+                return !value.SampleFault && Retained(value, now) ? value.Reading.Factor : double.NaN;
             }
             catch (Exception error)
             {
@@ -112,35 +144,32 @@ namespace ShopkeepingSuite
             }
         }
 
-        internal double Read(GameItem item, float now)
+        internal (double Factor, bool HasCollector) Read(GameItem item, float now)
         {
             if (failed || item == null)
-                return 1;
+                return (1, false);
             try
             {
                 if (!Ready())
-                    return 1;
-                if (cache.TryGetValue(item, out Cached value) && now >= value.At && now - value.At < 1f)
-                    return Retained(value, now);
-                if (value == null || now < value.At)
-                    value = new Cached();
-                double factor = reader(item);
-                if (PriceRules.ValidFactor(factor))
+                    return (1, false);
+                bool recent = cache.TryGetValue(item, out Cached value) && now >= value.At && now - value.At < 1f;
+                if (!recent)
                 {
-                    value.ValidAt = now;
-                    value.Value = factor;
+                    if (value == null || now < value.At)
+                        value = new Cached();
+                    ReadFactor(item, value, now);
+                    value.At = now;
+                    value.SampleFault = false;
+                    cache.Remove(item);
+                    cache.Add(item, value);
                 }
 
-                value.At = now;
-                value.SampleFault = false;
-                cache.Remove(item);
-                cache.Add(item, value);
-                return Retained(value, now);
+                return Retained(value, now) ? value.Reading : (1, false);
             }
             catch (Exception error)
             {
                 Fault(error);
-                return 1;
+                return (1, false);
             }
         }
 

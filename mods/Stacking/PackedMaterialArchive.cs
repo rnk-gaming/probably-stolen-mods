@@ -8,82 +8,153 @@ namespace Stacking
     internal static partial class PackedMaterials
     {
         private const string RestKey = "held_material_packs_v1";
+        private const string RecoveryKey = "held_material_packs_v1_unreadable";
+        private const string ArchiveBlockId = "rnk.stacking.held-materials";
         private static readonly HashSet<string> packIds = new HashSet<string>
         {
             "compacted_scrap_metal", "common_electronic_tray", "wire_spool", "compacted_junk",
             "screw_box", "filament_spool"
         };
-        private static bool archiveDirty, archiveUnread, archiving;
+        private static bool archiveDirty, archiveNeedsRead, archiving, archiveBlocked;
+        private static string unreadRecord;
         internal static Func<string> ReadHeld = () => ModHelper.GetModData("rnk.stacking", RestKey, "");
         internal static Action<string> WriteHeld = text => ModHelper.SetModData("rnk.stacking", RestKey, text);
         internal static Func<GameItem, string> EncodeHeld = EncodePack;
         internal static Func<string, GameItem> DecodeHeld = DecodePack;
 
-        internal static void NewGame(string _) => LoadHeld();
+        internal static void NewGame(string _)
+        {
+            Later.Reset();
+            LoadHeld();
+        }
 
         internal static void LoadHeld()
         {
+            BlockArchive(false);
             held.Clear();
             archiveDirty = false;
-            archiveUnread = true;
+            unreadRecord = null;
+            archiveNeedsRead = true;
             try
             {
-                string text = ReadHeld();
-                var restored = new List<HeldPack>();
-                if (!string.IsNullOrEmpty(text))
-                {
-                    string[] rows = text.Split('\n');
-                    if (rows[0] != "1")
-                        throw new FormatException("Unknown held-pack record version.");
-                    foreach (string row in rows.Skip(1))
-                    {
-                        var item = DecodeHeld(Encoding.UTF8.GetString(Convert.FromBase64String(row)));
-                        if (!IsPack(item) || item.unitCount != 1 || item.parentInventory != null)
-                            throw new FormatException("Invalid restored material pack.");
-                        restored.Add(new HeldPack { Item = item });
-                    }
-                }
-                held.AddRange(restored);
-                archiveUnread = false;
+                ReadArchive();
+                SaveHeld();
                 ReturnHeld();
             }
             catch (Exception error) { Bridge.Fault("loading held material packs; saved record retained", error); }
         }
 
-        private static void RememberHeld()
+        private static void ReadArchive()
         {
-            archiveDirty = true;
-            SaveHeld();
-        }
-
-        // The game's save always runs: a fault of ours never stops the player's save.
-        // A failed write is reported once and tried again at the next save.
-        private static void BeforeSave() => SaveHeld();
-
-        private static bool SaveHeld()
-        {
-            if (!archiveDirty)
-                return true;
-            if (archiving)
-                return false;
+            string text = ReadHeld();
+            archiveNeedsRead = false;
+            if (string.IsNullOrEmpty(text))
+                return;
             try
             {
-                archiving = true;
-                if (archiveUnread)
-                    throw new InvalidOperationException("The earlier held-pack record could not be read.");
-                var rows = new List<string> { "1" };
-                foreach (HeldPack pack in held)
-                    rows.Add(Convert.ToBase64String(Encoding.UTF8.GetBytes(EncodeHeld(pack.Item))));
-                WriteHeld(string.Join("\n", rows));
-                archiveDirty = false;
-                return true;
+                string[] rows = text.Split('\n');
+                if (rows[0] != "1")
+                    throw new FormatException("Unknown held-pack record version.");
+                var restored = new List<HeldPack>();
+                foreach (string row in rows.Skip(1))
+                {
+                    var item = DecodeHeld(Encoding.UTF8.GetString(Convert.FromBase64String(row)));
+                    if (!IsPack(item) || item.unitCount != 1 || item.parentInventory != null)
+                        throw new FormatException("Invalid restored material pack.");
+                    restored.Add(new HeldPack { Item = item });
+                }
+                held.AddRange(restored);
             }
             catch (Exception error)
             {
-                Bridge.Fault("saving held material packs; their record is written again at the next save", error);
-                return false;
+                unreadRecord = text;
+                archiveDirty = true;
+                Bridge.Fault("reading held material packs", error, true,
+                    "The unreadable text will be kept for recovery.");
+            }
+        }
+
+        private static void RememberHeld()
+        {
+            archiveDirty = true;
+            SaveHeld(allowBlock: true);
+        }
+
+        private static void BeforeSave() => SaveHeld();
+
+        private static void BlockArchive(bool needed) =>
+            MiddaySave.Update(ArchiveBlockId, TextKeys.SaveWaitingForMaterials, needed, ref archiveBlocked);
+
+        internal static void RetryHeld()
+        {
+            if (!archiveBlocked)
+                return;
+            // Give the record one retry before the game's next midday save check.
+            try { SaveHeld(); }
+            finally { BlockArchive(false); }
+        }
+
+        private static void SaveHeld(bool allowBlock = false)
+        {
+            if (archiving || (!archiveDirty && !archiveNeedsRead))
+                return;
+            bool retryable = false;
+            try
+            {
+                archiving = true;
+                if (archiveNeedsRead)
+                    ReadArchive();
+                if (!archiveDirty)
+                    return;
+                if (unreadRecord != null)
+                    StoreRecovery(unreadRecord);
+                string text = EncodeArchive();
+                retryable = unreadRecord == null;
+                WriteHeld(text);
+                if (ReadHeld() != text)
+                    throw new InvalidOperationException("The held-pack record could not be stored in this run.");
+                unreadRecord = null;
+                archiveDirty = false;
+                BlockArchive(false);
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("saving held material packs", error, true,
+                    "The record will be retried. Game saves can continue.");
+                BlockArchive(retryable && (allowBlock || archiveBlocked));
             }
             finally { archiving = false; }
+        }
+
+        private static string EncodeArchive()
+        {
+            var rows = new List<string> { "1" };
+            foreach (HeldPack pack in held)
+            {
+                string text = EncodeHeld(pack.Item);
+                if (string.IsNullOrEmpty(text))
+                    throw new InvalidOperationException("The game did not encode a held material pack.");
+                rows.Add(Convert.ToBase64String(Encoding.UTF8.GetBytes(text)));
+            }
+            return string.Join("\n", rows);
+        }
+
+        private static void StoreRecovery(string text)
+        {
+            string key = RecoveryKey;
+            for (int suffix = 1; ; suffix++)
+            {
+                string existing = ModHelper.GetModData("rnk.stacking", key, null);
+                if (existing == text)
+                    return;
+                if (existing == null)
+                    break;
+                key = RecoveryKey + "_" + suffix;
+            }
+            ModHelper.SetModData("rnk.stacking", key, text);
+            if (ModHelper.GetModData("rnk.stacking", key) != text)
+                throw new InvalidOperationException("The unreadable held-pack record could not be copied.");
+            Bridge.Report(key, "The unreadable held-material record was copied to " + key + ".");
         }
 
         private static string EncodePack(GameItem item)

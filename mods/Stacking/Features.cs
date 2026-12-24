@@ -5,6 +5,26 @@ namespace Stacking
     // Price features belong to an item's unique id. Copying one never shares it.
     internal static class Features
     {
+        // A hidden condition can be exposed later. The game answers IsTag from modifiedState,
+        // but the saved tags must also be checked while the derived state is being rebuilt.
+        internal static bool NeedsSeller(TagSystem state, TagSystem modified, List<ItemFeature> features) =>
+            state == null || Bridge.TagOn(state, Rules.FakeFound) || Bridge.TagOn(modified, Rules.FakeFound)
+            || Conditional(features, true);
+
+        // A settlement destroys the entire object even when two purchases cost the same.
+        internal static bool PossibleFake(GameItem item) =>
+            item?.itemFeatures?.Count > 0 && (Bridge.TagOn(item.state, Rules.FakePaid)
+                || Bridge.TagOn(item.modifiedState, Rules.FakePaid)) && Conditional(item.itemFeatures, false);
+
+        private static bool Conditional(List<ItemFeature> features, bool keepUnknown)
+        {
+            if (features != null)
+                foreach (var feature in features)
+                    if (feature == null ? keepUnknown : feature.useCondition)
+                        return true;
+            return false;
+        }
+
         internal static bool Same(List<ItemFeature> left, List<ItemFeature> right)
             => Compare(left, right, false);
 

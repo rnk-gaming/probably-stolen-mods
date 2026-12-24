@@ -5,7 +5,7 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.10.1";
+        internal const string Version = "2.11.0";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
             Previews, Initials, FundedFounding, BulkMaterials;
         internal static ConfigEntry<int> FitShare;
@@ -75,19 +75,27 @@ namespace StationEconomyCompat
             FundedShopFounding.Active = true;
             BulkStackUse.Active = true;
             CompactedGoods.Active = true;
+            FarmStoryGoods.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
+            ModHook.OnGameLoadedLate -= CompactedCollectors.TryInstall;
+            ModHook.OnNewGameStarted -= OnNewGameStarted;
             ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly += Bridge.InstallOrSayWhy;
+            ModHook.OnGameLoadedLate += CompactedCollectors.TryInstall;
+            ModHook.OnNewGameStarted += OnNewGameStarted;
             Bridge.TryInstall();
         }
 
         public void OnDisable()
         {
             CompactedGoods.Active = false;
+            FarmStoryGoods.Active = false;
             Incompatible.Disable();
             EnglishAdditions.Disable();
+            PhoneEnglishLabels.Disable();
             EnglishNames.Disable();
+            EnglishHistory.Disable();
             EnglishPreviews.Disable();
             EnglishInitials.Disable();
             FurnaceFeed.Disable();
@@ -96,6 +104,8 @@ namespace StationEconomyCompat
             BulkStackUse.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
+            ModHook.OnGameLoadedLate -= CompactedCollectors.TryInstall;
+            ModHook.OnNewGameStarted -= OnNewGameStarted;
             // The loader removes all patches under HarmonyId afterwards.
             Bridge.Installed = false;
             Bridge.ConvertInstalled = false;
@@ -103,5 +113,7 @@ namespace StationEconomyCompat
         }
 
         private static void OnModAssetsLoaded(LoadedMod mod) => Bridge.TryInstall();
+
+        private static void OnNewGameStarted(string _) => CompactedCollectors.TryInstall();
     }
 }

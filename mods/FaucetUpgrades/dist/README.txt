@@ -1,4 +1,4 @@
-Off the Books: Faucet Upgrades 0.3.1
+Off the Books: Faucet Upgrades 0.4.1
 RnK Gaming
 
 WHAT IT DOES
@@ -21,6 +21,7 @@ when you buy a tap during a run.
 - Faucet Instruction: a note beside Control in the faucet window. Hover over it for
   water treatment, full-tank warnings and how to upgrade, fill and fit containers.
 - Only your own items go in the slots. No stolen goods or contraband.
+- If the faucet's slots could not be saved, autosave and manual saving can wait briefly while the faucet tries again.
 
 LEVEL 1 (no faucet-upgrade research needed)
 - Put Kotton Fabric in the pre-filter slot. It removes half the sediment from tap
@@ -100,11 +101,12 @@ All settings are in the Mods list and in Options, under Off the Books: Faucet Up
   liquid in the tanks stays there: empty the tanks first.
 
 SAVING
-The game saves the faucet at the end of the day, with the rest of the shop.
+The mod tries to save the faucet slots whenever the game saves, including at the end of the day.
 - If the saved faucet data cannot be read, the normal tap still works. Switch Treat
   tap water off and on, or load again, to retry.
-- If the slots cannot be saved, the status and a note on the counter next morning state
-  that the slots were not saved, and the game keeps the previous faucet data. Loading
+- If the slots cannot be saved, autosave and manual saving can wait for up to 30 seconds.
+  A notice appears straight away and the mod tries again. The night save still runs.
+  The status and a note on the counter next morning show if the game kept the previous faucet data. Loading
   after that can lose items you moved into slots or duplicate items you moved out. Do
   not move slot items, save again before you quit, and keep a copy of the save if it
   happens again.
