@@ -12,7 +12,7 @@ namespace Stacking
             "wire", "printer_plastic", "gun_part", "nuts_metal", "junk",
             // Filter holders accept one unit; equal wear is compared before merging.
             "kotton_fabric",
-            "common_chemical", "restricted_chemical", "common_medical", "restricted_medical",
+            "common_chemical", "restricted_chemical", "common_medical",
             // Composition and purity live in tags; only identical medicine merges.
             "bandage_item", "hemostatic_bandage_item", "topical_bandage_item", "tilapia_skin_graft",
             "birth_control_pill", "fanta_pill", "phagimycin_pill", "unlicensed_phagimycin_pill",

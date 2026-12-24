@@ -1,0 +1,4 @@
+# English overrides for Station Economy, loaded by Off the Books: Station Economy Compat.
+t00001,"{0} 亿␞{0}"
+t00002,"你打电话说有货要出？我是{0}来收货的。␞You called about goods to sell? I'm from {0}, here to collect."
+t00003,"这趟带了 {0} 信用点，按货论价。␞I brought {0} credits. Each item gets its own price."

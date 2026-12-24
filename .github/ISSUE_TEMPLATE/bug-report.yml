@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in one of the mods does not work as it should.
+title: 'Bug: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A bug report needs your Player.log and your mod list: I can't test with every mod out there, and without the log I usually can't find the bug or fix it.
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Which mod?
+      multiple: true
+      options:
+        - 'Off the Books: Backpacks'
+        - 'Off the Books: Storage Upgrades'
+        - 'Off the Books: Machine Upgrades'
+        - 'Off the Books: Faucet Upgrades'
+        - 'Off the Books: Stacking'
+        - 'Off the Books: Shopkeeping Suite'
+        - 'Off the Books: Perks'
+        - 'Off the Books: Scavenging Pool'
+        - 'Off the Books: Probably a Farm Story Tweaks'
+        - 'Off the Books: Station Economy Compatibility'
+        - 'Not sure'
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what happened, and what you expected instead. A screenshot can be dragged in here.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Player.log
+      description: |
+        Drag the file into this field. The log can be found here: `%USERPROFILE%\AppData\LocalLow\Questing Goose Studio\Probably Stolen`
+        The game starts a new Player.log every time it starts, so take it before you start the game again. After that, the one you need is Player-prev.log.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Your mod list
+      description: The other mods you play with. A screenshot of the Mods list in the game is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: For example whether it happens every time, or a save where it happens (zipped, dragged in here).
+    validations:
+      required: false

@@ -18,7 +18,9 @@ namespace Stacking
             AccessTools.Method("MaterialCompactorHelper:UseUnitOn", new[] { typeof(GameItem), typeof(GameItem) }),
             AccessTools.Method("MaterialCompactorHelper:ConsumeUnit", new[] { typeof(GameItem) }),
             AccessTools.Method("MaterialCompactorHelper:TakeIn", new[] { typeof(GameItem), typeof(GameItem) }),
-            AccessTools.Method("MaterialCompactorHelper:AddLooseTo", new[] { typeof(GameItem), typeof(GameItem) })
+            AccessTools.Method("MaterialCompactorHelper:AddLooseTo", new[] { typeof(GameItem), typeof(GameItem) }),
+            AccessTools.Method("MaterialCompactorHelper:MergeInto", new[] { typeof(GameItem), typeof(GameItem) }),
+            AccessTools.Method("MaterialCompactorHelper:CanMergeInto", new[] { typeof(GameItem), typeof(GameItem) })
         };
         private static bool tried;
 
@@ -29,14 +31,16 @@ namespace Stacking
         internal static bool Fits(Type type, MethodInfo[] methods)
         {
             if (type == null || !type.IsAbstract || !type.IsSealed || type.ContainsGenericParameters
-                || methods == null || methods.Length != 5)
+                || methods == null || methods.Length != 7)
                 return false;
             var item = typeof(GameItem);
             return Routine(type, methods[0], "TakeOneOut", typeof(void), item)
                 && Routine(type, methods[1], "UseUnitOn", typeof(void), item, item)
                 && Routine(type, methods[2], "ConsumeUnit", typeof(long), item)
                 && Routine(type, methods[3], "TakeIn", typeof(void), item, item)
-                && Routine(type, methods[4], "AddLooseTo", typeof(void), item, item);
+                && Routine(type, methods[4], "AddLooseTo", typeof(void), item, item)
+                && Routine(type, methods[5], "MergeInto", typeof(void), item, item)
+                && Routine(type, methods[6], "CanMergeInto", typeof(bool), item, item);
         }
 
         internal static void TryInstall()
@@ -66,7 +70,8 @@ namespace Stacking
             {
                 Installed = false;
                 foreach (var patch in patches)
-                    PatchSupport.Remove(harmony, patch.Key, patch.Value, "removing material pack patches", Bridge.Fault);
+                    PatchSupport.Remove(harmony, patch.Key, patch.Value,
+                        "removing material pack patches", Bridge.Fault);
                 Bridge.Fault("connecting material packs", error);
             }
         }
@@ -77,36 +82,42 @@ namespace Stacking
             MethodInfo[] methods = FindMethods();
             if (!GameShape.Ready || !Fits(type, methods))
                 throw new InvalidOperationException("Unexpected material compactor or item shape.");
+            canMerge = (Func<GameItem, GameItem, bool>)methods[6]
+                .CreateDelegate(typeof(Func<GameItem, GameItem, bool>));
             MethodInfo destroy = FindDestroy();
             if (!PatchSupport.MethodFits(destroy, typeof(void), false, true)
                 || !typeof(GameItemElement).IsAssignableFrom(destroy.DeclaringType))
                 throw new InvalidOperationException("Unexpected item destruction shape.");
-            MethodInfo protect = AccessTools.Method(typeof(PackedMaterials), nameof(DestroyPrefix));
-            patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(destroy, protect));
-            harmony.Patch(destroy, prefix: new HarmonyMethod(protect) { priority = Priority.First });
+            PatchCompactor(harmony, patches, destroy, nameof(DestroyPrefix));
             MethodInfo save = FindSave();
             if (!PatchSupport.MethodFits(save, typeof(void), false, true))
                 throw new InvalidOperationException("Unexpected store save shape.");
-            MethodInfo archive = AccessTools.Method(typeof(PackedMaterials), nameof(BeforeSave));
-            patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(save, archive));
-            harmony.Patch(save, prefix: new HarmonyMethod(archive) { priority = Priority.First });
-            MethodInfo prefix = AccessTools.Method(typeof(PackedMaterials), nameof(ChangePrefix));
+            PatchCompactor(harmony, patches, save, nameof(BeforeSave));
             MethodInfo finalizer = AccessTools.Method(typeof(PackedMaterials), nameof(ChangeFinalizer));
-            foreach (MethodInfo method in methods)
-            {
-                patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(method, prefix));
+            for (int i = 0; i < 6; i++)
+                PatchCompactor(harmony, patches, methods[i], i == 5 ? nameof(MergePrefix) : nameof(ChangePrefix),
+                    finalizer);
+        }
+
+        private static void PatchCompactor(Harmony harmony, List<KeyValuePair<MethodInfo, MethodInfo>> patches,
+            MethodInfo method, string prefixName, MethodInfo finalizer = null)
+        {
+            MethodInfo prefix = AccessTools.Method(typeof(PackedMaterials), prefixName);
+            patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(method, prefix));
+            if (finalizer != null)
                 patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(method, finalizer));
-                harmony.Patch(method, prefix: new HarmonyMethod(prefix) { priority = Priority.First },
-                    finalizer: new HarmonyMethod(finalizer));
-            }
+            harmony.Patch(method, prefix: new HarmonyMethod(prefix) { priority = Priority.First },
+                finalizer: finalizer == null ? null : new HarmonyMethod(finalizer));
         }
 
         internal static void Reset()
         {
+            BlockArchive(false);
             Installed = tried = false;
             placing = null;
             extractionDepth = 0;
             current = null;
+            canMerge = null;
         }
     }
 }

@@ -7,7 +7,7 @@ The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfi
 | | |
 |---|---|
 | Mod id | `rnk.farm-story-tweaks` |
-| Version | 3.4.4 |
+| Version | 3.4.5 |
 | Needs | Probably a Farm Story. |
 
 ## What you get

@@ -126,6 +126,8 @@ namespace FaucetUpgrades
         internal const string ButtonFetchSpares = "button_fetch_spares";
         internal const string MessageStateUnreadable = "message_state_unreadable";
         internal const string MessageSaveFailed = "message_save_failed";
+        internal const string SaveWait = "save_wait";
+        internal const string SaveRelease = "save_release";
         internal const string MessageStateQuarantined = "message_state_quarantined";
         internal const string QuarantinedField = "quarantined_field";
         internal const string MessageSessionFault = "message_session_fault";

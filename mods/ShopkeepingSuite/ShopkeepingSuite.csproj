@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ShopkeepingSuite</AssemblyName>
-    <Version>0.14.0</Version>
+    <Version>0.14.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
+    <Compile Include="../Shared/MiddaySaveHold.cs" Link="MiddaySaveHold.cs" />
     <Compile Include="../Shared/CachedFieldReader.cs" Link="CachedFieldReader.cs" />
     <Reference Include="UnityEngine.UIModule"><HintPath>$(GameManaged)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameManaged)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>

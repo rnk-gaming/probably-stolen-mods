@@ -9,6 +9,7 @@ namespace StationEconomyCompat
     internal static class EnglishAdditions
     {
         internal const string ModId = "rnk.station-economy-compat", TableName = "station_economy_additions";
+        internal const string OverrideTableName = "station_economy_overrides";
         internal const string FarmModId = "agri_expansion", FarmTableName = "farm_story_additions";
         internal const string DataType = "StationEconomy.LocData", LocType = "StationEconomy.Loc";
         internal const string TextName = "Text", LoadName = "Load", LoadedName = "loaded", CacheName = "cache";
@@ -16,6 +17,7 @@ namespace StationEconomyCompat
         internal static Func<bool> On = () =>
             StationEconomyCompatMod.English == null || StationEconomyCompatMod.English.Value;
         internal static Func<IDictionary<string, string>> Rows = ReadRows;
+        internal static Func<IDictionary<string, string>> OverrideRows = () => ReadTable(OverrideTableName);
         internal static Func<IDictionary<string, string>> FarmRows = () => ReadTable(FarmTableName);
         internal static Func<List<LoadedMod>> Mods = () => ModLoader.Mods;
         internal static Func<MethodInfo> FindText = () =>
@@ -26,7 +28,7 @@ namespace StationEconomyCompat
         internal static Func<MethodInfo> FindLoad = () =>
             AccessTools.Method(AccessTools.TypeByName(LocType), LoadName, Type.EmptyTypes);
         private static bool installed, enabled, wired, shapeSaid;
-        private static string addition;
+        private static string addition, overrides;
         private static IDictionary<string, string> firstRows;
         private static bool farmAdded;
         private static MethodInfo textMethod, loadMethod;
@@ -76,12 +78,12 @@ namespace StationEconomyCompat
                     return;
                 }
                 IDictionary<string, string> rows = Rows();
-                if (rows == null || rows.Count == 0)
-                    return;
                 string block = EnglishTable.Build(rows, out int count);
-                if (count == 0)
+                string priority = EnglishTable.BuildOverrides(OverrideRows(), out int priorityCount);
+                if (count + priorityCount == 0)
                     return;
-                InstallTable(rows, block, count);
+                InstallTable(rows, count == 0 ? null : "\n" + block,
+                    priorityCount == 0 ? null : priority + "\n", count + priorityCount);
                 if (installed)
                     AddFarmRows();
             }
@@ -92,7 +94,7 @@ namespace StationEconomyCompat
             }
         }
 
-        private static void InstallTable(IDictionary<string, string> rows, string block, int count)
+        private static void InstallTable(IDictionary<string, string> rows, string after, string before, int count)
         {
             FieldInfo loaded = FindLoaded(), cache = FindCache();
             MethodInfo text = FindText(), load = FindLoad();
@@ -113,7 +115,8 @@ namespace StationEconomyCompat
             originalText = (Func<string>)text.CreateDelegate(typeof(Func<string>));
             textMethod = text;
             loadMethod = load;
-            addition = "\n" + block;
+            addition = after;
+            overrides = before;
             loadedField = loaded;
             translatorCache = answers;
             firstRows = rows;
@@ -251,8 +254,8 @@ namespace StationEconomyCompat
             string original = originalText();
             try
             {
-                if (installed && wired && Active && On() && !string.IsNullOrEmpty(addition))
-                    return original + addition;
+                if (installed && wired && Active && On())
+                    return overrides + original + addition;
             }
             catch (Exception error) { Bridge.Fault("adding English", error); }
             return original;
@@ -268,6 +271,7 @@ namespace StationEconomyCompat
             translatorCache = null;
             // A live wrapper or a later Harmony rebuild still needs the original binding if unpatching fails.
             addition = null;
+            overrides = null;
             firstRows = null;
             farmAdded = false;
         }

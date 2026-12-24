@@ -65,6 +65,7 @@ namespace FaucetUpgrades
                 return false;
             var previous = Current;
             Current = null;
+            ClearSaveHold();
             TapTargetPatch.Clear();
             Guard("saving faucet before standing aside", () => previous?.Save());
             Guard("detaching conflicting faucet", () => previous?.Detach());
@@ -95,9 +96,10 @@ namespace FaucetUpgrades
                     throw new InvalidOperationException("Game shape differs; no faucet patches installed. "
                         + "Durability mending has its own shape check.");
                 Active = true;
+                LocalMods.Material.Enable();
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.4.0: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.4.1: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });
@@ -105,12 +107,14 @@ namespace FaucetUpgrades
 
         internal static void Disable()
         {
+            LocalMods.Material.Disable();
             Guard("stopping faucet research", FaucetResearch.Disable);
             Active = false;
             LocalMods.CompactedMaterial.Uninstall();
             started = false;
             DurabilityMending.Active = false;
-            Guard("saving stopped faucet", () => Current?.Save());
+            Guard("saving stopped faucet", () => Current?.Save(stopping: true));
+            ClearSaveHold();
             Guard("detaching stopped faucet", () => Current?.Detach());
             FaucetSession.PendingFetchOption = null;
             Current = null;
@@ -130,6 +134,7 @@ namespace FaucetUpgrades
             ModHook.OnNetworkUpgradeUnlocked += Unlocked;
             ModHook.OnLeavingStoreEarly += Leaving;
             ModHook.OnGoingSleepLate += Night;
+            ModHook.OnGameSaving += BeforeSave;
             if (FaucetShapes.TooltipFits())
                 Guard("subscribing faucet tooltips", SubscribeTooltips);
             // Notes subscribed first; inspect its committed receipt after its placement/rollback callback.
@@ -144,6 +149,7 @@ namespace FaucetUpgrades
             ModHook.OnNetworkUpgradeUnlocked -= Unlocked;
             ModHook.OnLeavingStoreEarly -= Leaving;
             ModHook.OnGoingSleepLate -= Night;
+            ModHook.OnGameSaving -= BeforeSave;
             if (tooltipsSubscribed)
                 Guard("unsubscribing faucet tooltips", UnsubscribeTooltips);
             ModHook.OnShutterOpenedLate -= SaveNoticeCompleted;
@@ -169,6 +175,7 @@ namespace FaucetUpgrades
         {
             var previous = Current;
             Current = null;
+            ClearSaveHold();
             watchedFaucet = null;
             settledWindow = null;
             Token = new object();
@@ -252,6 +259,7 @@ namespace FaucetUpgrades
             if (!HasStore())
             {
                 LoadComplete = false;
+                ClearSaveHold();
                 return;
             }
             if (!Active || CheckConflict() || !LoadComplete)
@@ -265,6 +273,7 @@ namespace FaucetUpgrades
                 Guard("detaching replaced faucet", Current, session => session.Detach());
                 Current = null;
                 Token = new object();
+                ClearSaveHold();
                 TapTargetPatch.Clear();
             }
             watchedFaucet = faucet;
@@ -363,14 +372,6 @@ namespace FaucetUpgrades
                 throw;
             }
         }
-
-        internal static void BeforeSave() => Guard("saving faucet", () =>
-        {
-            if (!Active)
-                return;
-            Attach();
-            Current?.Save();
-        });
 
         internal static void TakeOut() => Guard("taking faucet items out", () => Current?.TakeOut());
     }

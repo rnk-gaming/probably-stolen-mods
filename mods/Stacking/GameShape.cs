@@ -11,11 +11,38 @@ namespace Stacking
     {
         private static readonly Lazy<bool> ready = new Lazy<bool>(Check);
         internal static bool Ready => ready.Value;
+        private static readonly Lazy<bool> sellerMarks = new Lazy<bool>(CheckSellerMarks);
+        internal static bool SellerMarksReady => sellerMarks.Value;
+
+        // Both engines can still compare seller marks normally if the optional rule no longer fits.
+        private static bool CheckSellerMarks()
+        {
+            try
+            {
+                if (SellerFieldsFit(typeof(GameItem).GetField("itemFeatures"),
+                        typeof(ItemFeature).GetField("useCondition"))
+                    && MemberShape.Property(typeof(GameItem).GetProperty("state"), typeof(TagSystem), false, true, true)
+                    && MemberShape.Property(typeof(GameItem).GetProperty("modifiedState"), typeof(TagSystem),
+                        false, true, true)
+                    && PatchSupport.MethodFits(typeof(TagSystem).GetMethod("IsTag", new[] { typeof(string) }),
+                        typeof(bool), false, true, typeof(string)))
+                    return true;
+                Bridge.Report("seller marks shape", "the game's item features or tags have changed. "
+                    + "Seller and price marks still keep goods apart, and possible fakes can stack.");
+            }
+            catch (Exception error) { Bridge.Fault("checking seller marks", error); }
+            return false;
+        }
+
+        private static bool SellerFieldsFit(FieldInfo features, FieldInfo condition) =>
+            MemberShape.Field(features, typeof(List<ItemFeature>), false)
+            && MemberShape.Field(condition, typeof(bool), false);
 
         private static bool Check()
         {
             try
             {
+                _ = SellerMarksReady;
                 PropertyInfo count = typeof(GameItem).GetProperty("unitCount");
                 return count?.PropertyType == typeof(int) && count.CanRead && count.CanWrite
                     && typeof(GameItem).GetProperty("mayStackItemFunc")?.PropertyType

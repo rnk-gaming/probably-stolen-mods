@@ -42,6 +42,9 @@ namespace FaucetUpgrades
 
         private bool RunAvailable => Record.HasInstance() && Record.LoadFinished()
             && ReferenceEquals(FaucetRuntime.Fixture(), Faucet);
+        internal bool HasArchive => Record.Ready && !Record.Frozen;
+        internal bool ArchiveExpired => SceneGone || !ReferenceEquals(Token, FaucetRuntime.Token)
+            || !ReferenceEquals(FaucetRuntime.Fixture(), Faucet);
         internal bool Ready => RunAvailable && !Broken && !saveFailed && !Archive.FailedCapture
             && Record.Ready && !Record.Frozen && !Record.WriteFailed
             && Record.State != null && !Record.State.HasInvalidEntries
@@ -87,17 +90,19 @@ namespace FaucetUpgrades
             FaucetRuntime.SaveFault();
         }
 
-        internal bool Save()
+        internal bool Save(bool stopping = false)
         {
             // Do not capture, write or refresh widgets belonging to a scene the game has removed.
             if (SceneGone)
                 return false;
-            if (!RunAvailable || !ReferenceEquals(Token, FaucetRuntime.Token)
-                || !Record.Ready || Record.Frozen || mutating)
+            if (!RunAvailable || !ReferenceEquals(Token, FaucetRuntime.Token) || !HasArchive || mutating)
             {
                 Refresh();
                 return false;
             }
+            // The item directory can go away before the faucet scene during shutdown.
+            if (stopping && !GameAccess.SaveBagAvailable())
+                return false;
             mutating = true;
             try
             {
@@ -113,7 +118,7 @@ namespace FaucetUpgrades
                     if (Record.State.Slots.TryGetValue(pair.Key, out saved)
                         && (!saved.Blocked || Archive.Ports[pair.Key].AttachmentFailed))
                         saved.WearCarry = pair.Value;
-                Window?.RelinkStorage();
+                FaucetRuntime.Guard("relinking faucet slots after capture", () => Window?.RelinkStorage());
                 bool written = Record.WriteRun(Token);
                 saveFailed = !written;
                 if (!written)
@@ -130,9 +135,12 @@ namespace FaucetUpgrades
             finally
             {
                 mutating = false;
-                Refresh();
-                if (Window != null)
-                    RedrawSlots();
+                FaucetRuntime.Guard("refreshing faucet after capture", () =>
+                {
+                    Refresh();
+                    if (Window != null)
+                        RedrawSlots();
+                });
             }
         }
 

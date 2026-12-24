@@ -46,7 +46,8 @@ namespace ShopkeepingSuite
         internal static void StopLoop()
         {
             Active = false;
-            HandsHome.Reset();
+            FillSplit.Retry();
+            ClearRecovery();
             InspectionScreen.Reset();
             TabletScreen.Reset();
             try
@@ -85,6 +86,8 @@ namespace ShopkeepingSuite
             EnsureLoop();
             try
             {
+                if (!Settings.On("enabled"))
+                    FillSplit.ClearHold();
                 Ledger.CheckTallySwitch();
                 ReputationFeed.Reset();
                 if (!Active)
@@ -123,7 +126,7 @@ namespace ShopkeepingSuite
 
         internal static void Loaded()
         {
-            HandsHome.Reset();
+            ClearRecovery();
             InspectionScreen.Reset();
             TabletScreen.Reset();
             try
@@ -158,6 +161,25 @@ namespace ShopkeepingSuite
             }
 
             EnsureLoop();
+        }
+
+        internal static void ClearRecovery()
+        {
+            HandsHome.Reset();
+            FillSplit.Reset();
+        }
+
+        internal static void NewRun(string scenario) => ClearRecovery();
+
+        internal static void Saving()
+        {
+            HandsHome.BeforeSave();
+            SuiteMod.Guard("recovering bottles before saving", () =>
+            {
+                if (Settings.On("enabled"))
+                    FillSplit.Retry();
+            });
+            ReputationFeed.Saving();
         }
 
         internal static void Opened()
@@ -291,16 +313,16 @@ namespace ShopkeepingSuite
                     return;
                 }
 
-                if (Settings.On("enabled") && Settings.On("window") && Settings.On("key_data") && KeyPressed()
-                    && !Typing())
-                    SuiteWindow.Toggle();
                 float now = Clock();
                 if (now >= nextPoll)
                 {
                     nextPoll = now + 1f;
+                    FillSplit.Retry();
                     Poll();
                 }
 
+                if (Settings.On("window") && Settings.On("key_data") && KeyPressed() && !Typing())
+                    SuiteWindow.Toggle();
                 InspectionSearch.Poll();
                 WantedInside.Poll();
                 ChipOwned.Poll(now);

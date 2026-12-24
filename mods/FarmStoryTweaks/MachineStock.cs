@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using LocalMods;
 
 namespace FarmStoryTweaks
 {
@@ -20,24 +22,50 @@ namespace FarmStoryTweaks
 
         // Sold by the Hypertech Smuggler; Probably a Farm Story adds it on every visit.
         private const string SmugglerMachine = "agri_super_hydroponic";
+        private static readonly Lazy<Func<List<GameItem>>> parkedItems = new Lazy<Func<List<GameItem>>>(() =>
+            BindParkedItems(typeof(HiddenStashHelper).GetMethod("GetParkedItems", Type.EmptyTypes)));
 
         // Set while this mod places an owned-machine offer, so the gate lets it through.
         internal static bool Placing;
 
         internal static bool IsManaged(string id) => id == SmugglerMachine || JacksonMachines.ContainsKey(id);
 
-        // An effectively owned item anywhere in the store counts, as it does in Probably a Farm Story.
+        // The game also counts goods parked in the hidden stash between outings.
         // Read live: purchases and sales can change ownership without another save load.
         internal static bool PlayerOwns(string id)
         {
             PlayerStore store = PlayerStore.Instance;
             if (store == null || EmporiumEntry.Instance == null)
                 return false;
-            foreach (GameItem item in store.FindAllItem(true))
+            if (Owns(store.FindAllItem(true), id))
+                return true;
+            try
             {
-                if (item != null && item.identifier == id && GeneralHelper.IsItemEffectivelyOwned(item))
-                    return true;
+                return Owns(parkedItems.Value?.Invoke(), id);
             }
+            catch (Exception error)
+            {
+                Faults.Report("reading parked machines", error);
+                return false;
+            }
+        }
+
+        internal static Func<List<GameItem>> BindParkedItems(MethodInfo method)
+        {
+            if (MemberShape.DeclaredMethod(method, typeof(HiddenStashHelper), "GetParkedItems", true,
+                typeof(List<GameItem>)))
+                return (Func<List<GameItem>>)method.CreateDelegate(typeof(Func<List<GameItem>>));
+            Faults.Report("reading parked machines",
+                new InvalidOperationException("Game shape differs; using shop stock."));
+            return null;
+        }
+
+        private static bool Owns(List<GameItem> items, string id)
+        {
+            if (items != null)
+                foreach (GameItem item in items)
+                    if (item != null && item.identifier == id && GeneralHelper.IsItemEffectivelyOwned(item))
+                        return true;
             return false;
         }
 

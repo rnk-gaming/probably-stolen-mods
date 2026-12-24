@@ -7,7 +7,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.21.0";
+        internal const string Version = "1.21.1";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -52,12 +52,12 @@ namespace Stacking
             Bridge.Reset();
             Bridge.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
-            ModHook.OnGameLoadedEarly -= Runtime.Start;
+            ModHook.OnGameLoadedEarly -= LoadedEarly;
             ModHook.OnGameLoadedLate -= PackedMaterials.LoadHeld;
             ModHook.OnNewGameStarted -= PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate -= Tooltip;
             ModHook.OnModAssetsLoaded += OnModAssetsLoaded;
-            ModHook.OnGameLoadedEarly += Runtime.Start;
+            ModHook.OnGameLoadedEarly += LoadedEarly;
             ModHook.OnGameLoadedLate += PackedMaterials.LoadHeld;
             ModHook.OnNewGameStarted += PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate += Tooltip;
@@ -70,7 +70,7 @@ namespace Stacking
             SettingsNumbers.Disable();
             EconomyStackingNote.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
-            ModHook.OnGameLoadedEarly -= Runtime.Start;
+            ModHook.OnGameLoadedEarly -= LoadedEarly;
             ModHook.OnGameLoadedLate -= PackedMaterials.LoadHeld;
             ModHook.OnNewGameStarted -= PackedMaterials.NewGame;
             ModHook.OnCreateTooltipLate -= Tooltip;
@@ -79,6 +79,12 @@ namespace Stacking
         }
 
         private static void OnModAssetsLoaded(LoadedMod mod) => Runtime.Start();
+
+        private static void LoadedEarly()
+        {
+            Later.Reset();
+            Runtime.Start();
+        }
 
         private static void Tooltip(RichTextBuilder builder, GameItem item)
         {

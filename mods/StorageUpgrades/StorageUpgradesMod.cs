@@ -5,7 +5,7 @@ namespace StorageUpgrades
 {
     public class StorageUpgradesMod : IMod
     {
-        internal const string Version = "1.9.0";
+        internal const string Version = "1.9.1";
         internal static bool Running;
 
         public void Init(ModManifest manifest)
@@ -38,6 +38,7 @@ namespace StorageUpgrades
             Incompatible.Enable();
             SettingsNumbers.Enable();
             Running = true;
+            Material.Enable();
             Storage.Guard("adding tooltip hook", () =>
             {
                 ModHook.OnCreateTooltipLate -= AddTooltip;
@@ -54,6 +55,7 @@ namespace StorageUpgrades
         }
         public void OnDisable()
         {
+            Material.Disable();
             Incompatible.Disable();
             SettingsNumbers.Disable();
             Running = false;

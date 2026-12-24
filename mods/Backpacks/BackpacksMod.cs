@@ -5,7 +5,7 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.10.2";
+        internal const string Version = "1.10.3";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
@@ -44,6 +44,7 @@ namespace Backpacks
             Incompatible.Enable();
             SettingsNumbers.Enable();
             Running = true;
+            Material.Enable();
             CompactedMaterial.Install("mod.rnk.backpacks",
                 Backpacks.CanApplyCompacted, () => Backpacks.Switch("stack_steps"), Backpacks.CompactedProgress);
             BackpackStackPatch.Reset();
@@ -68,6 +69,7 @@ namespace Backpacks
 
         public void OnDisable()
         {
+            Material.Disable();
             Incompatible.Disable();
             SettingsNumbers.Disable();
             Running = false;

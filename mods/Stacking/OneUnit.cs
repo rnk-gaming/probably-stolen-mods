@@ -31,6 +31,95 @@ namespace Stacking
             (inventory, item) => GraphUtils.TryAcceptAll(inventory, item);
         internal static Action<GameItem> Destroy = ItemAccess.Destroy;
 
+        // A call site that has finished with one item needs no detached copy. Only the last
+        // unit goes through the game's destruction path, outside our fault boundary.
+        internal static void Take(GameItem item, int amount)
+        {
+            int before = 0;
+            try
+            {
+                before = item?.unitCount ?? 0;
+                if (before > amount && UnitSites.Enabled)
+                {
+                    RestGuard.SetCount(item, before - amount);
+                    Runtime.Redraw(item);
+                    return;
+                }
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("taking one item from a stack", error);
+                // A setter or its postfix can throw after storing the new count.
+                if (before > amount && item.unitCount != before)
+                    return;
+            }
+            item.Destroy();
+        }
+
+        // Price readers (including another mod's postfix) see the same quantity as the order.
+        internal static int ShowOne(GameItem item)
+        {
+            int before = 0;
+            try
+            {
+                if (UnitCandidate.IsStack(item) && UnitSites.Enabled)
+                {
+                    before = item.unitCount;
+                    item.unitCount = 1;
+                }
+            }
+            catch (Exception error) { Bridge.Fault("reading a unit price", error); }
+            return before;
+        }
+
+        internal static void RestorePriceCount(GameItem item, int before)
+        {
+            if (before > 1)
+                RestGuard.RestoreCount(item, before);
+        }
+
+        // Never refund a unit already moved or destroyed by the butcher, even if its callback threw.
+        internal static bool ReturnUnused(GameItem source, GameItem unit)
+        {
+            try
+            {
+                if (unit.parentInventory != null || unit.unitCount <= 0 || RestGuard.Gone(unit))
+                    return true;
+                if (RestGuard.Gone(source))
+                {
+                    Bridge.Report("lost unused unit", "the original stack is gone. One unused "
+                        + unit.identifier + " was lost.");
+                    return false;
+                }
+                int left = unit.unitCount;
+                int total = checked(source.unitCount + left);
+                try
+                { RestGuard.ReturnToStack(source, unit, left); }
+                catch
+                {
+                    RestGuard.RestoreCount(unit, 0);
+                    if (unit.unitCount == 0)
+                        RestGuard.RestoreCount(source, total);
+                    if (source.unitCount != total)
+                    {
+                        RestGuard.RestoreCount(unit, left);
+                        if (unit.unitCount != left
+                            || RestGuard.PlaceRest(source.parentInventory, unit, left, out _) > 0)
+                            throw;
+                        return true;
+                    }
+                }
+                Destroy(unit);
+                Runtime.Redraw(source);
+                return true;
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("returning an unused item", error, true);
+                return false;
+            }
+        }
+
         internal static Use Begin(GameItem source)
         {
             if (PackedMaterials.IsPack(source) || InUse(source) || !EngineRules.IsStack(source))

@@ -5,7 +5,7 @@ namespace FarmStoryTweaks
 {
     public class StockOddsMod : IMod
     {
-        internal const string Version = "3.4.4";
+        internal const string Version = "3.4.5";
         internal static ConfigEntry<int> UnownedChance;
         internal static ConfigEntry<int> OwnedChance;
 

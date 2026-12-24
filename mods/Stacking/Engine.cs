@@ -67,9 +67,12 @@ namespace Stacking
                     || OneUnit.Separating(a) || OneUnit.Separating(b) || OneUnit.InUse(a) || OneUnit.InUse(b))
                     return false;
                 string difference = Difference(a, b);
-                if (difference == null)
+                if (difference != null)
+                    ReportDifference(a, b, difference);
+                else if (GameShape.SellerMarksReady && (Features.PossibleFake(a) || Features.PossibleFake(b)))
+                    Report(Rules.FakePaid, Rules.FakeReason);
+                else
                     return true;
-                ReportDifference(a, b, difference);
                 return false;
             }
             catch (Exception error)
@@ -110,7 +113,8 @@ namespace Stacking
             GameItem owner = Bridge.Parent(inventory);
             if (owner == null || !Bridge.Owned(owner))
                 return false;
-            if (Bridge.Backpack(owner) || Rules.ExtraPlace(owner.identifier) != null)
+            if (Bridge.IsTaggedPlace(inventory) || Bridge.Backpack(owner)
+                || Rules.ExtraPlace(owner.identifier) != null)
                 return Bridge.Extra(inventory);
             return StorageIds.Contains(owner.identifier) || Rules.StorageBay(owner.identifier);
         }
@@ -140,8 +144,9 @@ namespace Stacking
             return true;
         }
 
-        internal static string TagDifference(TagSystem left, TagSystem right, ref EmptyBottlePair bottles)
+        internal static string TagDifference(in UnitState a, in UnitState b, ref EmptyBottlePair bottles)
         {
+            TagSystem left = a.State, right = b.State;
             if (left == null || left.dict == null)
                 return null;
             foreach (KeyValuePair<string, TagState> pair in left.dict)
@@ -154,8 +159,11 @@ namespace Stacking
                     Bridge.Stolen(left), Bridge.Stolen(right)))
                     continue;
                 // Agri Expansion's stock-list note stays switched on; owned goods need not match in it.
-                if (Rules.SourceNote(Bridge.Switch("ignore_visit_stamp"), pair.Key, true,
-                    Bridge.OwnedTags(left), Bridge.OwnedTags(right)))
+                bool ignoreSeller = Bridge.Switch("ignore_visit_stamp");
+                if (Rules.SourceNote(ignoreSeller, pair.Key, true, Bridge.OwnedTags(left), Bridge.OwnedTags(right)))
+                    continue;
+                if (Rules.SellerKey(pair.Key) && GameShape.SellerMarksReady
+                    && Rules.SellerNote(ignoreSeller, pair.Key, true, a.NeedsSeller, b.NeedsSeller))
                     continue;
                 if (pair.Key == Rules.StatedWear && Bridge.Switch("ignore_stated_wear")
                     && Bridge.SameWear(left, right, true))

@@ -16,10 +16,7 @@ namespace Stacking
                 return;
             try
             {
-                __state = OneUnit.Begin(__instance);
-                if (__state != null)
-                    __state.OnTarget = true;
-                BehaviourTargetPatch.BeginTarget(__instance, targetItem, ref __state);
+                BehaviourTargetPatch.BeginTarget(__instance, targetItem, onTarget: true, ref __state);
             }
             catch (Exception error)
             {
@@ -67,8 +64,7 @@ namespace Stacking
                 return;
             try
             {
-                __state = OneUnit.Begin(source);
-                BeginTarget(source, target, ref __state);
+                BeginTarget(source, target, onTarget: false, ref __state);
             }
             catch (Exception error)
             {
@@ -90,9 +86,16 @@ namespace Stacking
             }
         }
 
-        internal static void BeginTarget(GameItem source, GameItem target, ref Use use)
+        internal static void BeginTarget(GameItem source, GameItem target, bool onTarget, ref Use use)
         {
-            if (!EngineRules.On)
+            GameItem disposable = KeycardAbsorption.Disposable(source, target);
+            if (!ReferenceEquals(disposable, source))
+            {
+                use = OneUnit.Begin(source);
+                if (use != null)
+                    use.OnTarget = onTarget;
+            }
+            if (!EngineRules.On || ReferenceEquals(disposable, target))
                 return;
             Use targetUse = OneUnit.Begin(target);
             if (targetUse == null)
@@ -143,15 +146,17 @@ namespace Stacking
         private static bool Prepare() => GameShape.Ready;
         private static bool Prefix(GameItemElement __instance)
         {
-            if (!Runtime.Own)
-                return true;
             try
             {
-                if (OneUnit.Completing(__instance))
-                    return true;
-                // Open uses settle at their end; remembered delayed uses take one now.
-                return !OneUnit.Intercept(__instance) && !ConfirmationGuard.Take(__instance)
-                    && !Later.Take(__instance);
+                if (Runtime.Own)
+                {
+                    if (OneUnit.Completing(__instance))
+                        return true;
+                    // Open uses settle at their end; remembered delayed uses take one now.
+                    if (OneUnit.Intercept(__instance) || ConfirmationGuard.Take(__instance) || Later.Take(__instance))
+                        return false;
+                }
+                return !KeycardAbsorption.KeepRemainder(__instance);
             }
             catch (Exception error)
             {

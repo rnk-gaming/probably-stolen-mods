@@ -24,6 +24,7 @@ namespace ShopkeepingSuite
                 ["ReputationUIManager.Instance"] = (MemberInfo)typeof(ReputationUIManager).GetField("Instance",
                     Any) ?? typeof(ReputationUIManager).GetProperty("Instance", Any),
                 ["MapUIManager.IsOutside"] = typeof(MapUIManager).GetProperty("IsOutside", Any),
+                ["MapUIManager.IsInTransit"] = typeof(MapUIManager).GetProperty("IsInTransit", Any),
                 ["GameItem.unitCount"] = typeof(GameItem).GetProperty("unitCount", Any),
                 ["EmporiumEntry.afterhourPocketSlotInvLeft"] = typeof(EmporiumEntry).GetField(
                     "afterhourPocketSlotInvLeft", Any),
@@ -87,7 +88,7 @@ namespace ShopkeepingSuite
                 "MapUIManager.Instance" => typeof(MapUIManager),
                 "ReputationUIManager.Instance" => typeof(ReputationUIManager),
                 "PlayerStore.HasInstance" => typeof(bool),
-                "MapUIManager.IsOutside" => typeof(bool),
+                "MapUIManager.IsOutside" or "MapUIManager.IsInTransit" => typeof(bool),
                 "GameItem.unitCount" => typeof(int),
                 "GameSlotInventory.childItem" => typeof(GameItem),
                 _ => typeof(GraphNodeStorage)

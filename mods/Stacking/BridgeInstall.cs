@@ -60,6 +60,7 @@ namespace Stacking
             VarietyGuard.TryInstall();
             RequestGuard.TryInstall();
             BarterGuard.TryInstall();
+            CartelPickupGuard.TryInstall();
             if (!Active || gaveUp)
                 return;
             if (Installed)
@@ -114,6 +115,7 @@ namespace Stacking
                 Installed = true;
                 Report("connected", "connected to Station Economy's stacking.");
                 InstallStamp(harmony);
+                InstallSellerItems(harmony);
                 InstallPackedUsable();
             }
             catch (Exception error)

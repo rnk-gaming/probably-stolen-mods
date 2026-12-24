@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.10.1
+Off the Books: Station Economy Compatibility 2.11.0
 RnK Gaming
 
 WHAT IT DOES
@@ -10,9 +10,12 @@ The fixes:
 2. A phone text that is too long for its place gets smaller first and is cut with
    dots only if it still does not fit.
 3. English is added where Station Economy leaves text in Chinese, and where English
-   text is lost because your shopkeeper has a name of your own. With Probably a Farm
-   Story installed, the conversations, item names and tooltips of its Flower Spirit
-   quest are in English; the Flower Spirit's own window is still in Chinese.
+   text is lost because your shopkeeper has a name of your own. The Grain reserve
+   collector's opening lines and the labels on the phone's Influence page and Armory
+   are in English. The Recorder shows what Station Economy's
+   visitors say in English, as the speech bubble does. With Probably a Farm Story
+   installed, the conversations, item names and tooltips of its Flower Spirit quest
+   are in English; the Flower Spirit's own window is still in Chinese.
 4. A long name or message preview is translated first and then the English is cut. A
    contact's avatar shows the first letter of the translated name.
 5. Hoppers can fill a Furnace. Station Economy takes the full amount needed from
@@ -25,7 +28,14 @@ The fixes:
    backpack that the stack covers.
 8. Station Economy's buyers take compacted materials (Compacted Scrap Metal, Compacted
    Junk, a Screw Box, a Wire Spool, a Filament Spool, an Electronic Parts Tray), at the
-   market price of the loose material.
+   market price of the loose material. A buyer who takes a loose material also takes
+   the compacted material.
+9. With Probably a Farm Story installed and its Batch Brewing bought, the Retired
+   Winemaker sells the Brewing Terminal and its Print Chips (Wine Keg, Fine Wine
+   Bottle, Luxury Wine Bottle, Wine Cellar) in Orders. With its Small-stock husbandry
+   bought, the Retired Rat Rancher sells Grainplume Birds, Shorthorn Hogs, Curlfleece
+   Beasts, Harvest Shears and the Milking machine. Animals come at the age Farm Story
+   sells them at, a female first and then a male of each kind.
 
 HOW TO USE IT
 Each part works by itself when its setting is switched on. Phone setting changes
@@ -44,7 +54,8 @@ Smallest text size (% of its own): how small a phone text may become before it i
 from 50 to 100. The default is 65. 100 switches the shrinking off.
 Add missing English to Station Economy: replaces the affected lines with this mod's
 English. Switching the setting or the mod off restores Station Economy's own text
-the next time a line is translated.
+the next time a line is translated. Restart the game after changing this setting to
+apply it to the Influence and Armory labels.
 Keep Station Economy's English with your own shopkeeper name: keeps the full English
 lines when you have chosen a name of your own or someone addresses the shopkeeper
 with a title such as "Boss" or "Mr.". A Chinese name is kept as written and a Latin

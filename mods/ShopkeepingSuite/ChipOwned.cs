@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using LocalMods;
 
@@ -94,8 +95,9 @@ namespace ShopkeepingSuite
             owned.Clear();
             // Reuse the shop snapshot and graph walk used by the existing marks.
             // Walking below its roots includes inventory slots inside machines and containers.
-            foreach (GameItem item in Marks.ItemsBelow(snapshot ?? Marks.ShopItems()))
-                if (EffectivelyOwned(item))
+            foreach (GameItem item in Marks.ItemsBelow(snapshot ?? Marks.ShopItems())
+                .Concat(HiddenStashHelper.GetParkedItems()))
+                if (item != null && EffectivelyOwned(item))
                 {
                     string id = Id(item);
                     if (!string.IsNullOrEmpty(id))

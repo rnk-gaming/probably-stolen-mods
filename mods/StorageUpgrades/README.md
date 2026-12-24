@@ -7,7 +7,7 @@ More room in the things you already own. Drop a Metal Ingot on a Storage Bay and
 | | |
 |---|---|
 | Mod id | `rnk.storage-upgrades` |
-| Version | 1.9.0 |
+| Version | 1.9.1 |
 | Needs | Nothing. |
 
 ## What you get

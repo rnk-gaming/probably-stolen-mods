@@ -193,7 +193,7 @@ namespace MachineUpgrades
             {
                 Recycler, new[]
                 {
-                    new Track(Effect.Storage, Ingot, IngotName, 7),
+                    new Track(Effect.Storage, Ingot, IngotName, MaxRows - RecyclerBaseRows),
                     Efficiency40(),
                     Performance(8, 25),
                     GlassQuality(),

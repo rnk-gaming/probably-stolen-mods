@@ -13,6 +13,8 @@ namespace Stacking
         internal const string OptionPackedMaterials = "option_packed_materials";
         internal const string OptionPackedMaterialsDesc = "option_packed_materials_desc";
         internal const string CategoryPackedMaterials = "category_packed_materials";
+        internal const string SaveWaitingForUpgrade = "save_waiting_for_upgrade";
+        internal const string SaveWaitingForMaterials = "save_waiting_for_materials";
         internal const string OptionEconomyStacking = "option_economy_stacking";
         internal const string OptionEconomyStackingDesc = "option_economy_stacking_desc";
         internal const string EconomyStackingNoteTitle = "economy_stacking_note_title";

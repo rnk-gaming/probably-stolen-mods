@@ -1,4 +1,4 @@
-Off the Books: Machine Upgrades 3.6.0
+Off the Books: Machine Upgrades 3.6.1
 RnK Gaming
 
 WHAT IT DOES
@@ -52,7 +52,8 @@ Bottle Printer
 - Printed bottles are no longer shabby.
 
 Recycler
-- Storage (Metal Ingot), 7 steps: Input and Output 7x5 -> 7x12.
+- Storage (Metal Ingot), 5 steps: Input and Output 9x7 -> 9x12.
+  Bought steps count from the new starting size, up to 12 rows.
 - Efficiency (Electronic Parts (Common)), 40 x 5%.
 - Performance (Wire), 8 x 25%: 4 to 12 items per night.
 - Quality (Glass Cullet), 20 x 5%.
@@ -174,7 +175,7 @@ WHAT IT CHANGES
 BEFORE YOU REMOVE THIS MOD
 Empty upgraded machines first. Without the mod the storage returns to its usual size,
 and items in the extra rows and columns can be lost.
-The Recycler's Input and Output return to 7x5. The Deconstructor's Input returns to
+The Recycler's Input and Output return to 9x7. The Deconstructor's Input returns to
 6x4 and its Output to 13x8.
 A machine keeps the higher energy use of its Storage upgrade (one per level) after
 the mod is removed.

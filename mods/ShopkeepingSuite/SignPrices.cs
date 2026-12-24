@@ -27,8 +27,7 @@ namespace ShopkeepingSuite
         };
         internal static string GoodsType(string id) => id != null && Types.TryGetValue(id, out string type) ? type
             : null;
-        internal static bool IsSign(string id) => GoodsType(id) != null || id == "sign_berry"
-            || id == "sign_expedition";
+        internal static bool IsSign(string id) => GoodsType(id) != null || id == "sign_expedition";
         private static readonly Dictionary<string, string> Names = new Dictionary<string, string>
         {
             ["WATER"] = TextKeys.PriceTypeWater,

@@ -30,6 +30,7 @@ namespace ShopkeepingSuite
         internal static Func<object> Scene = () => EmporiumEntry.Instance;
         internal static Func<LampView> Build = LampHolder.Create;
         internal static LampView Current;
+        private static object loadedScene;
         private static object scene;
         private static bool registered;
         private static string researchTab = "";
@@ -39,6 +40,24 @@ namespace ShopkeepingSuite
         // Asked when a lamp is first built in a shop: the game's pictures may not be loaded yet when the
         // mod is enabled, and a "no" then would switch the lamp off for the whole session.
         private static bool? pictures;
+
+        internal static void ShopLoaded() => loadedScene = LiveScene();
+
+        private static object LiveScene()
+        {
+            object next = Scene();
+            // The game leaves the destroyed shop in Instance until the next shop wakes up.
+            return next is EmporiumEntry shop && shop == null ? null : next;
+        }
+
+        private static object ReadyScene()
+        {
+            if (!SearchPreview.LoadComplete || !GameReady())
+                return null;
+            // Awake replaces Instance before Start has built the shop or run the load hooks.
+            object next = LiveScene();
+            return ReferenceEquals(next, loadedScene) ? next : null;
+        }
 
         internal static void Enable()
         {
@@ -66,7 +85,7 @@ namespace ShopkeepingSuite
             try
             {
                 bool wanted = Available && Settings.On("enabled") && Settings.On("inspection_lamp");
-                if (wanted && !registered && GameReady())
+                if (wanted && !registered && ReadyScene() != null)
                 {
                     Register();
                     registered = true;
@@ -91,10 +110,9 @@ namespace ShopkeepingSuite
         {
             try
             {
-                if (!Available || !SearchPreview.LoadComplete || !Settings.On("enabled")
-                    || !Settings.On("inspection_lamp"))
+                if (!Available || !Settings.On("enabled") || !Settings.On("inspection_lamp"))
                     return;
-                object next = Scene();
+                object next = ReadyScene();
                 if (!ReferenceEquals(scene, next))
                 {
                     Reset();
@@ -149,7 +167,7 @@ namespace ShopkeepingSuite
         {
             SuiteMod.Guard("reading Inspection Lamp research", () =>
             {
-                bought = SearchPreview.LoadComplete && Bought();
+                bought = ReadyScene() != null && Bought();
                 Tick();
             });
         }
@@ -166,7 +184,7 @@ namespace ShopkeepingSuite
             try
             {
                 return Available && Current != null && ReferenceEquals(Current.Item, item)
-                    && Settings.On("enabled") && Settings.On("inspection_lamp") && SearchPreview.LoadComplete;
+                    && Settings.On("enabled") && Settings.On("inspection_lamp") && ReadyScene() != null;
             }
             catch (Exception error)
             {

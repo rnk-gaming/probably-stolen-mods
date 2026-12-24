@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using LocalMods;
 
 namespace ShopkeepingSuite
 {
     internal sealed class FillSplit
     {
+        internal const string SaveBlock = SuiteMod.Id + ".bottles";
         // Keep the last reference if both inventories refuse a filled recovery.
         internal static readonly List<GameItem> Stranded = new List<GameItem>();
+        private static readonly MiddaySaveHold hold = SuiteMod.SaveHold(SaveBlock, TextKeys.BottleSaveWait,
+            TextKeys.BottleSaveRelease);
         private readonly GameItem source, target;
         private readonly int count;
         private readonly GameInventory home;
@@ -50,8 +54,66 @@ namespace ShopkeepingSuite
             return remaining == 0 && FillCalls.Count(source) == count - 1 && !Independent();
         }
 
-        private bool Independent() => FillCalls.Exists(Unit) && FillCalls.Count(Unit) > 0
-            && FillCalls.Home(Unit) == null;
+        private bool Independent() => Detached(Unit);
+
+        private static bool Detached(GameItem item) => FillCalls.Exists(item) && FillCalls.Count(item) > 0
+            && FillCalls.Home(item) == null;
+
+        internal static void Retry()
+        {
+            if (Stranded.Count == 0)
+                return;
+            try
+            {
+                hold.Tick(SuiteRuntime.Clock());
+                GraphNodeStorage storage = FillCalls.Main();
+                GraphNodeStorage backRoom = FillCalls.BackRoom();
+                for (int i = Stranded.Count - 1; i >= 0; i--)
+                    RecoverStranded(i, storage, backRoom);
+                hold.Healthy();
+            }
+            catch (Exception error)
+            {
+                SuiteMod.Fault("recovering filled bottles", error);
+                hold.Failed();
+            }
+            finally
+            {
+                if (Stranded.Count == 0)
+                    ClearHold();
+            }
+        }
+
+        private static void RecoverStranded(int index, GraphNodeStorage storage, GraphNodeStorage backRoom)
+        {
+            GameItem item = Stranded[index];
+            try
+            {
+                if (storage != null && Detached(item))
+                    FillCalls.Accept(storage, item);
+                if (backRoom != null && !ReferenceEquals(storage, backRoom) && Detached(item))
+                    FillCalls.Accept(backRoom, item);
+            }
+            finally
+            {
+                if (!Detached(item))
+                    Stranded.RemoveAt(index);
+            }
+        }
+
+        internal static void HoldSave()
+        {
+            if (SuiteRuntime.Running)
+                SuiteMod.Guard("holding saves for filled bottles", () => hold.Start(SuiteRuntime.Clock()));
+        }
+
+        internal static void ClearHold() => hold.Reset();
+
+        internal static void Reset()
+        {
+            Stranded.Clear();
+            ClearHold();
+        }
 
         internal void Rollback()
         {
@@ -94,9 +156,9 @@ namespace ShopkeepingSuite
             if (placed || !Independent())
                 return;
             Stranded.Add(Unit);
+            HoldSave();
             SuiteMod.Fault("keeping an unplaced filled bottle", new InvalidOperationException(
-                "Both inventories refused the filled bottle. It is retained in memory without a parent; "
-                + "it is not in an inventory or guaranteed to survive saving. The empty stack stays reduced."));
+                "The filled bottle is waiting for room in storage."));
         }
 
         private bool RecoverAccept(GraphNodeStorage inventory)

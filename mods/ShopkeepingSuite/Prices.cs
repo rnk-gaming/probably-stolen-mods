@@ -213,11 +213,12 @@ namespace ShopkeepingSuite
         // Text composition is also exercised offline, with supplied price readings.
         internal static string TooltipLine(PriceAnswer answer)
         {
+            string marketKey = answer.HasCollector ? TextKeys.PriceCollector : TextKeys.PriceMarket;
             string[] keys = answer.SignType == null ? new[]
             {
                 TextKeys.PriceNow,
                 TextKeys.PriceMore,
-                TextKeys.PriceMarket,
+                marketKey,
                 TextKeys.PriceEvent
             }
 
@@ -233,7 +234,7 @@ namespace ShopkeepingSuite
                 SignPrices.NameKey(answer.SignType)
             };
             var labels = keys.ToDictionary(key => key, key => TextTable.Get(key, "{0}", "{1}"));
-            return PriceRules.Tooltip(answer, labels);
+            return PriceRules.Tooltip(answer, labels, marketKey);
         }
 
         internal static void Reset()
@@ -257,11 +258,12 @@ namespace ShopkeepingSuite
             {
                 var tags = new HashSet<string>(cache.ByTag.Where(g => Tag(item, g.Key)).Select(g => g.Key));
                 List<PriceEntry> matches = cache.Events.Where(e => tags.Contains(e.Tag)).ToList();
-                double factor = Market.Read(item, now);
+                var (factor, hasCollector) = Market.Read(item, now);
                 return new PriceAnswer
                 {
                     Events = matches,
                     Factor = factor,
+                    HasCollector = hasCollector,
                     MarketUntil = factor == 1 ? float.PositiveInfinity : Market.ValidUntil(item),
                     Total = PriceRules.Total(PriceRules.EventShift(matches, _ => true), factor)
                 };

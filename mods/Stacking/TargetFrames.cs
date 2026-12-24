@@ -22,6 +22,7 @@ namespace Stacking
             internal Frame Outer;
             internal GameItem Source, Target, ActualSource;
             internal int TargetCount;
+            internal bool Unknown;
             internal long Supply, PlayerUnits;
             internal Use OwnTarget;
             internal List<Snapshot> Snapshots, Withheld;
@@ -45,8 +46,9 @@ namespace Stacking
                     Outer = Current,
                     Source = __instance,
                     Target = targetItem,
-                    TargetCount = targetItem?.unitCount ?? 0
+                    Unknown = Current?.Unknown == true
                 };
+                __state.TargetCount = targetItem?.unitCount ?? 0;
                 if (__state.TargetCount > 1)
                 {
                     __state.Supply = TargetStackRepeat.Units(__instance);
@@ -65,7 +67,13 @@ namespace Stacking
                     frame.Created?.Remove(__instance);
                 Current = __state;
             }
-            catch (Exception error) { Bridge.Fault("following a target use", error); }
+            catch (Exception error)
+            {
+                __state ??= new Frame { Outer = Current };
+                __state.Unknown = true;
+                Current = __state;
+                Bridge.Fault("following a target use", error);
+            }
         }
 
         // After own-engine settlement. Preserve the original exception, including on a repeated use.
@@ -83,6 +91,8 @@ namespace Stacking
             }
             catch (Exception error) { Bridge.Fault("following a target use", error); }
             finally { Current = __state.Outer; }
+            if (__state.Unknown)
+                return __exception;
             try
             {
                 TargetStackRepeat.Observe(__state);
@@ -126,6 +136,23 @@ namespace Stacking
                         return snapshot;
             }
             return null;
+        }
+
+        // Economy's snapshot would return already credited cards as unused after the game returns.
+        internal static void ForgetConsumedStack(GameItem item)
+        {
+            for (Frame frame = Current; frame != null; frame = frame.Outer)
+            {
+                if (frame.Snapshots == null)
+                    continue;
+                foreach (Snapshot snapshot in frame.Snapshots)
+                {
+                    if (!ReferenceEquals(snapshot.Item, item) || snapshot.Settled)
+                        continue;
+                    snapshot.Settled = true;
+                    snapshot.Suppress = true;
+                }
+            }
         }
     }
 }

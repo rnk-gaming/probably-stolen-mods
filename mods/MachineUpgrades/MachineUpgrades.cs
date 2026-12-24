@@ -5,7 +5,7 @@ namespace MachineUpgrades
 {
     public class MachineUpgradesMod : IMod
     {
-        internal const string Version = "3.6.0";
+        internal const string Version = "3.6.1";
         internal static bool Running;
         private static readonly Action<RichTextBuilder, GameItem> WriteTooltip = Upgrades.AddTooltip;
 
@@ -38,6 +38,7 @@ namespace MachineUpgrades
         {
             Incompatible.Enable();
             Running = true;
+            Material.Enable();
             CompactedMaterial.NativeRepeat = RepeatNative;
             CompactedMaterial.Install("mod.rnk.machine-upgrades",
                 Upgrades.CanApplyCompacted, Upgrades.StackSteps, Upgrades.CompactedProgress);
@@ -63,6 +64,7 @@ namespace MachineUpgrades
 
         public void OnDisable()
         {
+            Material.Disable();
             Incompatible.Disable();
             Running = false;
             CompactedMaterial.Uninstall();

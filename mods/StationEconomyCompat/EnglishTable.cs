@@ -7,11 +7,18 @@ namespace StationEconomyCompat
     internal static class EnglishTable
     {
         internal const string Header = "# Off the Books: Station Economy Compat, English additions";
+        internal const string OverrideHeader = "# Off the Books: Station Economy Compat, English overrides";
 
-        internal static string Build(IDictionary<string, string> rows, out int count)
+        internal static string Build(IDictionary<string, string> rows, out int count) =>
+            BuildBlock(rows, Header, out count);
+
+        internal static string BuildOverrides(IDictionary<string, string> rows, out int count) =>
+            BuildBlock(rows, OverrideHeader, out count);
+
+        private static string BuildBlock(IDictionary<string, string> rows, string header, out int count)
         {
-            var block = new StringBuilder(Header);
-            Append(block, Lines(rows), new HashSet<string>(StringComparer.Ordinal), out count);
+            var block = new StringBuilder(header);
+            Append(block, Lines(rows), null, out count);
             return block.ToString();
         }
 
@@ -28,6 +35,8 @@ namespace StationEconomyCompat
 
         private static IEnumerable<KeyValuePair<string, string>> Lines(IDictionary<string, string> rows)
         {
+            if (rows == null || rows.Count == 0)
+                yield break;
             var ordered = new SortedDictionary<string, string>(rows, StringComparer.Ordinal);
             var last = new Dictionary<string, string>(StringComparer.Ordinal);
             var lines = new List<KeyValuePair<string, string>>();
@@ -60,7 +69,7 @@ namespace StationEconomyCompat
         {
             count = 0;
             foreach (var line in lines)
-                if (existing.Add(line.Key))
+                if (existing == null || !existing.Contains(line.Key))
                 {
                     block.Append('\n').Append(Escape(line.Key)).Append('\t').Append(Escape(line.Value));
                     count++;

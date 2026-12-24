@@ -46,6 +46,8 @@ namespace Stacking
         [ThreadStatic] private static int pairEmpty; // 0 not asked, 1 both empty, 2 not.
         [ThreadStatic] private static TagSystem pairA, pairB;
         [ThreadStatic] private static bool pairKnown;
+        [ThreadStatic] private static (GameItem A, GameItem B) sellerItems;
+        private static bool sellerInstalled;
 
         internal struct Pair
         {
@@ -120,6 +122,73 @@ namespace Stacking
         internal static bool SameTagsFits(MethodInfo method) =>
             PatchSupport.MethodFits(method, typeof(bool), true, false, typeof(TagSystem), typeof(TagSystem));
 
+        // SameTags has no item references. Only Identical can tell us whose features to check.
+        private static void InstallSellerItems(Harmony harmony)
+        {
+            MethodInfo target = null, prefix = null, postfix = null, final = null;
+            try
+            {
+                if (!GameShape.SellerMarksReady)
+                    return;
+                target = AppraisalGuard.FindIdentical();
+                if (!AppraisalGuard.Fits(AppraisalGuard.FindType(), target))
+                {
+                    Report("seller comparison", "Station Economy's item comparison has changed. "
+                        + "Seller and price marks still keep goods apart, and possible fakes can stack.");
+                    return;
+                }
+                prefix = AccessTools.Method(typeof(Bridge), nameof(SellerPrefix));
+                postfix = AccessTools.Method(typeof(Bridge), nameof(SellerPostfix));
+                final = AccessTools.Method(typeof(Bridge), nameof(SellerFinalizer));
+                harmony.Patch(target, prefix: new HarmonyMethod(prefix), postfix: new HarmonyMethod(postfix),
+                    finalizer: new HarmonyMethod(final));
+                sellerInstalled = true;
+            }
+            catch (Exception error)
+            {
+                sellerInstalled = false;
+                Remove(harmony, target, prefix);
+                Remove(harmony, target, postfix);
+                Remove(harmony, target, final);
+                Fault("connecting seller marks to Station Economy", error);
+            }
+        }
+
+        private static void SellerPrefix(GameItem __0, GameItem __1, out (GameItem, GameItem) __state)
+        {
+            __state = sellerItems;
+            sellerItems = (__0, __1);
+        }
+
+        private static void SellerPostfix(GameItem __0, GameItem __1, ref bool __result)
+        {
+            try
+            {
+                if (__result && sellerInstalled && Active && Switch("enabled")
+                    && (Features.PossibleFake(__0) || Features.PossibleFake(__1)))
+                {
+                    __result = false;
+                    Report(Rules.FakePaid, Rules.FakeReason);
+                }
+            }
+            catch (Exception error) { Fault("keeping possible fakes apart", error); }
+        }
+
+        private static void SellerFinalizer((GameItem, GameItem) __state) => sellerItems = __state;
+
+        private static bool IgnoreSellerNote(string key)
+        {
+            var (a, b) = sellerItems;
+            if (!sellerInstalled || a == null || b == null || !Switch("enabled") || !Switch("ignore_visit_stamp"))
+                return false;
+            // A nested tag comparison can concern other items. Never borrow the outer pair's answer.
+            bool same = ReferenceEquals(pairA, a.state) && ReferenceEquals(pairB, b.state)
+                || ReferenceEquals(pairA, b.state) && ReferenceEquals(pairB, a.state);
+            return Rules.SellerNote(true, key, same,
+                Features.NeedsSeller(a.state, a.modifiedState, a.itemFeatures),
+                Features.NeedsSeller(b.state, b.modifiedState, b.itemFeatures));
+        }
+
         // A comparison can nest inside another. Its finalizer restores the outer pair
         // without catching the other mod's own exception.
         private static void SameTagsPrefix(TagSystem __0, TagSystem __1, out Pair __state)
@@ -151,6 +220,8 @@ namespace Stacking
                 else if (key == Rules.SourceTable)
                     __result = PairInstalled && Rules.SourceNote(Switch("enabled") && Switch("ignore_visit_stamp"),
                         key, pairKnown, OwnedTags(pairA), OwnedTags(pairB));
+                else if (PairInstalled && pairKnown && Rules.SellerKey(key))
+                    __result = IgnoreSellerNote(key);
                 else if (PairInstalled && pairKnown && Rules.StolenKey(key))
                     __result = Rules.EmptyStolenMark(Switch("enabled") && Switch("ignore_empty_stolen_mark"),
                         key, true, Stolen(pairA), Stolen(pairB));

@@ -36,10 +36,12 @@ namespace StationEconomyCompat
             && getter.IsSpecialName && getter.Name == "get_" + name && getter.ReturnType == result
             && getter.GetParameters().Length == 0;
 
+        internal static bool EnglishGetterFits(MethodInfo getter) => GetterFits(getter, EnglishName, typeof(bool));
+
         // Inspect metadata without initialising Station Economy's translator or name providers.
         internal static bool Fits(MethodInfo translate, MethodInfo english,
             MethodInfo sur, MethodInfo giv, MethodInfo full)
-            => PatchShape.TranslatorFits(translate) && GetterFits(english, EnglishName, typeof(bool))
+            => PatchShape.TranslatorFits(translate) && EnglishGetterFits(english)
                 && GetterFits(sur, SurName, typeof(string)) && GetterFits(giv, GivName, typeof(string))
                 && GetterFits(full, FullName, typeof(string));
 
