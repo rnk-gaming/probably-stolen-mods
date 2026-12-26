@@ -11,7 +11,7 @@ namespace LocalMods
             { return RestoreChecked(item); }
             catch (Exception error)
             {
-                Fault("restoring storage", error);
+                FaultWithStack("restoring storage", error);
                 return false;
             }
         }
@@ -21,7 +21,6 @@ namespace LocalMods
         {
             if (item == null)
                 return false;
-            // Makeshift and Hypertech bays take allowances without becoming upgradeable.
             MachineBayAllowance.Prepare(item, item.identifier);
             if (!Supported(item.identifier))
                 return false;
@@ -32,7 +31,6 @@ namespace LocalMods
             StorageSize size;
             if (StorageRules.Bays.TryGetValue(item.identifier, out int[] bay))
             {
-                // An untagged bay stays exactly as the game built it.
                 if (Read(item, ColumnsTag) <= 0 && Read(item, RowsTag) <= 0)
                     return false;
                 size = BaySize(item, bay, current);

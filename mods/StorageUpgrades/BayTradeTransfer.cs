@@ -40,7 +40,7 @@ namespace StorageUpgrades
             catch (Exception error)
             {
                 RollBackReward(item, keys, had, before, sizes);
-                Storage.Fault("bay trade", error);
+                Storage.FaultWithStack("sizing bay trade reward", error);
             }
         }
 
@@ -62,7 +62,7 @@ namespace StorageUpgrades
             }
             try
             { PutSizesBack(item, sizes); }
-            catch (Exception rollback) { Storage.Fault("bay trade", rollback); }
+            catch (Exception rollback) { Storage.FaultWithStack("restoring bay trade reward grids", rollback); }
         }
 
         private static void RestoreSizes(GameItem item, int[][] sizes)

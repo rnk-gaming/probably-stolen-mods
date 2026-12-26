@@ -213,7 +213,7 @@ namespace Stacking
             return left;
         }
 
-        internal static void ReturnToStack(GameItem used, GameItem rest, int left)
+        internal static void ReturnToStack(GameItem used, GameItem rest, int left, bool reportFault = true)
         {
             int before = used.unitCount, total = checked(before + left);
             try
@@ -229,7 +229,8 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Bridge.Fault("saving the rest of a used stack", error);
+                if (reportFault)
+                    Bridge.Fault("saving the rest of a used stack", error);
                 // A setter may throw after its write. Restore only the units that
                 // were not credited, so an already completed transfer is not doubled.
                 int credited = used.unitCount - before;

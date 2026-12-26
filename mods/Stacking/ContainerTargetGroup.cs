@@ -36,6 +36,7 @@ namespace Stacking
         internal static Frame BeginGroup(List<GameItemElement> items)
         {
             Frame frame = Begin(true, null, null, 0);
+            frame.GroupDrop = true;
             try
             {
                 if (!EngineRules.On || items == null)

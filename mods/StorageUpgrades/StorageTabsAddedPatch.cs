@@ -28,12 +28,11 @@ namespace StorageUpgrades
         private static bool Prepare()
         {
             target = null;
-            Storage.Guard("storage tab allowance patch", () =>
+            Storage.Guard("storage tab restore and allowance patch", () =>
             {
                 MethodInfo candidate = Find();
                 if (!Fits(candidate))
-                    throw new InvalidOperationException(
-                        "AddTabs has a different shape; no tab allowance patch applied");
+                    throw new InvalidOperationException("AddTabs has a different shape");
                 target = candidate;
             });
             return target != null;
@@ -41,10 +40,6 @@ namespace StorageUpgrades
 
         private static MethodBase TargetMethod() => target;
 
-        private static void Postfix(GameItem __0)
-        {
-            // Expansion kits and save loading can add pages after the creation hook has run.
-            MachineBayAllowance.Prepare(__0, __0?.identifier);
-        }
+        private static void Postfix(GameItem __0) => Storage.Restore(__0);
     }
 }

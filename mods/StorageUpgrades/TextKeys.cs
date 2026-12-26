@@ -29,6 +29,7 @@ namespace StorageUpgrades
         internal const string BayNameUnknown = "bay_name_unknown";
         internal const string OptionBayColumns = "option_bay_columns";
         internal const string OptionBayRows = "option_bay_rows";
+        internal const string OptionBayExtraColumns = "option_bay_extra_columns";
         internal const string OptionStackSteps = "option_stack_steps";
         internal const string OptionStackStepsDesc = "option_stack_steps_desc";
         internal const string OptionStorageEnabled = "option_storage_enabled";
@@ -51,6 +52,7 @@ namespace StorageUpgrades
         internal const string OptionCrateLimitDesc = "option_crate_limit_desc";
         internal const string OptionBayColumnsDesc = "option_bay_columns_desc";
         internal const string OptionBayRowsDesc = "option_bay_rows_desc";
+        internal const string OptionBayExtraColumnsDesc = "option_bay_extra_columns_desc";
         internal const string TooltipLimit = "tooltip_limit";
         internal const string TooltipNextBay = "tooltip_next_bay";
         internal const string TooltipLargest = "tooltip_largest";

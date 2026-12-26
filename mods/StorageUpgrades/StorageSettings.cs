@@ -16,8 +16,8 @@ namespace LocalMods
         private static Dictionary<string, (string Columns, string Rows)> BaySettingKeys()
         {
             var keys = new Dictionary<string, (string Columns, string Rows)>();
-            foreach (string id in StorageRules.Bays.Keys)
-                keys.Add(id, (id + "_columns", id + "_rows"));
+            foreach (var bay in StorageRules.Bays)
+                keys.Add(bay.Key, (bay.Key + "_columns", bay.Value[1] < bay.Value[3] ? bay.Key + "_rows" : null));
             return keys;
         }
 
@@ -41,7 +41,22 @@ namespace LocalMods
                 if (name.Length > 0)
                     name = char.ToUpperInvariant(name[0]) + name.Substring(1);
             }
-            return TextTable.Get(columns ? TextKeys.OptionBayColumns : TextKeys.OptionBayRows, name);
+            string keyName = columns && id == StorageRules.HypertechBay
+                ? TextKeys.OptionBayExtraColumns
+                : columns ? TextKeys.OptionBayColumns : TextKeys.OptionBayRows;
+            return TextTable.Get(keyName, name);
+        }
+
+        private static int BaySettingOffset(string id, int basis) => id == StorageRules.HypertechBay ? basis : 0;
+
+        private static int BayLimit(string id, bool columns, int basis, int maximum)
+        {
+            if (basis == maximum)
+                return basis;
+            var keys = baySettingKeys[id];
+            int offset = BaySettingOffset(id, basis);
+            int value = Setting(columns ? keys.Columns : keys.Rows, maximum - offset);
+            return offset + StorageRules.Clamp(value, basis - offset, maximum - offset);
         }
 
         internal static void Configure(string id)
@@ -65,15 +80,23 @@ namespace LocalMods
                 TextTable.Later(TextKeys.OptionCrateLimit), 1, 6, TextTable.Later(TextKeys.OptionCrateLimitDesc));
             foreach (KeyValuePair<string, int[]> bay in StorageRules.Bays)
             {
-                string key = bay.Key;
-                int[] size = bay.Value;
-                settings[key + "_columns"] = config.Define(key + "_columns", size[2],
-                    TextTable.Early(TextKeys.SectionStorage), () => BayLabel(key, true), size[0], size[2],
-                    TextTable.Later(TextKeys.OptionBayColumnsDesc));
-                settings[key + "_rows"] = config.Define(key + "_rows", size[3],
-                    TextTable.Early(TextKeys.SectionStorage), () => BayLabel(key, false), size[1], size[3],
-                    TextTable.Later(TextKeys.OptionBayRowsDesc));
+                DefineBayLimit(config, bay.Key, true, bay.Value[0], bay.Value[2]);
+                DefineBayLimit(config, bay.Key, false, bay.Value[1], bay.Value[3]);
             }
+        }
+
+        private static void DefineBayLimit(ModConfig config, string id, bool columns, int basis, int maximum)
+        {
+            if (basis == maximum)
+                return;
+            var keys = baySettingKeys[id];
+            string key = columns ? keys.Columns : keys.Rows;
+            string description = columns && id == StorageRules.HypertechBay
+                ? TextKeys.OptionBayExtraColumnsDesc
+                : columns ? TextKeys.OptionBayColumnsDesc : TextKeys.OptionBayRowsDesc;
+            int offset = BaySettingOffset(id, basis);
+            settings[key] = config.Define(key, maximum - offset, TextTable.Early(TextKeys.SectionStorage),
+                () => BayLabel(id, columns), basis - offset, maximum - offset, TextTable.Later(description));
         }
 
         private static void Bool(ModConfig config, string key, bool value, string title, string description)

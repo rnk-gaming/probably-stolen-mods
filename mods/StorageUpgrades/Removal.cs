@@ -18,8 +18,6 @@ namespace StorageUpgrades
             // Native expansion pages survive removal; each keeps the game's bay size.
             if (item.identifier != null && StorageRules.Bays.TryGetValue(item.identifier, out int[] bay))
                 basis = new[] { new[] { bay[0], bay[1] } };
-            else if (item.identifier == "hypertech_bay")
-                basis = new[] { new[] { 16, 30 }, new[] { 16, 30 } };
             else if (Storage.IsCrate(item.identifier))
                 basis = new[] { new[] { 7, 5 } };
             else if (item.identifier == "beerCase")

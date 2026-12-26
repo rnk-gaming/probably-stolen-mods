@@ -22,9 +22,10 @@ namespace Stacking
             internal Frame Outer;
             internal GameItem Source, Target, ActualSource;
             internal int TargetCount;
-            internal bool Unknown;
+            internal bool Unknown, Compactor, TookPack;
             internal long Supply, PlayerUnits;
             internal Use OwnTarget;
+            internal int Fill;
             internal List<Snapshot> Snapshots, Withheld;
             internal List<GameItem> Created;
         }
@@ -39,27 +40,31 @@ namespace Stacking
             __state = null;
             try
             {
-                if (!Runtime.Own && !NestedUseGuard.On())
+                bool follow = Runtime.Own || NestedUseGuard.On();
+                if (!follow && !PackedMaterialFill.Enabled)
                     return;
                 __state = new Frame
                 {
                     Outer = Current,
                     Source = __instance,
                     Target = targetItem,
-                    Unknown = Current?.Unknown == true
+                    Unknown = !follow || Current?.Unknown == true,
+                    Fill = PackedMaterialFill.Begin()
                 };
                 __state.TargetCount = targetItem?.unitCount ?? 0;
-                if (__state.TargetCount > 1)
+                if (follow && __state.TargetCount > 1)
                 {
                     __state.Supply = TargetStackRepeat.Units(__instance);
-                    if (Current == null && __state.Supply > 0)
+                    if (Current == null && __state.Supply > 0 && !ContainerTargetDrop.GroupDrop)
                     {
                         int held = WholeStack.Held(__instance);
                         if (held > 0)
                             __state.PlayerUnits = __state.Supply / __instance.unitCount
                                 * Math.Min(held, __instance.unitCount);
-                        else if (WholeStack.Selected(__instance))
+                        else if (held == WholeStack.NotDragged && WholeStack.Selected(__instance))
                             __state.PlayerUnits = __state.Supply;
+                        if (__state.PlayerUnits > 0)
+                            __state.Compactor = PackedMaterials.CompactorTarget(__instance, targetItem);
                     }
                 }
                 // A temporary unit created by UseUnitOn is an input, not an unplaced result.
@@ -91,6 +96,7 @@ namespace Stacking
             }
             catch (Exception error) { Bridge.Fault("following a target use", error); }
             finally { Current = __state.Outer; }
+            PackedMaterialFill.Leave(__state.Fill, __exception);
             if (__state.Unknown)
                 return __exception;
             try
@@ -123,6 +129,17 @@ namespace Stacking
                     frame.ActualSource = changed;
                     return;
                 }
+        }
+
+        internal static void PackTaken(GameItem original, GameItem pack, bool taken, bool spent)
+        {
+            Frame frame = Current;
+            if (frame == null || !ReferenceEquals(frame.Target, original))
+                return;
+            frame.TookPack = taken;
+            if (spent)
+                frame.Created?.Remove(pack);
+            ForgetConsumedStack(original);
         }
 
         internal static Snapshot Find(object value)

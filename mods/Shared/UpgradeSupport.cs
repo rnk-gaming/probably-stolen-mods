@@ -1,6 +1,7 @@
 // Compiled separately into each mod. No state crosses assembly boundaries.
 using System;
 using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
 using UnityEngine;
 
 namespace LocalMods
@@ -91,10 +92,31 @@ namespace LocalMods
             foreach (GameGridInventory grid in grids)
                 if (grid.inventoryShape.width > width || grid.inventoryShape.height > height)
                     throw new InvalidOperationException("Storage resize would shrink a page");
+            List<Exception> errors = null;
             foreach (GameGridInventory grid in grids)
-                if (grid.inventoryShape.width < width || grid.inventoryShape.height < height)
-                    grid.SetShape(width, height);
-            item.contentWindow.Validate();
+            {
+                if (grid.inventoryShape.width == width && grid.inventoryShape.height == height)
+                    continue;
+                try
+                { grid.SetShape(width, height); }
+                catch (Exception error)
+                {
+                    // Try the remaining pages even if this grid never acquired its new shape.
+                    (errors ??= new List<Exception>()).Add(error);
+                }
+            }
+            try
+            { item.contentWindow.Validate(); }
+            catch (Exception error)
+            {
+                if (errors == null)
+                    throw;
+                errors.Add(error);
+            }
+            if (errors?.Count == 1)
+                ExceptionDispatchInfo.Capture(errors[0]).Throw();
+            if (errors != null)
+                throw new AggregateException(errors);
         }
     }
 }

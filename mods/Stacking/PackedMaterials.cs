@@ -12,6 +12,8 @@ namespace Stacking
         internal const string Category = "packed_materials";
         internal static bool Installed;
         internal static Func<GameInventory, GameItem, bool> Place = PlaceSeparate;
+        internal static Func<GameInventory, GameItem, bool> PlaceInTool = (home, item) =>
+            GraphUtils.TryAcceptAll(home, item) == 0 && item.parentInventory == home;
         [ThreadStatic] private static GameItem placing;
         [ThreadStatic] private static int extractionDepth;
         [ThreadStatic] private static PackChange current;
@@ -31,7 +33,9 @@ namespace Stacking
             internal int ExtractionDepth;
             internal GameItem Original, Changed;
             internal GameItem Destination, ChangedDestination;
-            internal bool Separated;
+            internal GameGridInventory Intake;
+            internal int OriginalCount, OriginalPieces;
+            internal bool Separated, Detached;
             internal PackChange Outer;
         }
 
@@ -40,16 +44,22 @@ namespace Stacking
             if (item == null)
                 return false;
             for (PackChange change = current; change != null; change = change.Outer)
+            {
+                // TakeIn may move a whole full pack through the normal stack path.
+                if (ReferenceEquals(item, change.Changed) && change.Intake != null && Full(item))
+                    continue;
                 if (ReferenceEquals(item, change.Original) || ReferenceEquals(item, change.Changed)
                     || ReferenceEquals(item, change.Destination) || ReferenceEquals(item, change.ChangedDestination))
                     return true;
+            }
             return false;
         }
 
         internal static bool IsPack(GameItem item) => item != null && Bridge.TagOn(item.state, Tag);
 
-        private static bool Full(GameItem item) => IsPack(item)
-            && EngineRules.ComparisonTag(item.state, CountTag)?.GetInt() == 20;
+        internal static int Pieces(GameItem item) => EngineRules.ComparisonTag(item.state, CountTag)?.GetInt() ?? 0;
+
+        private static bool Full(GameItem item) => IsPack(item) && Pieces(item) == 20;
 
         internal static bool CanStack(GameItem item) => !IsPack(item)
             || (Installed && Bridge.Active && Bridge.Switch("enabled") && Bridge.Switch(Category) && Full(item));
@@ -89,17 +99,18 @@ namespace Stacking
             ReturnHeld();
             if (!Bridge.Active || item == null || slot?.inventory == null)
                 return null;
+            int singleRoom = slot.targetItem == null ? 1 : 0;
             if (Extracting)
-                result = Math.Min(result, slot.targetItem == null ? 1 : 0);
+                result = Math.Min(result, singleRoom);
             if (!IsPack(item))
                 return null;
 
             bool canStack = CanStack(item);
             bool? economyHolder = null;
-            if (canStack && !EngineRules.HoldsStacks(slot.inventory))
+            if (canStack && !EngineRules.HoldsStacks(slot.inventory, Runtime.Own ? item : null))
                 economyHolder = EconomyHoldsStacks(slot.inventory);
             if (!canStack || economyHolder == false)
-                result = Math.Min(result, slot.targetItem == null ? 1 : 0);
+                result = Math.Min(result, singleRoom);
             else
                 result = Rules.Clamp(result, Bridge.Setting(Category),
                     slot.targetItem?.unitCount ?? 0, slot.targetItem == null);
@@ -142,14 +153,13 @@ namespace Stacking
                     return true;
                 __state.Original = __state.Changed = pack;
                 current = __state;
-                if (pack.unitCount > 1)
-                {
-                    GameItem single = Separate(pack, __originalMethod.Name == "ConsumeUnit", ref __state.Separated);
-                    if (single == null)
-                        return false;
-                    __args[index] = single;
-                    __state.Changed = single;
-                }
+                GameGridInventory intake = __originalMethod.Name == "TakeIn" && __args[0] is GameItem tool
+                    && KindForPack?.Invoke(tool, pack) != null ? CompactorGrid(tool) : null;
+                if (intake != null && ReferenceEquals(pack.parentInventory, intake) && pack.unitCount > 1)
+                    return false;
+                if (!PrepareChange(__state, intake, __originalMethod.Name == "ConsumeUnit"))
+                    return false;
+                __args[index] = __state.Changed;
                 TargetFrames.ChangedSource(pack, __state.Changed);
                 return true;
             }
@@ -159,6 +169,26 @@ namespace Stacking
                 // Continuing here would apply the change to the shared count.
                 return false;
             }
+        }
+
+        private static bool PrepareChange(PackChange change, GameGridInventory intake, bool consume)
+        {
+            GameItem pack = change.Original;
+            change.OriginalCount = pack.unitCount;
+            if (change.OriginalCount > 1)
+            {
+                change.OriginalPieces = Pieces(pack);
+                change.Detached = MovesFullPack(intake, pack, change.OriginalPieces);
+                if (change.Detached && !CanDetach(pack))
+                    return false;
+                GameItem single = Separate(pack, consume, ref change.Separated,
+                    extractInTool: Extracting && OwnedToolGrid(pack.parentInventory), detached: change.Detached);
+                if (single == null)
+                    return false;
+                change.Changed = single;
+            }
+            change.Intake = intake;
+            return true;
         }
 
         private static bool MergePrefix(ref GameItem __0, ref GameItem __1, out PackChange __state)
@@ -214,11 +244,21 @@ namespace Stacking
                 return;
             extractionDepth = __state.ExtractionDepth;
             current = __state.Outer;
+            try
+            {
+                if (__state.Intake != null && __state.Separated)
+                    FinishTakeIn(__state);
+            }
+            catch (Exception error)
+            {
+                Bridge.Fault("finishing a compacted pack transfer", error, true, "The transfer has stopped.");
+            }
             if (IsHeld(__state.Changed))
                 RememberHeld();
         }
 
-        private static GameItem Separate(GameItem stack, bool consume, ref bool separated)
+        private static GameItem Separate(GameItem stack, bool consume, ref bool separated, bool extractInTool = false,
+            bool detached = false)
         {
             int count = stack.unitCount;
             var before = new UnitState(stack, true);
@@ -230,8 +270,14 @@ namespace Stacking
                     || single.unitCount != 1 || stack.unitCount != count - 1 || single.identifier != stack.identifier)
                     throw new InvalidOperationException("A material pack split did not preserve its units.");
                 before.Apply(single);
+                if (detached)
+                {
+                    separated = true;
+                    return single;
+                }
                 placing = single;
-                if (Place(stack.parentInventory, single) && single.parentInventory != null)
+                var place = extractInTool ? PlaceInTool : Place;
+                if (place(stack.parentInventory, single) && single.parentInventory != null)
                 {
                     Runtime.Redraw(stack);
                     return single;
@@ -251,7 +297,7 @@ namespace Stacking
                 placing = outer;
                 // Placement is non-destructive. No room means no change, with the
                 // untouched unit returned rather than discarded by the shop spill.
-                if (single != null && !ReferenceEquals(single, stack)
+                if (detached && separated || single != null && !ReferenceEquals(single, stack)
                     && (single.parentInventory != null || IsHeld(single)))
                     separated = true;
                 else

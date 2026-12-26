@@ -5,7 +5,7 @@ namespace StorageUpgrades
 {
     public class StorageUpgradesMod : IMod
     {
-        internal const string Version = "1.9.1";
+        internal const string Version = "1.10.0";
         internal static bool Running;
 
         public void Init(ModManifest manifest)

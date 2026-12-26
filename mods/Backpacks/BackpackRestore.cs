@@ -53,7 +53,7 @@ namespace Backpacks
             }
             catch (Exception error)
             {
-                Storage.Fault("restoring backpacks", error);
+                Storage.FaultWithStack("restoring backpacks", error);
             }
         }
 

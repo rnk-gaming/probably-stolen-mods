@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>rnk.auto-bottler</ID>
+  <Name>Off the Books: Auto Bottler</Name>
+  <Author>RnK Gaming</Author>
+  <ModVersion>0.1.1</ModVersion>
+  <Description>Fill several Wine Bottles from one recipe and start fermentation at night or with Start now.</Description>
+  <GameVersions><Version>1.0</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>AutoBottler.dll</Assembly></Assemblies>
+  <Capabilities />
+</Mod>
