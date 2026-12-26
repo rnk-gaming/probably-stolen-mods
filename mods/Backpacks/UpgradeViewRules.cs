@@ -183,16 +183,25 @@ namespace Backpacks
 
             internal void Stack()
             {
-                int level = StorageRules.Clamp(Tag(Backpacks.StackTag), 0, 4);
-                if (!BackpackRules.ShowStackSize(level, On("backpack_stacking_enabled")))
+                int level = StorageRules.Clamp(Tag(Backpacks.StackTag), 0, BackpackRules.StackSteps);
+                bool stacking = On("backpack_stacking_enabled");
+                if (!BackpackRules.ShowStackSize(level, stacking))
                     return;
                 var stackLater = new List<string>();
-                for (int n = level + 1; n < 4; n++)
+                for (int n = level + 1; n < BackpackRules.StackSteps; n++)
                     stackLater.Add(Cost(BackpackRules.Materials, BackpackRules.Ingredients(n)));
                 var stackPaid = new int[Backpacks.ProgressTags.Length];
                 for (int i = 0; i < stackPaid.Length; i++)
                     stackPaid[i] = Tag(Backpacks.ProgressTags[i]);
-                Add(3, level, TextTable.Get(TextKeys.ViewStack, level + 1), "backpack_stacking_enabled",
+                string heading;
+                if (stacking)
+                {
+                    int maximum = Backpacks.FullStackSize;
+                    heading = TextTable.Get(TextKeys.ViewStack, BackpackRules.StackSize(level, maximum), maximum);
+                }
+                else
+                    heading = TextTable.Get(TextKeys.StackLimitDisabled);
+                Add(3, level, heading, "backpack_stacking_enabled",
                     BackpackRules.Materials, BackpackRules.Ingredients(level), stackPaid, stackLater);
             }
 

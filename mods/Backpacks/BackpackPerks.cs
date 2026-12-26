@@ -46,10 +46,11 @@ namespace Backpacks
                     return;
                 if (Offer(Courier))
                     Register(Courier, 1, () => TextTable.Get(TextKeys.PerkCourierName),
-                        () => TextTable.Get(TextKeys.PerkCourierDescription));
+                        () => TextTable.Get(TextKeys.PerkCourierDescription,
+                            BackpackRules.StackSize(1, Backpacks.ReadFullStackSize())));
                 if (Offer(Quartermaster))
                     Register(Quartermaster, 3, () => TextTable.Get(TextKeys.PerkQuartermasterName),
-                        () => TextTable.Get(TextKeys.PerkQuartermasterDescription));
+                        () => TextTable.Get(TextKeys.PerkQuartermasterDescription, Backpacks.FullStackSize));
             });
         }
 

@@ -33,6 +33,8 @@ namespace Backpacks
         internal const string OptionBackpackViewEnabled = "option_backpack_view_enabled";
         internal const string OptionBackpackStackingEnabled = "option_backpack_stacking_enabled";
         internal const string OptionBackpackStackingEnabledDesc = "option_backpack_stacking_enabled_desc";
+        internal const string OptionFullStackSize = "option_backpack_full_stack_size";
+        internal const string OptionFullStackSizeDesc = "option_backpack_full_stack_size_desc";
         internal const string OptionOwnBackpacksEnabled = "option_own_backpacks_enabled";
         internal const string OptionOwnBackpacksEnabledDesc = "option_own_backpacks_enabled_desc";
         internal const string OptionOfferSeasonedCourier = "option_offer_seasoned_courier";
@@ -82,6 +84,7 @@ namespace Backpacks
         internal const string TooltipCompartments = "tooltip_compartments";
         internal const string MaterialProgress = "material_progress";
         internal const string TooltipStack = "tooltip_stack";
+        internal const string StackLimitDisabled = "stack_limit_disabled";
         internal const string TooltipDisabled = "tooltip_disabled";
         internal const string TooltipNext = "tooltip_next";
         internal const string PanelAttached = "panel_attached";

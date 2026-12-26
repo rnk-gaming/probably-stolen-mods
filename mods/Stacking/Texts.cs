@@ -29,8 +29,6 @@ namespace Stacking
         internal const string OptionLootCratesDesc = "option_loot_crates_desc";
         internal const string OptionBackpacks = "option_backpacks";
         internal const string OptionBackpacksDesc = "option_backpacks_desc";
-        internal const string OptionBackpackNeedsUpgrade = "option_backpack_needs_upgrade";
-        internal const string OptionBackpackNeedsUpgradeDesc = "option_backpack_needs_upgrade_desc";
         internal const string OptionRequestsTakeUnits = "option_requests_take_units";
         internal const string OptionRequestsTakeUnitsDesc = "option_requests_take_units_desc";
         internal const string OptionBartersTakeUnits = "option_barters_take_units";
@@ -64,8 +62,6 @@ namespace Stacking
         internal const string OptionTargetStackRepeat = "option_target_stack_repeat";
         internal const string OptionTargetStackRepeatDesc = "option_target_stack_repeat_desc";
         internal const string OptionCategoryDesc = "option_category_desc";
-        internal const string OptionBackpackMax = "option_backpack_max";
-        internal const string OptionBackpackMaxDesc = "option_backpack_max_desc";
         internal const string OptionItemIdsInTooltips = "option_item_ids_in_tooltips";
         internal const string OptionItemIdsInTooltipsDesc = "option_item_ids_in_tooltips_desc";
         internal const string OptionExtraItems = "option_extra_items";
@@ -74,7 +70,6 @@ namespace Stacking
         internal const string OptionExcludedItemsDesc = "option_excluded_items_desc";
         internal const string TooltipCard = "tooltip_card";
         internal const string TooltipCount = "tooltip_count";
-        internal const string TooltipStackValue = "tooltip_stack_value";
         internal const string TooltipUse = "tooltip_use";
         internal const string TooltipRequests = "tooltip_requests";
         internal const string TooltipBarters = "tooltip_barters";

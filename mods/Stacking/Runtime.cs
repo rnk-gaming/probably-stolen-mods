@@ -45,6 +45,7 @@ namespace Stacking
                 Bridge.InstallGourds();
                 if (Mode != StackMode.Blocked)
                 {
+                    TooltipValue.TryInstall();
                     SplitLook.TryInstall();
                     SortMerge.TryInstall();
                 }

@@ -2,7 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>FarmStoryTweaks</AssemblyName>
-    <Version>3.4.5</Version>
+    <Version>3.5.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -15,7 +15,12 @@
     <Compile Include="../Shared/SettingsNumbers.cs" Link="SettingsNumbers.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
+    <Compile Include="../Shared/StrictTextTable.cs" Link="StrictTextTable.cs" />
     <!-- A copy of every text table goes into the DLL, for the texts needed before the game has read the files. -->
-    <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="dist/Localization/*.csv" Exclude="dist/Localization/farm_story_english.csv"
+                      LogicalName="Localization/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="dist/Localization/farm_story_english.csv"
+                      Condition="Exists('dist/Localization/farm_story_english.csv')"
+                      LogicalName="FarmStoryTweaks.farm_story_english.csv" />
   </ItemGroup>
 </Project>

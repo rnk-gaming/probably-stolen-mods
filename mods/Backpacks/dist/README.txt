@@ -1,4 +1,4 @@
-Off the Books: Backpacks 1.10.4
+Off the Books: Backpacks 1.11.0
 RnK Gaming
 
 WHAT IT DOES
@@ -54,8 +54,9 @@ THE UPGRADES
   To keep a bag inside a backpack instead, open the backpack and drag it in.
 - Stack size upgrade, four steps: 2 Wire; 2 Wire and 1 Metal Screws; 3 Wire and 2
   Metal Screws; 1 Metal Ingot and 2 Metal Screws. A step raises how many of the same
-  item stack in one backpack slot: 1 without a step, up to 5 with all four. Works with
-  any stacking mod; with Off the Books: Stacking, that mod's options decide instead.
+  item stack in one backpack slot: 1 without a step, up to 5 with all four. The option
+  Stack size at full upgrade raises that to as much as 99. Works with any stacking
+  mod, whose own limits still apply.
   With Backpack stack size switched off, backpacks do not limit how many items stack
   in a slot. Backpacks keep their steps. Without a stacking mod, the upgrade has no
   effect.
@@ -80,7 +81,7 @@ is a setting: 100 is the normal scale, and each description shows the current ch
 
 TWO STARTING PERKS
 Seasoned Courier (1 point): start with a Scavenger's Pack that already has an extra
-column, a second compartment, stack size 2 and a toolbox slot.
+column, a second compartment, one stack size step and a toolbox slot.
 Quartermaster's Issue (3 points): start with a fully upgraded Hauler's Pack.
 Neither gives anything while "Backpack upgrades" is switched off.
 

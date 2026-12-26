@@ -25,12 +25,10 @@ namespace Stacking
                 ? entry.Value : key != "item_ids_in_tooltips";
         internal static Func<string, int> Setting = key =>
             StackingMod.Limits.TryGetValue(key, out ConfigEntry<int> entry)
-                ? entry.Value : key == "backpack_max" ? 5 : Rules.DefaultLimit(key);
+                ? entry.Value : Rules.DefaultLimit(key);
         internal static Func<GameInventory, GameItem> Parent = inv => GraphUtils.FindParentType<GameItem>(inv);
         internal static Func<GameItem, bool> Owned = item => GeneralHelper.IsItemOwned(item);
         internal static Func<GameItem, bool> Backpack = item => item.IsTag("BACKPACK_TAG");
-        internal static Func<GameItem, int> Upgrade = item =>
-            item.GetTagReadonly("MACHINE_UPGRADES_STACKING_INT").GetInt();
         internal static Func<GameInventory, bool> Restricted = inv =>
             inv.maxSlotAmountItemFunc != null || inv.maxSlotAddItemFunc != null;
         internal static Func<bool> EconomyOn;
@@ -42,6 +40,7 @@ namespace Stacking
             UpgradeDropTargets.Reset();
             BackpackUpgrade.Reset();
             ForeignStackValue.Reset();
+            TooltipValue.Reset();
             EconomySwitchGuard.Reset();
             ConfirmationGuard.Reset();
             ShowcaseGuard.Reset();
@@ -100,12 +99,15 @@ namespace Stacking
         internal static bool IsTaggedPlace(GameInventory inventory) =>
             inventory.dict != null && inventory.IsTag(StackPlaceTag);
 
-        internal static bool IsBackpack(GameInventory inventory)
+        internal static int Limit(GameItem item, GameInventory inventory)
         {
+            int category = Rules.Limit(Setting(PackedMaterials.LimitCategory(item)));
             if (!(inventory is GameGridInventory) || IsTaggedPlace(inventory))
-                return false;
+                return category;
             GameItem parent = Parent(inventory);
-            return parent != null && Backpack(parent);
+            if (parent == null || !Backpack(parent))
+                return category;
+            return Switch("backpacks") ? Math.Min(category, BackpackUpgrade.Limit(parent) ?? category) : 1;
         }
 
         internal static bool Extra(GameInventory inventory)
@@ -121,7 +123,7 @@ namespace Stacking
             if (IsTaggedPlace(inventory))
                 return Switch("machine_bays");
             if (Backpack(parent))
-                return Switch("backpacks") && (!BackpackUpgrade.Needs(parent) || Upgrade(parent) >= 1);
+                return Switch("backpacks");
             string group = Rules.ExtraPlace(parent.identifier);
             return group != null && Switch(group);
         }
@@ -176,13 +178,7 @@ namespace Stacking
                 GameItem target = slot.targetItem;
                 if (target != null && HasOwnRule(target))
                     return;
-                string category = PackedMaterials.LimitCategory(item);
-                bool backpack = IsBackpack(slot.inventory);
-                bool needsUpgrade = backpack && BackpackUpgrade.Needs(Parent(slot.inventory));
-                int limit = backpack
-                    ? Rules.BackpackLimit(Setting(category), Setting("backpack_max"),
-                        needsUpgrade ? Upgrade(Parent(slot.inventory)) : 0, needsUpgrade)
-                    : Rules.Limit(Setting(category), false, Setting("backpack_max"));
+                int limit = Limit(item, slot.inventory);
                 result = Rules.Clamp(result, limit, target == null ? 0 : target.unitCount, target == null);
             }
             catch (Exception error)

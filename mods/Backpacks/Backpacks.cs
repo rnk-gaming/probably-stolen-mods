@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 using LocalMods;
 
@@ -17,6 +18,9 @@ namespace Backpacks
         };
         private static readonly Dictionary<string, ConfigEntry<bool>> switches = new Dictionary<string,
             ConfigEntry<bool>>();
+        private static ConfigEntry<int> fullStackSize;
+        internal static Func<int> ReadFullStackSize = () => fullStackSize?.Value ?? BackpackRules.DefaultStackSize;
+        internal static int FullStackSize => BackpackRules.StackSize(BackpackRules.StackSteps, ReadFullStackSize());
         internal static Func<string, bool> Switch = key => !switches.TryGetValue(key, out ConfigEntry<bool> entry)
             || entry.Value;
         internal static Action<GameItem> Consume = item =>
@@ -51,9 +55,13 @@ namespace Backpacks
                     () => SettingTitle(key),
                     () => key == "backpack_view_enabled" ? TextTable.Get(TextKeys.OptionBackpackViewEnabledDesc)
                         : key == "backpack_stacking_enabled"
-                            ? TextTable.Get(TextKeys.OptionBackpackStackingEnabledDesc)
+                            ? TextTable.Get(TextKeys.OptionBackpackStackingEnabledDesc, FullStackSize)
                         : TextTable.Get(TextKeys.OptionUpgradesDesc));
             }
+            fullStackSize = config.Define("backpack_full_stack_size", BackpackRules.DefaultStackSize,
+                TextTable.Early(TextKeys.SectionBackpacks), TextTable.Later(TextKeys.OptionFullStackSize),
+                BackpackRules.DefaultStackSize, BackpackRules.MaximumStackSize,
+                TextTable.Later(TextKeys.OptionFullStackSizeDesc));
         }
 
         internal static string SettingTitle(string key) => TextTable.Get(key == "backpacks_enabled"
@@ -68,6 +76,44 @@ namespace Backpacks
 
         internal static bool Supported(string id) => id != null
             && BackpackRules.Bags.ContainsKey(id);
+
+        private sealed class StackLevelFault
+        {
+            internal readonly TagSystem State;
+
+            internal StackLevelFault(TagSystem state) => State = state;
+        }
+
+        private static readonly ConditionalWeakTable<GameItem, StackLevelFault> unreadableStackLevels =
+            new ConditionalWeakTable<GameItem, StackLevelFault>();
+
+        // Stacking binds this once and asks it for each backpack slot.
+        internal static int? StackLimit(GameItem backpack)
+        {
+            if (!BackpacksMod.Running || backpack == null || !Supported(backpack.identifier)
+                || !Switch("backpack_stacking_enabled"))
+                return null;
+            TagSystem state = backpack.modifiedState;
+            if (unreadableStackLevels.TryGetValue(backpack, out StackLevelFault fault))
+            {
+                if (ReferenceEquals(state, fault.State))
+                    return 1;
+                unreadableStackLevels.Remove(backpack);
+            }
+            int level;
+            try
+            {
+                level = Storage.Read(backpack, StackTag);
+            }
+            catch (Exception error)
+            {
+                unreadableStackLevels.GetValue(backpack, _ => new StackLevelFault(state));
+                Storage.FaultWithStack("reading the backpack stack level (using a limit of one)", error);
+                return 1;
+            }
+            return BackpackRules.StackSize(level, ReadFullStackSize());
+        }
+
         internal static bool Pair(GameItem source, GameItem target) => source != null && target != null
             && source != target
             && source.identifier != null && Supported(target.identifier);

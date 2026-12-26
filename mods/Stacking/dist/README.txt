@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.22.0
+Off the Books: Stacking 1.23.0
 RnK Gaming
 
 WHAT IT DOES
@@ -40,7 +40,8 @@ Both items must be yours. Bought prices may differ;
 the stack keeps the price of the item it joins.
 The number on a stack shows how many items it holds. The stack's value, and the
 price a customer pays, is for the whole stack.
-A stack's tooltip shows the Est. Value of one item and of the whole stack.
+In a stack's tooltip, Unit Barter Value shows the Est. Value of one item and
+Total Barter Value that of the whole stack.
 Using or activating a stack uses one item. A machine takes the items one by one
 while it accepts them. A lock takes one keycard. An item that changes is taken
 out of the stack, and the rest stays. If the use changes nothing, the stack
@@ -103,7 +104,7 @@ Without Station Economy, storage bays added by other mods too.
 Without Station Economy, goods stack in the Module Forge Order Crate.
 Your Smuggler's Bays, Machine Bays and engineering, medical, security, service
 and evidence crates.
-Your backpacks. By default a backpack needs the stack size upgrade.
+Your backpacks. With Off the Books: Backpacks, its stack size upgrade limits them.
 Machines, single-item slots and the Trash Can have room for one item.
 Shop Expansion's separate shelves are not covered.
 
@@ -120,10 +121,6 @@ With Stacking off, burglars, the Loan Shark, gunsmiths, hungry animals, the Auto
 and permit revocations can take a whole stack for one item.
 Smuggler's Bays, Machine Bays, Supply crates, Backpacks: each allows stacks in the
 places it names.
-Stacking in the backpack requires upgrades: items stack in a backpack only after
-its stack size upgrade. Off the Books: Backpacks provides the upgrade; this mod
-does not. Backpacks from other mods don't need the upgrade. Switch this setting off
-to stack in any backpack you own.
 Requests take items from stacks: a request takes only the items it asks for.
 Barters take items from stacks: a barter takes one item for each item it asks for.
 This covers the Underground Exchange and customer offers with conditions.
@@ -157,9 +154,9 @@ items 5. These limits also apply to food, ammunition, household goods, substance
 and other items without Station Economy. An item with several kinds uses the
 first in that order. A limit does not override an item refusal. Lowering a limit
 leaves existing stacks as they are; a full stack accepts no more.
-Maximum in a backpack: 5, from 1 to 5. A backpack stacks up to the smaller of this
-and the category limit. With the upgrade requirement switched on, the stack size
-upgrade level also limits it: two at level 1, up to five at level 4.
+A backpack stacks up to the category limit, like every other place. With Off the
+Books: Backpacks, its stack size upgrade lowers that; the switch and the number are
+in that mod's options.
 Item IDs in tooltips: switched off by default. Shows each item's ID in its tooltip.
 Type the ID into Extra items or Excluded items.
 Extra items and Excluded items: empty. Find IDs with Item IDs in tooltips.
