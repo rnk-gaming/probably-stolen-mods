@@ -134,7 +134,7 @@ namespace Stacking
             GameItem tool = Bridge.Parent(grid);
             if (tool == null || !Bridge.Owned(tool) || !PackedMaterials.ToolHoldsPack(grid, tool, pack))
                 return null;
-            int limit = Rules.Limit(Bridge.Setting(PackedMaterials.Category), false, 0);
+            int limit = Rules.Limit(Bridge.Setting(PackedMaterials.Category));
             foreach (GameItem item in grid.childItems)
                 if (item != null && item != pack && item.unitCount > 0 && item.unitCount < limit
                     && item.identifier == pack.identifier && InGrid(item, grid) && PackedMaterials.Pair(pack, item)

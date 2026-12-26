@@ -78,6 +78,16 @@ namespace Backpacks
 
         internal static bool ShowStackSize(int level, bool stackingEnabled) => stackingEnabled || level > 0;
 
+        internal const int StackSteps = 4, DefaultStackSize = 5, MaximumStackSize = 99;
+
+        internal static int StackSize(int level, int fullSize)
+        {
+            int step = StorageRules.Clamp(level, 0, StackSteps);
+            int increase = StorageRules.Clamp(fullSize, DefaultStackSize, MaximumStackSize) - 1;
+            // Round to the nearest whole item, with halves rounded up.
+            return 1 + (step * increase + StackSteps / 2) / StackSteps;
+        }
+
         // Every caller gets an independent recipe, including the mod and its tests.
         internal static int[] Ingredients(int level) =>
             level >= 0 && level < Recipes.Length ? (int[])Recipes[level].Clone() : null;
@@ -93,12 +103,11 @@ namespace Backpacks
         internal static bool Complete(int level, int[] progress) => UpgradeProgress.Complete(Ingredients(level),
             progress);
 
-        internal static int StackLimit(int result, int level, int already, bool empty)
+        internal static int StackLimit(int result, int limit, int already)
         {
-            if (result <= 1)
+            if (result <= 0)
                 return result;
-            int limit = 1 + StorageRules.Clamp(level, 0, 4);
-            int room = empty ? limit : limit - Math.Max(0, already);
+            int room = limit - Math.Max(0, already);
             return Math.Max(0, Math.Min(result, room));
         }
     }

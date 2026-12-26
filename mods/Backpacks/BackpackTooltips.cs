@@ -21,7 +21,7 @@ namespace Backpacks
                 int[] bag = BackpackRules.Bags[id];
                 int rows = Storage.Read(item, Storage.RowsTag), tabs = Math.Max(Storage.Read(item, TabsTag),
                     current[2] - 1);
-                int level = StorageRules.Clamp(Storage.Read(item, StackTag), 0, 4);
+                int level = StorageRules.Clamp(Storage.Read(item, StackTag), 0, BackpackRules.StackSteps);
                 int next = BackpackRules.NextRow(id, rows, current[1]);
                 int columns = Storage.Read(item, Storage.ColumnsTag);
                 int nextColumn = BackpackRules.NextColumn(id, columns, current[0]);
@@ -45,12 +45,20 @@ namespace Backpacks
                     tabs + 1, BackpackRules.MaxTabs(id) + 1,
                     material == null ? TextTable.Get(TextKeys.TooltipLimit)
                     : TextTable.Get(TextKeys.TooltipNextProgress, Name(material), 0, 1))));
-                if (!BackpackRules.ShowStackSize(level, Switch("backpack_stacking_enabled")))
+                bool stacking = Switch("backpack_stacking_enabled");
+                if (!BackpackRules.ShowStackSize(level, stacking))
                     return;
+                if (!stacking)
+                {
+                    Storage.Line(builder, TextTable.Get(TextKeys.TooltipDisabled,
+                        TextTable.Get(TextKeys.StackLimitDisabled)));
+                    return;
+                }
                 int[] recipe = BackpackRules.Ingredients(level), progress = Progress(item);
                 string needs = UpgradeProgress.Describe(BackpackRules.Materials, recipe, progress);
+                int maximum = FullStackSize;
                 Storage.Line(builder, Disabled("backpack_stacking_enabled", TextTable.Get(TextKeys.TooltipStack,
-                    level + 1,
+                    BackpackRules.StackSize(level, maximum), maximum,
                     recipe == null ? TextTable.Get(TextKeys.TooltipLimit) : TextTable.Get(TextKeys.TooltipNext,
                     needs))));
             }

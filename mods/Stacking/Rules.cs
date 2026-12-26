@@ -98,17 +98,7 @@ namespace Stacking
             }
         }
 
-        internal static int Limit(int categoryLimit, bool backpack, int backpackMax)
-        {
-            int limit = Math.Max(1, Math.Min(99, categoryLimit));
-            return backpack ? Math.Min(limit, Math.Max(1, Math.Min(5, backpackMax))) : limit;
-        }
-
-        internal static int BackpackLimit(int categoryLimit, int backpackMax, int level, bool needsUpgrade)
-        {
-            int limit = Limit(categoryLimit, true, backpackMax);
-            return needsUpgrade ? Math.Min(limit, 1 + Math.Max(0, Math.Min(4, level))) : limit;
-        }
+        internal static int Limit(int categoryLimit) => Math.Clamp(categoryLimit, 1, 99);
 
         internal static int Clamp(int result, int limit, int already, bool empty)
         {

@@ -7,8 +7,10 @@ namespace Backpacks
 {
     [HarmonyPatch(typeof(GameItem), nameof(GameItem.MaxNumAdd), new[] { typeof(SlotMarker) })]
     [HarmonyPriority(Priority.Last)]
+    [HarmonyAfter("mod.rnk.stacking")]
     internal static class BackpackStackPatch
     {
+        private const string StackPlaceTag = "RNK_STACK_PLACE_TAG";
         internal static Func<bool> Shape = GameFits;
         internal static bool Ready;
         private static bool stackingRunning;
@@ -64,21 +66,22 @@ namespace Backpacks
 
         internal static void Postfix(SlotMarker slot, ref int __result)
         {
-            if (__result <= 1)
+            if (__result <= 0)
                 return;
             try
             {
-                if (!Ready || !(slot?.inventory is GameGridInventory) || !BackpacksMod.Running)
-                    return;
-                // Compartments belong to the same item; an attached bag owns its own grids and saved step.
-                GameItem backpack = slot.inventory.GetParentItem();
-                if (backpack == null || !Backpacks.Supported(backpack.identifier))
-                    return;
-                if (!Backpacks.Switch("backpack_stacking_enabled") || stackingRunning)
+                if (!Ready || !(slot?.inventory is GameGridInventory grid))
                     return;
                 GameItem target = slot.targetItem;
-                __result = BackpackRules.StackLimit(__result, Storage.Read(backpack, Backpacks.StackTag),
-                    target == null ? 0 : target.unitCount, target == null);
+                if (__result == 1 && target == null)
+                    return;
+                // Stacking treats explicitly marked grids as machine bays, even under a backpack.
+                if (stackingRunning && grid.dict != null && grid.IsTag(StackPlaceTag))
+                    return;
+                // Compartments belong to the same item; an attached bag owns its own grids and saved step.
+                int? limit = Backpacks.StackLimit(grid.GetParentItem());
+                if (limit.HasValue)
+                    __result = BackpackRules.StackLimit(__result, limit.Value, target?.unitCount ?? 0);
             }
             catch (Exception error)
             {

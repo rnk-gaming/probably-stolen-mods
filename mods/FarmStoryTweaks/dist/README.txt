@@ -1,4 +1,4 @@
-Off the Books: Probably a Farm Story Tweaks 3.4.5
+Off the Books: Probably a Farm Story Tweaks 3.5.0
 RnK Gaming
 
 WHAT IT DOES
@@ -12,6 +12,8 @@ are based on the machines you own in the shop.
 Research requirements are kept: the cooking machine and the takeaway terminal need
 Cooking research; the four perfume machines need Perfumery.
 A Fine or Luxury Wine Bottle shows the fermenting bottle while its wine ferments.
+The Flower Spirit's quest, her seed and her own window are in English when you play
+in English. A Flower Spirit's Seed you already have keeps its Chinese name.
 
 WHAT YOU NEED
 Probably a Farm Story.
@@ -32,11 +34,12 @@ is offered, from 0 to 100. The default is 5. Without this mod, Probably a Farm S
 not offer a machine you own at Dr. Jackson.
 
 WHAT IT CHANGES
-It changes what the two sellers offer.
+It changes what the two sellers offer, and shows the Flower Spirit's texts in English.
+A Flower Spirit's Seed made while the mod runs is saved with its English name.
 
 BEFORE YOU REMOVE THIS MOD
 Delete the mod's folder. Probably a Farm Story then offers its machines as it does
-without this mod.
+without this mod, and shows the Flower Spirit in Chinese.
 
 PLAYER.LOG
 When a machine is not offered, the game writes its own warning line,

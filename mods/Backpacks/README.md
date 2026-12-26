@@ -7,7 +7,7 @@ Your backpack can expand. Drop materials on it and it gets bigger, gets compartm
 | | |
 |---|---|
 | Mod id | `rnk.backpacks` |
-| Version | 1.10.4 |
+| Version | 1.11.0 |
 | Needs | Nothing. |
 
 ## What you get

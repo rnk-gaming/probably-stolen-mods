@@ -16,7 +16,6 @@ namespace Stacking
             ("machine_bays", TextKeys.OptionMachineBays, TextKeys.OptionMachineBaysDesc),
             ("loot_crates", TextKeys.OptionLootCrates, TextKeys.OptionLootCratesDesc),
             ("backpacks", TextKeys.OptionBackpacks, TextKeys.OptionBackpacksDesc),
-            ("backpack_needs_upgrade", TextKeys.OptionBackpackNeedsUpgrade, TextKeys.OptionBackpackNeedsUpgradeDesc),
             ("requests_take_units", TextKeys.OptionRequestsTakeUnits, TextKeys.OptionRequestsTakeUnitsDesc),
             ("barters_take_units", TextKeys.OptionBartersTakeUnits, TextKeys.OptionBartersTakeUnitsDesc),
             ("requests_refuse_stacks", TextKeys.OptionRequestsRefuseStacks, TextKeys.OptionRequestsRefuseStacksDesc),
@@ -78,8 +77,6 @@ namespace Stacking
                     TextTable.Early(TextKeys.SectionLimits), TextTable.Later(label), 1, 99,
                     TextTable.Later(TextKeys.OptionCategoryDesc));
             }
-            Limits["backpack_max"] = config.Define("backpack_max", 5, TextTable.Early(TextKeys.SectionLimits),
-                TextTable.Later(TextKeys.OptionBackpackMax), 1, 5, TextTable.Later(TextKeys.OptionBackpackMaxDesc));
         }
 
         private static void DefineItemLists(ModConfig config)
