@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.21.1
+Off the Books: Stacking 1.22.0
 RnK Gaming
 
 WHAT IT DOES
@@ -31,6 +31,11 @@ Clean and stolen goods stay apart. Different heat or purity stay apart.
 Empty liquid containers of one kind stack, whatever they held.
 Goods with durability stack when their durability is equal.
 Matching Wine Gourds from Probably a Farm Story stack.
+Matching full compacted materials (blocks, trays, boxes and spools with 20
+pieces) stack inside the Scrap Compactor, Parts Organizer and Wire Spooler.
+A block, tray, box or spool that becomes full there joins a matching stack.
+Taking a piece out of a stack inside one of these tools needs a free place
+in the tool.
 Both items must be yours. Bought prices may differ;
 the stack keeps the price of the item it joins.
 The number on a stack shows how many items it holds. The stack's value, and the
@@ -51,8 +56,11 @@ its inventory, the unused items are lost. The log lists which goods and how many
 stayed or were lost.
 An Electronic Parts Tray or a stack of Electronic Parts used on a stack of Corrupted
 Modules repairs them one after another, one part for each module, until the modules
-are repaired or the parts run out. Switch off "Use parts on a whole stack" in the
-settings to repair one module for each use.
+are repaired or the parts run out.
+Use the Scrap Compactor, Parts Organizer or Wire Spooler on a stack of
+matching loose materials or full compacted materials. The tool keeps taking
+them until the stack is empty or the tool is full.
+Switch off "Use on a whole stack" in the settings to use one item from a stack each time.
 Marketplace requests and barters take only the items they ask for and leave the
 rest of the stack. A customer who wants variety takes one item of a stack.
 The Cartel Handler counts every item in a stack of Dream Dust at the weekly pickup.

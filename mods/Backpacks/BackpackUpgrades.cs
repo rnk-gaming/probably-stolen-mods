@@ -88,7 +88,7 @@ namespace Backpacks
             }
             catch (Exception error)
             {
-                Storage.Fault("backpack upgrade", error);
+                Storage.FaultWithStack("backpack upgrade", error);
                 return false;
             }
         }
@@ -129,7 +129,7 @@ namespace Backpacks
                     panelsBefore) : plan.Slots == null && plan.Kind != 3 && Grew(target, windowBefore)))
                 {
                     BackpackWindowLayout.Track(target.contentWindow?.child as MachineryPanelRow);
-                    Storage.Fault("validating a grown backpack window", error);
+                    Storage.FaultWithStack("validating a grown backpack window", error);
                 }
                 else
                 {

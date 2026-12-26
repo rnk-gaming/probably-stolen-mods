@@ -17,10 +17,7 @@ namespace Stacking
         {
             if (ReferenceEquals(item, null) || Gone(item) || item.unitCount < 1)
                 return 0;
-            return PackedMaterials.IsPack(item)
-                ? (long)item.unitCount
-                    * (EngineRules.ComparisonTag(item.state, PackedMaterials.CountTag)?.GetInt() ?? 0)
-                : item.unitCount;
+            return PackedMaterials.IsPack(item) ? (long)item.unitCount * PackedMaterials.Pieces(item) : item.unitCount;
         }
 
         internal static void Observe(TargetFrames.Frame frame)
@@ -45,19 +42,27 @@ namespace Stacking
                 for (int round = 0; round < rounds; round++)
                 {
                     GameItem rest = Remainder(previous, previous.Target);
-                    long left = SourceLeft(previous, out GameItem source);
-                    if (source == null && Units(reserve) > 0 && reserve.parentInventory != null)
-                        source = reserve;
-                    long used = Math.Max(0, previous.Supply - left);
-                    budget -= used;
-                    if (!TookOne(previous, rest) || source == null || used <= 0 || budget <= 0
-                        || UnplacedResult(previous) || !Bridge.Switch("target_stack_repeat")
-                        || !Allowed(source, rest))
+                    if (!TookOne(previous, rest) || ResultStopsRepeat(previous, rest, first.Compactor))
+                        break;
+                    GameItem source = reserve;
+                    if (!first.Compactor)
+                    {
+                        long used = Math.Max(0, previous.Supply - SourceLeft(previous, out source));
+                        budget -= used;
+                        if (used <= 0 || budget <= 0)
+                            break;
+                        source ??= reserve;
+                    }
+                    if (Units(source) <= 0 || source.parentInventory == null || !Bridge.Switch("target_stack_repeat"))
                         break;
                     completed = null;
                     // An exception from the game's new use is passed back by the finalizer.
                     try
-                    { Drop(source, rest); }
+                    {
+                        if (!Allowed(source, rest))
+                            break;
+                        Drop(source, rest);
+                    }
                     catch (Exception error) { return error; }
                     if (completed == null)
                         break;
@@ -73,20 +78,37 @@ namespace Stacking
             return null;
         }
 
-        private static bool UnplacedResult(TargetFrames.Frame frame)
+        private static bool ResultStopsRepeat(TargetFrames.Frame frame, GameItem rest, bool compactor)
         {
             if (frame.Created == null)
                 return false;
+            bool loose = compactor && !PackedMaterials.IsPack(frame.Target);
+            bool discardedMaterial = false, madePack = false;
             foreach (GameItem item in frame.Created)
-                // A discarded live-count result also stops us. A normal merge has
-                // transferred its count to another item and left this object empty.
+            {
+                if (ReferenceEquals(item, rest))
+                    continue;
+                if (loose && item.identifier == rest.identifier)
+                {
+                    if (!Gone(item))
+                        return true;
+                    discardedMaterial = true;
+                    continue;
+                }
                 if (item.unitCount > 0 && item.parentInventory == null)
                     return true;
-            return false;
+                madePack |= loose && item.parentInventory != null && PackedMaterials.IsPack(item)
+                    && PackedMaterials.Pieces(item) == 1 && PackedMaterials.KindForPack(frame.Source, item) != null;
+            }
+            // Creating the first pack can create and destroy a loose probe on a cache
+            // miss. Only a successfully placed new pack distinguishes it from a failed put-back.
+            return discardedMaterial && !madePack;
         }
 
         private static GameItem Remainder(TargetFrames.Frame frame, GameItem item)
         {
+            if (ReferenceEquals(item, frame.Target) && frame.TookPack)
+                return item;
             if (ReferenceEquals(item, frame.Target) && frame.OwnTarget != null)
             {
                 Use use = frame.OwnTarget;

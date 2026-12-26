@@ -7,7 +7,7 @@ More room in the things you already own. Drop a Metal Ingot on a Storage Bay and
 | | |
 |---|---|
 | Mod id | `rnk.storage-upgrades` |
-| Version | 1.9.1 |
+| Version | 1.10.0 |
 | Needs | Nothing. |
 
 ## What you get
@@ -29,6 +29,7 @@ More room in the things you already own. Drop a Metal Ingot on a Storage Bay and
 - **Storage Bay:** 10x10 to 16x16.
 - **Storage Bay (Extended):** 17x10 to 20x20.
 - **Gunsmith Storage Bay and Chemist Storage Bay:** 17x10 to 20x16.
+- **Hypertech Storage Bay:** 16x30 to 28x30 on every tab. Each Metal Ingot adds one column.
 - **Loot crates:** 7x5 to 19x11, six crates in one.
 - **Red Imp Beer Case:** 8x4 to 24x8, six cases in one.
 - **Fridge:** 9x13 and 7x13. **Wine Rack:** 12x8. **Aquaculture and Rat Cage:** 24x16.

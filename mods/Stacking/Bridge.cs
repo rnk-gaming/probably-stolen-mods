@@ -115,6 +115,9 @@ namespace Stacking
             GameItem parent = Parent(inventory);
             if (parent == null || !Owned(parent))
                 return false;
+            if (PackedUsableInstalled
+                && PackedMaterials.ToolHoldsPack(inventory, parent, MaxNumAddPatch.ItemFor(inventory)))
+                return true;
             if (IsTaggedPlace(inventory))
                 return Switch("machine_bays");
             if (Backpack(parent))
@@ -222,6 +225,22 @@ namespace Stacking
     [HarmonyPriority(Priority.Last)]
     internal static class MaxNumAddPatch
     {
+        [ThreadStatic] private static (GameInventory Inventory, GameItem Item) capacity;
+
+        // Capacity knows the item being checked. The drag scope supplies it to Economy's feed.
+        internal static GameItem ItemFor(GameInventory inventory) => capacity.Item == null
+            ? ContainerTargetDrop.DragItem : ReferenceEquals(capacity.Inventory, inventory) ? capacity.Item : null;
+
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(GameItem __instance, SlotMarker slot,
+            out (GameInventory, GameItem) __state)
+        {
+            __state = capacity;
+            capacity = (slot?.inventory, __instance);
+        }
+
+        private static void Finalizer((GameInventory, GameItem) __state) => capacity = __state;
+
         private static void Postfix(GameItem __instance, SlotMarker slot, ref int __result) =>
             Bridge.Clamp(__instance, slot, ref __result);
     }

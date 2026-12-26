@@ -2,7 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>MachineUpgrades</AssemblyName>
-    <Version>3.6.1</Version>
+    <Version>3.6.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />

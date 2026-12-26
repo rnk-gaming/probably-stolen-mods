@@ -71,9 +71,8 @@ namespace LocalMods
 
         private static StorageSize NextBay(GameItem item, int[] basis, StorageSize current)
             => StorageRules.NextBayDimensions(basis[0], basis[1],
-                StorageRules.Clamp(Setting(baySettingKeys[item.identifier].Columns, basis[2]), basis[0], basis[2]),
-                StorageRules.Clamp(Setting(baySettingKeys[item.identifier].Rows, basis[3]), basis[1], basis[3]),
-                current);
+                BayLimit(item.identifier, true, basis[0], basis[2]),
+                BayLimit(item.identifier, false, basis[1], basis[3]), current);
 
         private struct Plan
         {
@@ -150,7 +149,7 @@ namespace LocalMods
             }
             catch (Exception error)
             {
-                Fault("storage upgrade", error);
+                FaultWithStack("storage upgrade", error);
                 return false;
             }
         }
@@ -180,7 +179,7 @@ namespace LocalMods
                 { grew = Material.Grew(gridsBefore, Sizes(target)); }
                 catch (Exception checkError) { Fault("checking grown storage", checkError); }
                 if (grew)
-                    Fault("validating grown storage", error);
+                    FaultWithStack("validating grown storage", error);
                 else
                 {
                     for (int i = 0; i < keys.Length; i++)

@@ -13,15 +13,17 @@ namespace Stacking
         internal sealed class Frame
         {
             internal Frame Previous;
-            internal GameItem Source, Target;
+            internal GameItem Source, Target, DragItem;
             internal int Held;
             internal UpgradeDropTargets.Route Route;
             internal Dictionary<GameItem, Frame> Group;
-            internal bool GroupMember;
+            internal bool GroupMember, GroupDrop;
             internal bool Asking;
         }
 
         [ThreadStatic] private static Frame current;
+        internal static bool GroupDrop => current?.GroupDrop == true;
+        internal static GameItem DragItem => current?.DragItem;
         private static readonly Lazy<bool> ready = new Lazy<bool>(Check);
         internal static bool Ready => ready.Value;
 
@@ -67,7 +69,7 @@ namespace Stacking
 
         internal static Frame Begin(bool cancelled, GameItem source, GameItem target, int held)
         {
-            var frame = new Frame { Previous = current };
+            var frame = new Frame { Previous = current, DragItem = cancelled ? null : source };
             current = frame;
             try
             {

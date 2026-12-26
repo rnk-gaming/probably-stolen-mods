@@ -7,7 +7,7 @@ Matching goods stack in one slot, with a limit for each kind.
 | | |
 |---|---|
 | Mod id | `rnk.stacking` |
-| Version | 1.21.1 |
+| Version | 1.22.0 |
 | Needs | Nothing. Works with Station Economy when it runs. |
 
 ## What you get
@@ -20,6 +20,7 @@ Matching goods stack in one slot, with a limit for each kind.
 - Goods with durability stack when their durability is equal. A seller's stated wear can be ignored when it matches the real wear or is missing. Using one wears one unit, which then lies beside the stack. If there is no room there, the unused units go to the shop's storage. What finds no room stays on the used item and takes the wear with it; the log says which goods and how many units stayed.
 - Glass Shards stack; wrapping one makes one shiv. Electronic Parts used on a stack of Corrupted Modules repair one after another; a setting switches this off. Junk used on a reactor lowers its maximum integrity by 5 for each repair.
 - **Splitting:** scroll while you drag. An item split off a stack keeps its picture and size.
+- **Scrap Compactor, Parts Organizer and Wire Spooler:** a tool used on a stack of its materials takes the whole stack, until the tool is full. Full compacted materials (blocks, trays, boxes and spools with 20 pieces) stack inside the tools. A block, tray, box or spool that becomes full there joins a matching stack.
 - **Upgrade materials:** items dropped on a Storage Bay, machine or backpack are used for the upgrades from Storage Upgrades, Machine Upgrades or Backpacks first, including several selected items together. The rest stays where it was. To store an upgrade material, drop it in the container's window.
 - **Sorting:** use an inventory's sort buttons to stack matching items first, by the same rules and stack limits as dropping one on another. The number on each stack shows its count. Pinned items stay as they are. Undo moves items back; it does not split the stacks again. This has its own switch in the settings, on by default.
 - **Fridge:** goods stack in both zones of an owned fridge, under the category limits. Drop matching goods on each other there or sort a zone; the number on each stack shows its count.

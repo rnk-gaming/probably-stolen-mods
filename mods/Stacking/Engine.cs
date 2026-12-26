@@ -88,7 +88,7 @@ namespace Stacking
         {
             try
             {
-                if (!On || !IsStackable(item) || !HoldsStacks(inventory))
+                if (!On || !IsStackable(item) || !HoldsStacks(inventory, item))
                     return 1;
                 int limit = Bridge.Setting(PackedMaterials.LimitCategory(item));
                 if (!Bridge.IsBackpack(inventory))
@@ -104,7 +104,7 @@ namespace Stacking
             }
         }
 
-        internal static bool HoldsStacks(GameInventory inventory)
+        internal static bool HoldsStacks(GameInventory inventory, GameItem item)
         {
             if (!(inventory is GameGridInventory))
                 return false;
@@ -113,6 +113,8 @@ namespace Stacking
             GameItem owner = Bridge.Parent(inventory);
             if (owner == null || !Bridge.Owned(owner))
                 return false;
+            if (PackedMaterials.ToolHoldsPack(inventory, owner, item))
+                return true;
             if (Bridge.IsTaggedPlace(inventory) || Bridge.Backpack(owner)
                 || Rules.ExtraPlace(owner.identifier) != null)
                 return Bridge.Extra(inventory);

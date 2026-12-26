@@ -1,4 +1,4 @@
-Off the Books: Storage Upgrades 1.9.1
+Off the Books: Storage Upgrades 1.10.0
 RnK Gaming
 
 WHAT IT DOES
@@ -15,6 +15,8 @@ the next step.
 - Bays: drop a Metal Ingot on a Smuggler's Bay, Machine Bay, Storage Bay, Gunsmith
   Storage Bay or Chemist Storage Bay. Each ingot adds one column or one row, up to a limit per bay
   (for example Smuggler's Bay (Modified) 16x16, Storage Bay (Extended) 20x20).
+- Hypertech Storage Bay: each Metal Ingot adds one column to every tab, from
+  16x30 up to 28x30.
 - Supply crates: drop an empty, unlocked crate on another crate of the same kind. The
   crate you drop on expands and keeps its look; the other is used up. A crate can expand
   to six times its size: 7x5 becomes 19x11. Two expanded crates can be joined. Every
@@ -57,19 +59,18 @@ and the game's Options menu shows it beside the slider.
 - Red Imp Beer Case upgrades: switches the Red Imp Beer Case upgrade.
 - Maximum crates combined into one: 1 to 6, for crates and Red Imp Beer Cases.
   Lowering it does not shrink existing containers.
-- One pair of settings per bay, "<bay name>: maximum columns" and "<bay name>: maximum
-  rows": the largest size for new steps. You can lower them, not raise them.
+- One pair of settings for each of the other bays, "<bay name>: maximum columns" and "<bay name>: maximum rows": the largest size for new steps. You can lower them, not raise them.
+- "Hypertech Storage Bay: extra columns": how many columns you can add to each tab, from 0 to 12. Columns already added stay.
 - Smuggler's Bays take Machine Bays (switched off by default): lets an owned Machine
   Bay, with what is in it, go into an owned Smuggler's Bay, which the game does not
   allow.
 - Storage Bays take Machine Bays (switched off by default): lets an owned Machine Bay
   go into an owned Makeshift Storage Bay, Storage Bay or Storage Bay (Extended).
 - Hypertech Storage Bays take Machine Bays (switched off by default): lets an owned
-  Machine Bay go into an owned Hypertech Storage Bay, on every tab, including tabs
-  added with expansion kits.
+  Machine Bay go into an owned Hypertech Storage Bay, on every tab.
 All three Machine Bay settings need "Storage upgrades" switched on. Switching one
 off stops new additions; a Machine Bay already inside stays there on loading and can
-be taken out. The Hypertech Storage Bay's size is not upgraded by this mod.
+be taken out.
 
 WHAT IT CHANGES
 Sizes are stored on the containers in your save.
@@ -81,7 +82,8 @@ Off the Books: Storage Upgrades, switch on "Before removing this mod: list what 
 move" and press Apply. The switch reads as switched off when Options is reopened. The
 window lists containers with items wholly or partly outside the game's own sizes,
 where they are and how many items to move (a stack counts as one). Move the items and
-ask again. Check and empty any container marked "cannot tell" yourself.
+ask again. The count includes items in the extra columns on every Hypertech Storage Bay
+tab. Check and empty any container marked "cannot tell" yourself.
 The list only shows what to move.
 An upgraded Water Tank is marked "cannot tell". Lower its
 contents to 12 million first.

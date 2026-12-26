@@ -6,6 +6,8 @@ namespace LocalMods
     // Values only: no game objects, settings or Unity access.
     internal static partial class StorageRules
     {
+        internal const string HypertechBay = "hypertech_bay";
+
         internal static readonly Dictionary<string, int[]> Bays = new Dictionary<string, int[]>
         {
             { "smuggler_bay_mini", new[] { 3, 3, 6, 6 } },
@@ -16,7 +18,8 @@ namespace LocalMods
             { "storage_bay", new[] { 10, 10, 16, 16 } },
             { "storage_bay_large", new[] { 17, 10, 20, 20 } },
             { "storage_bay_gun", new[] { 17, 10, 20, 16 } },
-            { "storage_bay_chem", new[] { 17, 10, 20, 16 } }
+            { "storage_bay_chem", new[] { 17, 10, 20, 16 } },
+            { HypertechBay, new[] { 16, 30, 28, 30 } }
         };
 
         internal static int[] BaySize(int bw, int bh, int columns, int rows, int currentWidth, int currentHeight)
