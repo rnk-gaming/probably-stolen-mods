@@ -23,6 +23,20 @@ namespace Backpacks
         internal static bool Toolbox(string id) => id == "backpack_medium" || id == "backpack_large"
             || OwnPacks.IsOwnPack(id);
 
+        internal static bool UsesMaterial(string id, string material, bool toolbox)
+        {
+            int index = Array.IndexOf(Materials, material);
+            if (index < 0)
+                return false;
+            if (toolbox)
+                return Toolbox(id) && Tools[index] > 0;
+            if (Recipes.TryGetValue(id, out int[][] recipes))
+                foreach (int[] recipe in recipes)
+                    if (recipe[index] > 0)
+                        return true;
+            return false;
+        }
+
         // Every caller gets an independent recipe, including the mod and its tests.
         internal static int[] Recipe(string id, int level, bool toolbox)
         {

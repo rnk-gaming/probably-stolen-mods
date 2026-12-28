@@ -1,4 +1,4 @@
-Off the Books: Storage Upgrades 1.10.0
+Off the Books: Storage Upgrades 1.10.1
 RnK Gaming
 
 WHAT IT DOES
@@ -18,8 +18,8 @@ the next step.
 - Hypertech Storage Bay: each Metal Ingot adds one column to every tab, from
   16x30 up to 28x30.
 - Supply crates: drop an empty, unlocked crate on another crate of the same kind. The
-  crate you drop on expands and keeps its look; the other is used up. A crate can expand
-  to six times its size: 7x5 becomes 19x11. Two expanded crates can be joined. Every
+  crate you drop on expands and keeps its look; the other is used up. Six crates can be
+  combined into one: 7x5 becomes 19x11. Two expanded crates can be joined. Every
   crate of the game and every 8x8 crate ends at 19x11 (an 8x8 crate needs three
   crates, not six). Crates with other original numbers of columns and rows can end
   on a different size.
@@ -27,10 +27,10 @@ the next step.
   wide first (24x4), and the second row (24x8) comes with the sixth case. An expanded
   case shows how full it is, with the game's own pictures.
 - Each Metal Ingot adds a column or a row to the AgeWell, from 6x4 to 12x16.
-- Fridge, Aquaculture and Rat Cage expand further with Metal Ingots once their own
-  upgrades in the game are complete (Fridge chill zone 9x13 and freeze zone 7x13,
-  Aquaculture and Rat Cage 24x16). The Water Tank's capacity increases
-  from 12 to 48 million in six steps.
+- Fridge, Recirculating Aquaculture System and Animal Cage expand further with
+  Metal Ingots once their own upgrades in the game are complete (Fridge chill zone
+  9x13 and freeze zone 7x13, Recirculating Aquaculture System and Animal Cage
+  24x16). The RAS Water Tank's capacity increases from 12 to 48 L in six steps.
 - Scrap Compactor, Parts Organizer and Wire Spooler: each Metal Ingot adds one row,
   from 6x3 up to 6x12.
 With a mod that stacks the materials, a stack dropped on a bay, crate, machine or tool
@@ -85,8 +85,8 @@ where they are and how many items to move (a stack counts as one). Move the item
 ask again. The count includes items in the extra columns on every Hypertech Storage Bay
 tab. Check and empty any container marked "cannot tell" yourself.
 The list only shows what to move.
-An upgraded Water Tank is marked "cannot tell". Lower its
-contents to 12 million first.
+An upgraded RAS Water Tank is marked "cannot tell". Lower its
+contents to 12 L first.
 
 WHEN SOMETHING SEEMS WRONG
 Player.log shows a line starting with [Storage Upgrades] when the mod meets a fault.

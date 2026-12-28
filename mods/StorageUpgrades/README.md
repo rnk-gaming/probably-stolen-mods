@@ -7,7 +7,7 @@ More room in the things you already own. Drop a Metal Ingot on a Storage Bay and
 | | |
 |---|---|
 | Mod id | `rnk.storage-upgrades` |
-| Version | 1.10.0 |
+| Version | 1.10.1 |
 | Needs | Nothing. |
 
 ## What you get
@@ -34,7 +34,7 @@ More room in the things you already own. Drop a Metal Ingot on a Storage Bay and
 - **Red Imp Beer Case:** 8x4 to 24x8, six cases in one.
 - **Fridge:** 9x13 and 7x13. **Wine Rack:** 12x8. **Aquaculture and Rat Cage:** 24x16.
 - **Scrap Compactor, Parts Organizer and Wire Spooler:** 6x12.
-- **Water Tank:** capacity from 12 to 48 million units, in six steps.
+- **Water Tank:** capacity from 12 to 48 L, in six steps.
 
 ## Options
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using LocalMods;
 
 namespace FaucetUpgrades
 {
@@ -35,7 +36,10 @@ namespace FaucetUpgrades
         {
             __state = null;
             if (FaucetCompactedMaterial.UseTarget(__instance, __0))
+            {
+                DropEnding.Used(__instance, __0);
                 return false;
+            }
             try
             {
                 if (!FaucetRuntime.Running)
@@ -45,19 +49,8 @@ namespace FaucetUpgrades
                 Current = __state;
                 if (SlotProtection.RefuseTarget(__instance, __0))
                     return false;
-                if (FaucetMayTargetPatch.CanPay(__instance, __0))
-                {
-                    var payment = LocalMods.Material.Enter();
-                    try
-                    {
-                        FaucetRuntime.Current.Upgrade(__instance);
-                        return false;
-                    }
-                    finally
-                    {
-                        LocalMods.Material.Leave(payment);
-                    }
-                }
+                if (PayUpgrade(__instance, __0))
+                    return false;
                 if (!WaterHelper.IsFaucet(__0) || !GameAccess.IsLiquid(__instance))
                     return true;
                 FaucetRuntime.Attach();
@@ -82,6 +75,32 @@ namespace FaucetUpgrades
                 FaucetMod.Fault("tap target marker", error);
                 return true;
             }
+        }
+
+        private static bool PayUpgrade(GameItem source, GameItem target)
+        {
+            if (FaucetMayTargetPatch.CanPay(source, target))
+            {
+                var payment = LocalMods.Material.Enter();
+                try
+                {
+                    var current = FaucetRuntime.Current;
+                    if (current.Upgrade(source))
+                        DropEnding.Used(source, target);
+                    return true;
+                }
+                finally
+                {
+                    LocalMods.Material.Leave(payment);
+                }
+            }
+            return false;
+        }
+
+        private static void Postfix(GameItem __instance, GameItem __0, bool __runOriginal)
+        {
+            if (__runOriginal)
+                DropEnding.Used(__instance, __0);
         }
 
         internal static Exception Finalizer(Exception __exception, TapFrame __state)

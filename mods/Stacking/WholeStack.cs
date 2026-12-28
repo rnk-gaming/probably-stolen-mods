@@ -30,6 +30,27 @@ namespace Stacking
         private static AccessTools.FieldRef<object> readSelection;
         private static Func<object, GameItem> readSelectedItem;
         internal const int NotDragged = 0, Unknown = -1;
+        // The game can need nine attempts. A mod may make success impossible.
+        internal const int MaxRefurbishAttempts = 12;
+
+        internal static bool IsRefurbishing(GameItem source, GameItem target) =>
+            source?.identifier == "gun_part" && WeaponStacks.IsWeapon(target);
+
+        internal static bool Pourable(GameItem source, GameItem target) =>
+            source != null && (source.unitCount > 1 || TargetStackRepeat.Repeating)
+            && source.identifier == target.identifier && source != target
+            && GameShape.PourReady && Rules.HasUseCount(source) && Rules.HasUseCount(target)
+            && Rules.StoredTag(source.modifiedState, UseCountHelper.USE_COUNT_TRANSFERABLE_BOOL)?.GetBool() == true;
+
+        internal static void CaptureRefurbish(Use use, GameItem target)
+        {
+            if (running || use == null || use.TargetOnly)
+                return;
+            // A failed read allows only the first use. Target can clear the drag before the finalizer runs.
+            use.Held = Unknown;
+            use.Refurbish = IsRefurbishing(use.Stack, target);
+            use.Held = use.Refurbish ? Held(use.Stack) : null;
+        }
 
         internal static bool Selected(GameItem source)
         {
@@ -128,37 +149,57 @@ namespace Stacking
             }
         }
 
-        // Count and home describe the stack before its first target attempt.
-        internal static void Run(GameItem stack, GameItem target, int count, GameInventory home)
+        internal static Exception Run(GameItem stack, GameItem target, Use use)
         {
             if (!Runtime.Own || EngineRules.IsCard(stack) || running || !EngineRules.On
-                || stack == null || target == null || count < 2)
-                return;
+                || stack == null || target == null || use.Count < 2)
+                return null;
             if (OneUnit.Current != null)
-                return; // An outer use decides which units follow.
+                return null; // An outer use decides which units follow.
             running = true;
             stopped = false;
             try
             {
-                int held = Held(stack);
+                int held = use.Held ?? Held(stack);
                 if (held < 0)
-                    return;
-                int attempts = (held > 0 ? Math.Min(held, count) : count) - 1;
+                    return null;
+                int count = held > 0 ? Math.Min(held, use.Count) : use.Count;
+                int attempts = (use.Refurbish ? Math.Min(count, MaxRefurbishAttempts) : count) - 1;
                 for (int i = 0; i < attempts; i++)
                 {
-                    if (Stop(stack, target, home) || !Allowed(stack, target))
+                    if (Stop(stack, target, use.Home))
                         break;
-                    Behaviours(stack, target);
-                    if (Stop(stack, target, home))
+                    try
+                    {
+                        if (!RunBehaviours(stack, target))
+                            break;
+                    }
+                    catch (Exception error) { return error; }
+                    if (Stop(stack, target, use.Home))
                         break;
-                    if (Allowed(stack, target))
-                        Drop(stack, target);
+                    try
+                    {
+                        if (Allowed(stack, target))
+                            Drop(stack, target);
+                        else if (use.Refurbish)
+                            break;
+                    }
+                    catch (Exception error) { return error; }
                 }
             }
             finally
             {
                 running = false;
             }
+            return null;
+        }
+
+        internal static bool RunBehaviours(GameItem stack, GameItem target)
+        {
+            if (!Allowed(stack, target))
+                return false;
+            Behaviours(stack, target);
+            return true;
         }
 
         private static bool Stop(GameItem stack, GameItem target, GameInventory home) =>

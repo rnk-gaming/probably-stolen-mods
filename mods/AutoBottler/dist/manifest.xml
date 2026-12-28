@@ -3,7 +3,7 @@
   <ID>rnk.auto-bottler</ID>
   <Name>Off the Books: Auto Bottler</Name>
   <Author>RnK Gaming</Author>
-  <ModVersion>0.1.1</ModVersion>
+  <ModVersion>0.1.2</ModVersion>
   <Description>Fill several Wine Bottles from one recipe and start fermentation at night or with Start now.</Description>
   <GameVersions><Version>1.0</Version></GameVersions>
   <Prerequisites />

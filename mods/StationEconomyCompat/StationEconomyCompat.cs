@@ -5,7 +5,7 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.11.0";
+        internal const string Version = "2.11.1";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
             Previews, Initials, FundedFounding, BulkMaterials;
         internal static ConfigEntry<int> FitShare;
@@ -94,6 +94,7 @@ namespace StationEconomyCompat
             Incompatible.Disable();
             EnglishAdditions.Disable();
             PhoneEnglishLabels.Disable();
+            PhoneReplyRoom.Disable();
             EnglishNames.Disable();
             EnglishHistory.Disable();
             EnglishPreviews.Disable();

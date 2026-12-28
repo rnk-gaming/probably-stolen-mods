@@ -4,6 +4,40 @@ namespace Stacking
 {
     internal static partial class Rules
     {
+        internal const string UseCountTag = "USE_COUNT_ITEM_TAG", UsesLeftTag = "CURRENT_USE_COUNT_INT";
+        internal const string PinTag = "PINNED_TAG";
+        internal const string DifferentUses = "different uses left", Container = "a container";
+
+        // Night Run spends uses outside Target, where neither stack engine sees a single unit.
+        internal static bool NightRunSpends(GameItem item) => Runtime.NightRun && item?.modifiedState != null
+            && !AmmoPressHelper.IsSingleComponent(item)
+            && (AmmoPressHelper.IsComponent(item, AmmoPressHelper.KIND_USED_CASING)
+                || AmmoPressHelper.IsComponent(item, AmmoPressHelper.KIND_CASING));
+
+        internal static bool HasUseCount(GameItem item) => item != null
+            && (item.state?.IsTag(UseCountTag) == true || item.modifiedState?.IsTag(UseCountTag) == true);
+
+        internal static int UsesLeft(GameItem item) => StoredTag(item.state, UsesLeftTag)?.GetInt() ?? 0;
+
+        internal static string EconomyUseCountRefusal(GameItem item)
+        {
+            if (!HasUseCount(item))
+                return null;
+            if (item.identifier == "trash_pile" || item.contentWindow != null || item.IsTag("CONTAINER_TAG"))
+                return Container;
+            if (item.isDebugMenu || item.isCombatBackpack)
+                return "a debug item or combat backpack";
+            if (item.onToggleSlotItemFunc != null || item.onConfigureSlotItemFunc != null)
+                return "use from its slot";
+            if (IsLottery(item))
+                return "a lottery item";
+            return IdentifierRefusal(item.identifier);
+        }
+
+        internal static bool IsLottery(GameItem item) =>
+            item.IsTag("SCRATCHER_TAG") || item.itemTypes?.Contains("LOTTERY") == true
+            || IdentifierRefusal(item.identifier) == "a lottery item";
+
         // Agri Expansion counts vendor stock once per visit. Its persistent visit
         // stamp and stock-list note say nothing about goods once the player owns them.
         internal const string VisitStamp = "AGRI_PERFUME_RECORDED";
@@ -12,6 +46,10 @@ namespace Stacking
             already || (ignoreStamp && key == VisitStamp);
         internal static bool SourceNote(bool ignore, string key, bool known, bool ownedA, bool ownedB) =>
             ignore && known && key == SourceTable && ownedA && ownedB;
+
+        // Agri Expansion records the weapon a part or magazine was first fitted to.
+        internal static bool FittedMark(string key) =>
+            key?.StartsWith("AGRI_UNIFORM_FITTED_", StringComparison.Ordinal) == true;
 
         // Probably Personal settles a debt per item and seller, then destroys the found item.
         internal const string FakeFound = "MC_FAKE_FOUND";
@@ -27,14 +65,36 @@ namespace Stacking
         internal static bool EmptyStolenMark(bool ignore, string key, bool known, bool stolenA, bool stolenB) =>
             ignore && known && StolenKey(key) && !stolenA && !stolenB;
 
-        // The game leaves these marks switched off after a challenge, emptying a bottle
-        // or unlocking goods. Enabled marks still affect the item and must count.
+        // The game leaves these marks switched off after a challenge, emptying a bottle,
+        // unlocking goods or removing contraband status. The old contraband level can still carry a string.
         internal const string ConfrontedMark = "ALREADY_CONFRONTED_TAG";
         internal const string LockMark = "ITEM_BEHIND_LOCK_TAG";
         internal static bool SwitchedOffKey(string key) =>
-            key == ConfrontedMark || key == "WATER" || key == "HOUSEHOLD_GOOD" || key == LockMark;
+            key == ConfrontedMark || BottleTypeKey(key) || key == LockMark
+            || key == "CONTRABAND_ITEM_TAG" || key == "CONTRABAND_LEVEL";
         internal static bool SwitchedOffMark(bool ignore, string key, bool known, bool onA, bool onB) =>
             ignore && known && SwitchedOffKey(key) && !onA && !onB;
+
+        internal static TagState StoredTag(TagSystem tags, string key) =>
+            tags?.dict != null && tags.dict.TryGetValue(key, out TagState tag) ? tag : null;
+
+        internal static bool IgnoreSwitchedOffTag(string key, TagState a, TagState b)
+        {
+            bool onA = a?.IsEnabled() == true, onB = b?.IsEnabled() == true;
+            if (onA || onB)
+                return false;
+            // The lock mark has its own switch.
+            if (key == LockMark)
+                return SwitchedOffMark(Bridge.Switch("ignore_lock_mark"), key, true, onA, onB);
+            return Bridge.Switch("ignore_empty_stolen_mark")
+                && (SwitchedOffMark(true, key, true, onA, onB)
+                    || ((a != null || b != null) && EmptyTag(a) && EmptyTag(b)));
+        }
+
+        // TagState has no separate record of a write of a default value.
+        private static bool EmptyTag(TagState tag) =>
+            tag == null || (tag.GetInt() == 0 && tag.GetLong() == 0 && tag.GetFloat() == 0
+                && tag.GetDouble() == 0 && !tag.GetBool() && string.IsNullOrEmpty(tag.GetString()));
 
         // Ignore the phone-order source only when neither item names another source.
         internal const string SourceId = "MOD_ID_TAG", SourceName = "MOD_NAME_TAG";

@@ -53,6 +53,7 @@ namespace Backpacks
                 if (GameAllows(__instance, targetItem))
                     return true;
                 CompactedMaterial.UseOn(__instance, targetItem);
+                DropEnding.Used(__instance, targetItem);
                 return false;
             }
             // A compacted source with its own use delegate keeps that route, even
@@ -66,13 +67,23 @@ namespace Backpacks
                 Drops.GroupTargeted(__instance, targetItem);
                 return GameAllows(__instance, targetItem);
             }
-            return !Material.Held(__instance, () => Backpacks.Dropped(__instance, targetItem))
-                && GameAllows(__instance, targetItem);
+            if (Material.Held(__instance, () => Backpacks.Dropped(__instance, targetItem)))
+            {
+                DropEnding.Used(__instance, targetItem);
+                return false;
+            }
+            return GameAllows(__instance, targetItem);
         }
 
         // The frame is opened before any other prefix and closed after every postfix.
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         private static void Enter(out Material.Frame __state) => __state = Material.Enter();
+
+        private static void Postfix(GameItem __instance, GameItem targetItem, bool __runOriginal)
+        {
+            if (__runOriginal)
+                DropEnding.Used(__instance, targetItem);
+        }
 
         private static void Finalizer(Material.Frame __state) => Material.Leave(__state);
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LocalMods;
 
 namespace AutoBottler
 {
@@ -83,6 +84,7 @@ namespace AutoBottler
                 (TextKeys.Ingredients, Ingredients), (TextKeys.Yeast, Yeast), (TextKeys.Bottles, Bottles),
                 (TextKeys.Output, Output)
             };
+            BottlerMod.Guard("tracking Auto Bottler drop sections", () => DropEnding.Track(this));
         }
 
         private bool IsPrinter(GameItem item) => Owned(item) && item.identifier == PrinterId && item.unitCount == 1;
@@ -113,8 +115,16 @@ namespace AutoBottler
         {
             if (!Owned(item) || item.IsTag(LiquidContainer))
                 return false;
+            return RecipeRefusal(item) == null;
+        }
+
+        private static string RecipeRefusal(GameItem item)
+        {
             var probe = BottlerCalls.RecipeGrid();
-            return probe?.mayInventoryAddItemFunc?.Invoke(item, probe) == true;
+            var admission = probe?.mayInventoryAddItemFunc;
+            if (admission == null)
+                return "the Wine Bottle recipe could not be read";
+            return admission(item, probe) ? null : "the Wine Bottle does not take this ingredient";
         }
 
         internal override GameInventory BottleGrid(GameItem bottle) => FindBottleGrid(bottle);

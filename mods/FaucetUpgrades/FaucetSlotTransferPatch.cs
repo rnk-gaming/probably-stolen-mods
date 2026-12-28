@@ -20,8 +20,10 @@ namespace FaucetUpgrades
                     __state = new SlotTransfer { Payment = LocalMods.Material.Enter() };
                     int before = __instance.item?.unitCount ?? 0;
                     int offered = __instance.numTransfer > 0 ? __instance.numTransfer : before;
-                    __result = session.CanUpgrade(__instance.item) && session.Upgrade(__instance.item, offered)
-                        ? Math.Max(0, before - __instance.item.unitCount) : 0;
+                    bool paid = session.CanUpgrade(__instance.item) && session.Upgrade(__instance.item, offered);
+                    __result = paid ? Math.Max(0, before - __instance.item.unitCount) : 0;
+                    if (paid)
+                        LocalMods.DropEnding.UsedInventory(__instance.item, __instance.inventory);
                     return false;
                 }
                 if (__instance?.item == null || __instance.item.unitCount <= 1)

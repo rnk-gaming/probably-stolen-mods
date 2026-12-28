@@ -25,6 +25,10 @@ namespace Stacking
 
         internal static bool On() => Installed && Runtime.Mode == StackMode.Economy && Bridge.On();
 
+        // Old weapon stacks still need protection with new stacking switched off.
+        internal static bool TrackWeapon(GameItem item) => Installed && Runtime.Mode == StackMode.Economy
+            && WeaponStacks.Installed && UnitCandidate.IsStack(item) && WeaponStacks.IsWeapon(item);
+
         internal static bool Fits(Type type, MethodInfo take, MethodInfo settle, FieldInfo bulkField,
             FieldInfo[] fields)
         {
@@ -80,7 +84,10 @@ namespace Stacking
                 settleDeferred = MethodInvoker.GetHandler(settle);
                 harmony = new Harmony(Bridge.HarmonyId);
                 harmony.Patch(take, prefix: Hook(nameof(TakePrefix)), postfix: Hook(nameof(TakePostfix)));
-                harmony.Patch(settle, prefix: Hook(nameof(SettlePrefix)), postfix: Hook(nameof(SettlePostfix)));
+                harmony.Patch(settle, prefix: Hook(nameof(SettlePrefix)),
+                    postfix: new HarmonyMethod(typeof(NestedUseGuard), nameof(SettlePostfix))
+                    { priority = Priority.First },
+                    finalizer: Hook(nameof(SettleFinalizer)));
                 Installed = true;
             }
             catch (Exception error)
@@ -90,6 +97,7 @@ namespace Stacking
                 Remove(harmony, take, nameof(TakePostfix));
                 Remove(harmony, settle, nameof(SettlePrefix));
                 Remove(harmony, settle, nameof(SettlePostfix));
+                Remove(harmony, settle, nameof(SettleFinalizer));
                 Bridge.Fault("connecting the nested-use guard", error);
             }
         }
@@ -130,38 +138,65 @@ namespace Stacking
             return true;
         }
 
-        private static void TakePostfix(object __result)
+        private static void TakePostfix(GameItem __0, object __result)
         {
             try
             {
-                if (!On() || __result == null || TargetFrames.Current == null)
+                if (__result == null || TargetFrames.Current == null || (!TrackWeapon(__0) && !On()))
                     return;
-                GameItem held = item(__result);
+                GameItem held = SnapshotItem(__result, __0);
                 (TargetFrames.Current.Snapshots ??= new List<TargetFrames.Snapshot>(2))
-                    .Add(new TargetFrames.Snapshot { Value = __result, Item = held });
+                    .Add(new TargetFrames.Snapshot
+                    {
+                        Value = __result,
+                        Item = held,
+                        UnitValue = held.unitValue,
+                        Features = Features.Copies(held.itemFeatures)
+                    });
             }
             catch (Exception error) { Bridge.Fault("checking a nested stack snapshot", error); }
         }
 
-        // Bulk can change inside the call. If it allowed another Take, the first actual
-        // settlement owns the remainder, even if Bulk is cleared before an outer postfix.
-        private static bool SettlePrefix(object __0, out bool __state)
+        private static GameItem SnapshotItem(object snapshot, GameItem original)
         {
-            __state = true;
             try
+            { return item(snapshot); }
+            catch (Exception error)
             {
-                if (On() && __0 != null && TargetFrames.Find(__0) is TargetFrames.Snapshot snap && snap.Suppress)
-                    __state = false;
+                // Take has already captured the original item. Keep tracking its
+                // price even if reading the same reference from the snapshot fails.
+                Bridge.Fault("checking a nested stack snapshot", error);
+                return original;
             }
-            catch (Exception error) { Bridge.Fault("checking a nested stack settlement", error); }
-            return __state;
         }
 
-        private static void SettlePostfix(object __0, GameItem __result, bool __state)
+        // Bulk can change inside the call. If it allowed another Take, the first actual
+        // settlement owns the remainder, even if Bulk is cleared before an outer postfix.
+        private static bool SettlePrefix(object __0, out DuringSettlement __state)
+        {
+            __state = default;
+            try
+            {
+                if (__0 == null || TargetFrames.Find(__0) is not TargetFrames.Snapshot snap)
+                    return true;
+                if (snap.Suppress)
+                {
+                    __state.Suppressed = true;
+                    return false;
+                }
+                if (On())
+                    __state.Lend(snap);
+            }
+            catch (Exception error) { Bridge.Fault("checking a nested stack settlement", error); }
+            return true;
+        }
+
+        private static void SettlePostfix(object __0, GameItem __result, ref DuringSettlement __state)
         {
             try
             {
-                if (!__state || !On())
+                __state.Restore();
+                if (__state.Suppressed || !On())
                     return;
                 if (__0 == null)
                 {
@@ -190,6 +225,41 @@ namespace Stacking
                 }
             }
             catch (Exception error) { Bridge.Fault("checking a nested stack settlement", error); }
+        }
+
+        private static void SettleFinalizer(ref DuringSettlement __state)
+        {
+            try
+            { __state.Restore(); }
+            catch (Exception error) { Bridge.Fault("restoring the used item after settlement", error); }
+        }
+
+        // Economy copies the current features and price alongside its snapshot of the old tags.
+        // Remember the used item before lending either field, even if settlement throws.
+        private struct DuringSettlement
+        {
+            internal bool Suppressed;
+            private GameItem used;
+            private long usedPrice;
+            private List<ItemFeature> usedFeatures;
+
+            internal void Lend(TargetFrames.Snapshot snap)
+            {
+                usedPrice = snap.Item.unitValue;
+                usedFeatures = snap.Item.itemFeatures;
+                used = snap.Item;
+                used.unitValue = snap.UnitValue;
+                used.itemFeatures = snap.Features;
+            }
+
+            internal void Restore()
+            {
+                if (used == null)
+                    return;
+                used.unitValue = usedPrice;
+                used.itemFeatures = usedFeatures;
+                used = null;
+            }
         }
 
         internal static Exception Finish(TargetFrames.Frame frame, Exception original)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LocalMods;
 
 namespace Backpacks
@@ -73,6 +74,9 @@ namespace Backpacks
             out string[] pages) ? pages.Length : 0;
         internal static string NextTab(string id, int extra) => extra >= 0
             && extra < MaxTabs(id) ? Tabs[id][extra] : null;
+
+        internal static bool TabMaterial(string material) =>
+            Tabs.Values.Any(pages => Array.IndexOf(pages, material) >= 0);
         internal static int Choose(bool rows, bool width, bool tabs,
             bool stacking) => rows ? 1 : width ? 4 : tabs ? 2 : stacking ? 3 : 0;
 

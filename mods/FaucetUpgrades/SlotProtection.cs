@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
+using LocalMods;
 
 namespace FaucetUpgrades
 {
@@ -51,17 +52,22 @@ namespace FaucetUpgrades
 
         internal static bool BlocksStack(GameItem item) => !ReferenceEquals(item, Releasing) && Slot(item) != null;
 
-        internal static bool RefuseTarget(GameItem source, GameItem target)
+        // A waste container used on the faucet would draw tap water, not sludge.
+        private static bool RefuseWasteDraw(GameItem source, GameItem target) =>
+            SlotPolicy.WasteTank(Slot(source)) != null && WaterHelper.IsFaucet(target);
+
+        internal static bool RefuseTarget(GameItem source, GameItem target) =>
+            RefuseWasteDraw(source, target) || RefuseFittedTarget(source, target, out _);
+
+        private static bool RefuseFittedTarget(GameItem source, GameItem target, out string tank)
         {
-            // A waste container used on the faucet would draw tap water, not sludge.
-            if (SlotPolicy.WasteTank(Slot(source)) != null && WaterHelper.IsFaucet(target))
-                return true;
+            tank = null;
             if (source != null && IsReader(source.identifier))
                 return false;
             string slot = Slot(target);
             if (SlotPolicy.IsContainer(slot) && source != null && IsTreatmentTool(source))
                 return false;
-            string tank = SlotPolicy.WasteTank(slot);
+            tank = SlotPolicy.WasteTank(slot);
             if (tank != null)
             {
                 if (source == null || !GameAccess.IsLiquid(source))
@@ -72,6 +78,18 @@ namespace FaucetUpgrades
                 return false;
             }
             return slot == "container" && (source == null || !GameAccess.IsLiquid(source));
+        }
+
+        internal static string TargetReason(GameItem source, GameItem target)
+        {
+            if (RefuseWasteDraw(source, target))
+                return "take the waste container out of its slot before drawing tap water";
+            if (!RefuseFittedTarget(source, target, out string tank))
+                return null;
+            if (!GameAccess.IsLiquid(source))
+                return "the fitted container takes liquid";
+            return tank == "sludge" ? "the fitted sludge container only takes sludge"
+                : "the fitted mineral container only takes minerals";
         }
 
         private static bool IsReader(string id) =>

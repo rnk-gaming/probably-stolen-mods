@@ -1,4 +1,4 @@
-Off the Books: Faucet Upgrades 0.4.1
+Off the Books: Faucet Upgrades 0.4.2
 RnK Gaming
 
 WHAT IT DOES
@@ -62,8 +62,8 @@ FILTERS
 CONTAINERS IN THE SLOTS
 - A tank can hold one AquaScan of your own in its scanner slot, and nothing else. You
   can put the AquaScan in or take it out while the tank is in a slot.
-- AquaScan, the chemical scanner, water test strips, the UV Lamp, the Portable Water
-  Purifier and water purification tablets can be used on containers in the slots, with
+- AquaScan, the Composition Spectrometer, the Water Testing Strip, the UV Lamp, the
+  HydraTech Micro Water Purifier and Water Purification Tablets can be used on containers in the slots, with
   the game's usual rules.
 - A waste slot takes only that tank's waste, and a waste container cannot be filled
   from the faucet. A pitcher in a slot cannot hold filters or other items.

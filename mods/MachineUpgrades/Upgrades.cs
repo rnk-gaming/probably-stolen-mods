@@ -106,10 +106,13 @@ namespace MachineUpgrades
 
         // A donor must be empty except for its instruction note, and have no vanilla bay
         // expansion that consuming it would lose. Its own upgrades may be lost; its value moves.
-        private static bool IsSpareMachine(GameItem machine)
+        private static bool HasModuleExpansion(GameItem machine) =>
+            machine.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt() > 0;
+
+        private static bool IsSpareMachine(GameItem machine) => !HasModuleExpansion(machine) && DonorEmpty(machine);
+
+        private static bool DonorEmpty(GameItem machine)
         {
-            if (machine.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt() > 0)
-                return false;
             foreach (GameItem child in GraphUtils.FindAllChildrenType<GameItem>(machine))
             {
                 if (child != null && child != machine && child.identifier != "postit")

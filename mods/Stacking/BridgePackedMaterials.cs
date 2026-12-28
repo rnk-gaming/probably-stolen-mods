@@ -9,7 +9,7 @@ namespace Stacking
     {
         internal static Func<MethodInfo> FindUsable = () => AccessTools.Method("StationEconomy.Stacking:Usable");
         internal static bool PackedUsableInstalled;
-        private static bool packedUsableTried;
+        private static bool packedUsableTried, itemStacksRunning;
 
         internal static void InstallPackedUsable()
         {
@@ -20,12 +20,14 @@ namespace Stacking
             MethodInfo target = null, postfix = null;
             try
             {
+                // Economy skips its use snapshots when ItemStacks runs. Check once after mod discovery.
+                itemStacksRunning = ModHelper.IsModRunning("item_stacking");
                 target = FindUsable();
-                if (!PackedMaterials.Installed || target == null || target.IsGenericMethod
+                if (target == null || target.Name != "Usable" || target.IsGenericMethod
                     || !Fits(target, typeof(bool), typeof(GameItem)))
                 {
-                    Report("packed usable shape", "Station Economy's usable-item rule or the material compactor "
-                        + "is laid out differently; compacted materials stay apart.");
+                    Report("stack usable shape", "Station Economy's usable-item rule is laid out differently; "
+                        + "compacted materials and items with uses left stay apart.");
                     return;
                 }
                 harmony = new Harmony(HarmonyId);
@@ -36,7 +38,7 @@ namespace Stacking
             catch (Exception error)
             {
                 Remove(harmony, target, postfix);
-                Fault("connecting compacted materials to Station Economy", error);
+                Fault("connecting Station Economy's usable-item rule", error);
             }
         }
 
@@ -44,20 +46,29 @@ namespace Stacking
         {
             try
             {
-                if (!__result || Runtime.Mode != StackMode.Economy || !On()
-                    || !PackedMaterials.IsPack(__0) || !PackedMaterials.CanStack(__0)
-                    || PackedMaterials.Changing(__0) || __0.onToggleSlotItemFunc != null
-                    || __0.onConfigureSlotItemFunc != null || __0.IsTag("USE_COUNT_ITEM_TAG")
-                    || __0.IsTag("SCRATCHER_TAG") || (__0.itemTypes?.Contains("LOTTERY") ?? false)
-                    || (__0.identifier?.StartsWith("scratcher", StringComparison.Ordinal) ?? false)
-                    || (__0.identifier?.StartsWith("lottery_ticket", StringComparison.Ordinal) ?? false))
+                if (!__result || Runtime.Mode != StackMode.Economy || !On() || __0 == null)
                     return;
-                __result = false;
+                if (PackedMaterials.IsPack(__0))
+                {
+                    if (PackedMaterials.CanStack(__0) && !PackedMaterials.Changing(__0)
+                        && __0.onToggleSlotItemFunc == null && __0.onConfigureSlotItemFunc == null
+                        && !Rules.HasUseCount(__0) && !Rules.IsLottery(__0))
+                        __result = false;
+                }
+                else if (EconomyAllowsUseCount(__0))
+                    __result = false;
             }
             catch (Exception error)
             {
-                Fault("checking a compacted material's usability", error);
+                Fault("checking whether a usable item can stack", error);
             }
         }
+
+        internal static bool EconomyAllowsUseCount(GameItem item) => !itemStacksRunning
+            && NestedUseGuard.Installed && RestGuard.Installed
+            && GameShape.CountedUseReady && GameShape.PourReady
+            // The morning single-item check must leave existing stacks intact. Pair rejects new merges.
+            && (UnitCandidate.IsStack(item) || !Rules.NightRunSpends(item))
+            && Rules.HasUseCount(item) && Rules.EconomyUseCountRefusal(item) == null;
     }
 }

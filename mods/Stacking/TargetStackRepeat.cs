@@ -1,9 +1,9 @@
 using System;
+using System.Collections.Generic;
 
 namespace Stacking
 {
-    // Repeat only after one unit of a target stack was taken or separated. A still
-    // usable upgrade target belongs to the existing whole-source loops.
+    // Follow the settled remainder of a target stack, or the supply for a single weapon or pour.
     internal static class TargetStackRepeat
     {
         internal static Func<GameItem, bool> Gone = ItemAccess.Gone;
@@ -12,6 +12,7 @@ namespace Stacking
         internal static Action<GameItem, GameItem> Drop = (source, target) => source.Target(target);
         [ThreadStatic] private static bool running;
         [ThreadStatic] private static TargetFrames.Frame completed;
+        internal static bool Repeating => running;
 
         internal static long Units(GameItem item)
         {
@@ -29,39 +30,46 @@ namespace Stacking
 
         internal static Exception Run(TargetFrames.Frame first)
         {
-            if (running || first.TargetCount < 2 || first.PlayerUnits <= 0 || !Bridge.Switch("target_stack_repeat")
+            if (running || first.PlayerUnits <= 0 || (!first.Pour && !Bridge.Switch("target_stack_repeat"))
                 || !(Runtime.Own ? EngineRules.On : NestedUseGuard.On()))
                 return null;
             running = true;
             try
             {
-                GameItem reserve = first.Source;
+                Stack<GameItem> splitSupply = null;
                 TargetFrames.Frame previous = first;
-                int rounds = first.TargetCount - 1;
+                long rounds = first.Pour ? first.PlayerUnits
+                    : first.Refurbish ? WholeStack.MaxRefurbishAttempts : first.TargetCount;
                 long budget = first.PlayerUnits;
-                for (int round = 0; round < rounds; round++)
+                for (long round = 1; round < rounds; round++)
                 {
-                    GameItem rest = Remainder(previous, previous.Target);
-                    if (!TookOne(previous, rest) || ResultStopsRepeat(previous, rest, first.Compactor))
+                    GameItem target = NextTarget(first, previous);
+                    if (target == null || ResultStopsRepeat(previous, target, first.Compactor))
                         break;
-                    GameItem source = reserve;
-                    if (!first.Compactor)
+                    GameItem source = first.Pour ? PourSource(previous, ref splitSupply)
+                        : MaterialSource(first, previous, ref budget);
+                    if (Units(source) <= 0 || source.parentInventory == null || !Enabled(first))
+                        break;
+                    if (first.Pour)
                     {
-                        long used = Math.Max(0, previous.Supply - SourceLeft(previous, out source));
-                        budget -= used;
-                        if (used <= 0 || budget <= 0)
+                        GameInventory home = source.parentInventory;
+                        try
+                        {
+                            if (!WholeStack.RunBehaviours(source, target))
+                                break;
+                        }
+                        catch (Exception error) { return error; }
+                        if (source.parentInventory != home || Units(source) <= 0
+                            || Gone(target) || target.unitCount != 1)
                             break;
-                        source ??= reserve;
                     }
-                    if (Units(source) <= 0 || source.parentInventory == null || !Bridge.Switch("target_stack_repeat"))
-                        break;
                     completed = null;
                     // An exception from the game's new use is passed back by the finalizer.
                     try
                     {
-                        if (!Allowed(source, rest))
+                        if (!Allowed(source, target))
                             break;
-                        Drop(source, rest);
+                        Drop(source, target);
                     }
                     catch (Exception error) { return error; }
                     if (completed == null)
@@ -76,6 +84,72 @@ namespace Stacking
                 completed = null;
             }
             return null;
+        }
+
+        // The target-stack switch concerns a stack on the receiving side. A single pour uses the held count.
+        private static bool Enabled(TargetFrames.Frame first) => first.Pour
+            ? EngineRules.On || NestedUseGuard.On() : Bridge.Switch("target_stack_repeat");
+
+        private static GameItem MaterialSource(TargetFrames.Frame first, TargetFrames.Frame previous, ref long budget)
+        {
+            if (first.Compactor)
+                return first.Source;
+            long used = Math.Max(0, previous.Supply - SourceLeft(previous, out GameItem source));
+            budget -= used;
+            if (used <= 0 || budget <= 0)
+                return null;
+            return source ?? (first.Refurbish ? null : first.Source);
+        }
+
+        // Follow only splits of the actual settled rest. Other items made by a target handler are not held.
+        private static GameItem PourSource(TargetFrames.Frame previous, ref Stack<GameItem> splitSupply)
+        {
+            if (previous.Supply == 1)
+                return splitSupply?.Count > 0 ? splitSupply.Pop() : null;
+            GameItem rest = Remainder(previous, previous.Source);
+            if (rest == null || rest.identifier != previous.Source.identifier)
+                return null;
+            long left = rest.unitCount;
+            if (previous.PourSplits != null)
+                foreach (var (from, part) in previous.PourSplits)
+                {
+                    if (from != rest)
+                        continue;
+                    if (part.identifier != rest.identifier || part.parentInventory == null || Gone(part))
+                        return null;
+                    left += part.unitCount;
+                    (splitSupply ??= new Stack<GameItem>()).Push(part);
+                }
+            return left == previous.Supply - 1 ? rest : null;
+        }
+
+        internal static bool CanPourAgain(TargetFrames.Frame frame)
+        {
+            try
+            {
+                GameItem target = frame.Target;
+                if (!frame.Pour || frame.Unknown || Gone(target) || target.unitCount != 1)
+                    return false;
+                int uses = Rules.UsesLeft(target);
+                return uses > frame.UsesBefore && uses < target.ReadTagInt(UseCountHelper.MAX_USE_COUNT_INT);
+            }
+            catch (Exception error)
+            {
+                // This question can run during settlement. The unused units must still be placed.
+                frame.Unknown = true;
+                Bridge.Fault("checking the next pour", error, true, "The pour stops here.");
+                return false;
+            }
+        }
+
+        private static GameItem NextTarget(TargetFrames.Frame first, TargetFrames.Frame previous)
+        {
+            if (first.Pour)
+                return previous.Target == first.Target && CanPourAgain(previous) ? first.Target : null;
+            if (first.Refurbish)
+                return Gone(first.Target) ? null : first.Target;
+            GameItem rest = Remainder(previous, previous.Target);
+            return TookOne(previous, rest) ? rest : null;
         }
 
         private static bool ResultStopsRepeat(TargetFrames.Frame frame, GameItem rest, bool compactor)
@@ -109,11 +183,9 @@ namespace Stacking
         {
             if (ReferenceEquals(item, frame.Target) && frame.TookPack)
                 return item;
-            if (ReferenceEquals(item, frame.Target) && frame.OwnTarget != null)
-            {
-                Use use = frame.OwnTarget;
+            Use use = ReferenceEquals(item, frame.Target) ? frame.OwnTarget : frame.OwnSource;
+            if (use != null)
                 return use.Rest ?? (use.Consumed && !use.Changed ? use.Stack : null);
-            }
             if (frame.Snapshots != null)
                 foreach (var snapshot in frame.Snapshots)
                     if (ReferenceEquals(snapshot.Item, item))

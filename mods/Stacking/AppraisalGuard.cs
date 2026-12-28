@@ -56,6 +56,11 @@ namespace Stacking
         // As in TypeGuard: the loader removes the patches under Bridge.HarmonyId before a new install.
         internal static void Reset() => Installed = gaveUp = false;
 
+        internal static bool Marked(GameItem item) =>
+            !ReferenceEquals(item, null) && Bridge.TagOn(item.state, "APPRAISAL_ITEM");
+
+        internal static bool KeepsApart(GameItem a, GameItem b) => Marked(a) || Marked(b);
+
         // Change the answer only after all reads succeed. No finalizer: Economy's
         // own exceptions must still reach its caller.
         private static void Postfix(GameItem __0, GameItem __1, ref bool __result)
@@ -64,12 +69,7 @@ namespace Stacking
             {
                 if (!__result || !Installed || !Bridge.On())
                     return;
-                if (!PackedMaterials.Pair(__0, __1))
-                    __result = false;
-                if (!__result || !Bridge.Switch("appraisal_items_apart"))
-                    return;
-                if ((!ReferenceEquals(__0, null) && Bridge.TagOn(__0.state, "APPRAISAL_ITEM"))
-                    || (!ReferenceEquals(__1, null) && Bridge.TagOn(__1.state, "APPRAISAL_ITEM")))
+                if (!PackedMaterials.Pair(__0, __1) || KeepsApart(__0, __1))
                     __result = false;
             }
             catch (Exception error) { Bridge.Fault("keeping items for appraisal apart", error); }

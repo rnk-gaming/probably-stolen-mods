@@ -17,6 +17,7 @@ namespace Stacking
             try
             {
                 BehaviourTargetPatch.BeginTarget(__instance, targetItem, onTarget: true, ref __state);
+                WholeStack.CaptureRefurbish(__state, targetItem);
             }
             catch (Exception error)
             {
@@ -25,28 +26,35 @@ namespace Stacking
         }
 
         // Always restore the count; only a successful drop can continue using units.
-        private static void Finalizer(GameItem __instance, GameItem targetItem, Use __state, Exception __exception)
+        private static Exception Finalizer(GameItem __instance, GameItem targetItem, Use __state, Exception __exception)
         {
             if (!Runtime.Own)
-                return;
+                return __exception;
             try
             {
                 BehaviourTargetPatch.EndTarget(__state);
+                // A pour follows the settled source in either engine, once the outer frame has closed.
+                if (TargetFrames.Current is { Pour: true } frame)
+                {
+                    frame.OwnSource = __state;
+                    return __exception;
+                }
             }
             catch (Exception error)
             {
                 EngineRules.Fault("ending the use of a stack", error);
-                return;
+                return __exception;
             }
             if (__state == null || __exception != null || __state.TargetOnly || __state.StopsTarget)
-                return;
+                return __exception;
             try
             {
-                WholeStack.Run(__instance, targetItem, __state.Count, __state.Home);
+                return WholeStack.Run(__instance, targetItem, __state);
             }
             catch (Exception error)
             {
                 EngineRules.Fault("using the rest of a stack", error);
+                return __exception;
             }
         }
     }

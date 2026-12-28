@@ -117,6 +117,7 @@ namespace Stacking
                 InstallStamp(harmony);
                 InstallSellerItems(harmony);
                 InstallPackedUsable();
+                BindRefusalReaders(own.DeclaringType);
             }
             catch (Exception error)
             {

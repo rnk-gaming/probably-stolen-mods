@@ -18,6 +18,7 @@ namespace Stacking
             && ItemProperty("shape", typeof(GridShape))
             && ItemProperty("spritePath", typeof(string)) && ItemProperty("spriteAtlasPath", typeof(string))
             && ItemProperty("useSpriteFromMod", typeof(bool))
+            && ItemMember("state", typeof(TagSystem)) && ItemMember("modifiedState", typeof(TagSystem))
             && ItemMember("identifier", typeof(string)) && ItemMember("parentInventory", typeof(GameInventory))
             && PatchSupport.MethodFits(AccessTools.Method(typeof(GameItem), "SetSprite",
                 new[] { typeof(string), typeof(string) }),
@@ -89,10 +90,24 @@ namespace Stacking
                     || ReferenceEquals(__instance, __result) || __result.parentInventory != null
                     || __instance.identifier != __result.identifier)
                     return;
+                // The directory can return a fresh item before any other mod copies its pin.
+                bool pinned = __instance.state?.IsTag(Rules.PinTag) == true;
+                CopyPin(__result.state, pinned);
+                CopyPin(__result.modifiedState, pinned);
                 Apply(__result, __instance.useSpriteFromMod, __instance.spriteAtlasPath,
                     __instance.spritePath, __instance.shape);
             }
-            catch (Exception error) { Bridge.Fault("copying a split item's picture and shape", error); }
+            catch (Exception error) { Bridge.Fault("copying a split item's picture, shape and pin", error); }
+        }
+
+        private static void CopyPin(TagSystem state, bool pinned)
+        {
+            if (state == null || state.IsTag(Rules.PinTag) == pinned)
+                return;
+            if (pinned)
+                state.EnableTag(Rules.PinTag);
+            else
+                state.DisableTag(Rules.PinTag);
         }
 
         internal static bool SameShape(GridShape a, GridShape b)

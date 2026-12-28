@@ -6,7 +6,8 @@ namespace Stacking
     // reads only that reason's data and cannot make a merge decision.
     internal static class DifferenceData
     {
-        internal static void Read(GameItem a, GameItem b, DifferenceDetail detail, ref DifferenceDetail.Writer writer)
+        internal static void Read(GameItem a, GameItem b, DifferenceDetail detail, ref DifferenceDetail.Writer writer,
+            bool? ignoreBottleFeatures = null)
         {
             switch (detail.Reason)
             {
@@ -19,7 +20,7 @@ namespace Stacking
                     return;
                 case "price features":
                     Features.Describe(a.itemFeatures, b.itemFeatures, ref writer,
-                        new EmptyBottlePair(a.state, b.state).Ignore);
+                        ignoreBottleFeatures ?? new EmptyBottlePair(a.state, b.state).Ignore);
                     return;
                 case "name":
                     writer.Add(null, "name", a.name, b.name);
@@ -67,7 +68,8 @@ namespace Stacking
             TagState first = EngineRules.ComparisonTag(a, key), second = EngineRules.ComparisonTag(b, key);
             if (first == null || second == null)
             {
-                writer.Add<object>(null, "missing or switched off on one", null, null);
+                writer.Add(null, "tag status", first == null ? "missing or switched off" : "switched on",
+                    second == null ? "missing or switched off" : "switched on");
                 return;
             }
             TagValue("string", first.GetString(), second.GetString(), ref writer);

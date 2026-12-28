@@ -36,7 +36,8 @@ namespace Stacking
         {
             if (count <= 0)
                 return null;
-            string[] places = { "where the stack lay", "the main inventory", "the back inventory", "the back counter" };
+            string[] places =
+                { "where the stack lay", "the main inventory", "the back inventory", "the back counter" };
             var clauses = new List<string>();
             int left = count;
             for (int i = 0; i < places.Length; i++)
@@ -98,7 +99,8 @@ namespace Stacking
             }
         }
 
-        internal static int Limit(int categoryLimit) => Math.Clamp(categoryLimit, 1, 99);
+        internal const int MaximumStack = 99;
+        internal static int Limit(int categoryLimit) => Math.Clamp(categoryLimit, 1, MaximumStack);
 
         internal static int Clamp(int result, int limit, int already, bool empty)
         {

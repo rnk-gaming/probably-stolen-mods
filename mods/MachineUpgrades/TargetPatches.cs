@@ -57,6 +57,7 @@ namespace MachineUpgrades
                 if (OtherAllows(__instance, targetItem))
                     return true;
                 CompactedMaterial.UseOn(__instance, targetItem);
+                DropEnding.Used(__instance, targetItem);
                 return false;
             }
             if (!Upgrades.CanApplySafely(__instance, targetItem))
@@ -70,13 +71,17 @@ namespace MachineUpgrades
 
             try
             {
-                return !Drop(__instance, targetItem);
+                if (Drop(__instance, targetItem))
+                {
+                    DropEnding.Used(__instance, targetItem);
+                    return false;
+                }
             }
             catch (Exception error)
             {
                 Storage.Fault("machine upgrade", error);
-                return true;
             }
+            return true;
         }
 
         // Keep the captured callback off queries and drops that another handler owns.
@@ -88,6 +93,12 @@ namespace MachineUpgrades
         // still see the spent final unit until the entire targeting call has ended.
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         private static void Enter(out Material.Frame __state) => __state = Material.Enter();
+
+        private static void Postfix(GameItem __instance, GameItem targetItem, bool __runOriginal)
+        {
+            if (__runOriginal)
+                DropEnding.Used(__instance, targetItem);
+        }
 
         private static void Finalizer(Material.Frame __state) => Material.Leave(__state);
     }

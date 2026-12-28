@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 
@@ -8,6 +9,7 @@ namespace Stacking
     // that detached, live remainder belongs to this guard; placed goods stay put.
     internal static class RestGuard
     {
+        private const int Destinations = 4;
         internal static Func<Type> FindType = () => AccessTools.TypeByName("StationEconomy.StackUse");
         internal static Func<MethodInfo> FindSettle = () => AccessTools.Method("StationEconomy.StackUse:Settle");
         internal static Func<FieldInfo> FindUsedItem = () => AccessTools.Field("StationEconomy.StackUseSnap:It");
@@ -19,6 +21,7 @@ namespace Stacking
             EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.backInvinvElement;
         internal static Func<GameInventory> BackCounter = () =>
             EmporiumEntry.Instance == null ? null : EmporiumEntry.Instance.backInvinvElementCounter;
+        internal static Func<GameInventory, GameItem, int, GameItem, List<SlotMarker>, int> SpaceFor = RestSpace.Count;
         internal static Func<GameInventory, GameItem, int, int> Place =
             (inventory, item, amount) => GraphUtils.TryAcceptAll(inventory, item, amount);
         internal static Action<GameItem, int> SetCount = ItemAccess.SetCount;
@@ -107,16 +110,20 @@ namespace Stacking
         {
             try
             {
-                if (!Installed || !Bridge.On() || !Bridge.Switch("save_stack_rest") || ReferenceEquals(__result, null)
+                if (!Installed || !Bridge.On() || ReferenceEquals(__result, null)
                     || Gone(__result) || __result.unitCount <= 0 || __result.parentInventory != null)
+                    return;
+                // Both room checks count the extra destinations even when optional rescue is off.
+                if (!Rules.HasUseCount(__result) && !WeaponStacks.IsWeapon(__result)
+                    && !Bridge.Switch("save_stack_rest"))
                     return;
                 int count = __result.unitCount, left = count;
                 string identifier = __result.identifier;
-                int[] unplaced = new int[4];
+                int[] unplaced = new int[Destinations];
                 for (int step = 0; step < unplaced.Length; step++)
                 {
                     if (left > 0)
-                        left = PlaceStep(__0, __result, left, step);
+                        left = PlaceStep(() => __0 == null ? null : readInventory(__0), __result, left, step, false);
                     unplaced[step] = left;
                 }
                 bool returned = false;
@@ -126,7 +133,7 @@ namespace Stacking
                     if (!ReferenceEquals(used, null) && !ReferenceEquals(used, __result)
                         && !Gone(used) && used.parentInventory != null)
                     {
-                        ReturnToStack(used, __result, left);
+                        ReturnUnplaced(used, __result, left);
                         returned = true;
                         try
                         {
@@ -151,14 +158,47 @@ namespace Stacking
             }
         }
 
-        private static int PlaceStep(object snapshot, GameItem rest, int left, int step)
-            => PlaceStep(() => snapshot == null ? null : readInventory(snapshot), rest, left, step, false);
+        private static void ReturnUnplaced(GameItem used, GameItem rest, int left)
+        {
+            int before = used.unitCount;
+            try
+            { ReturnToStack(used, rest, left); }
+            finally
+            {
+                // This transfer bypasses Economy's merge. A setter can throw after crediting the units.
+                if (rest.unitCount == 0 && used.unitCount - before == left && PaidPrice.Read(rest) is int share)
+                    PaidPrice.Set(used, checked((PaidPrice.Read(used) ?? 0) + share));
+            }
+        }
 
-        // The own engine uses the same destinations and checks as an Economy remainder.
+        internal static bool HasRoom(GameItem item, GameItem other, int left, List<SlotMarker> reserved,
+            bool direct = false)
+        {
+            GameInventory home = item.parentInventory;
+            var seen = new HashSet<GameInventory>();
+            // Economy tries home and back. MoveItemToBackCounter tries back again.
+            // Only our postfix can then use main and the back counter.
+            bool economy = !direct && Runtime.Mode == StackMode.Economy;
+            int destinations = economy && !Installed ? 2 : Destinations;
+            for (int step = 0; step < destinations; step++)
+            {
+                GameInventory destination = Destination(home, step, economy);
+                if (destination != null && seen.Add(destination))
+                {
+                    left -= direct ? RestSpace.Reserve(destination, item, left, other, reserved, true)
+                        : SpaceFor(destination, item, left, other, reserved);
+                    if (left <= 0)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        // The own engine places in the same order as the rescue postfix.
         internal static int PlaceRest(GameInventory home, GameItem rest, int left, out int placed)
         {
             placed = 0;
-            for (int step = 0; step < 4 && left > 0; step++)
+            for (int step = 0; step < Destinations && left > 0; step++)
             {
                 int before = rest.unitCount;
                 try
@@ -176,12 +216,19 @@ namespace Stacking
             return left;
         }
 
+        private static GameInventory Destination(GameInventory home, int step, bool economy = false) => step switch
+        {
+            0 => home,
+            1 => economy ? Back() : Main(),
+            2 => economy ? Main() : Back(),
+            _ => BackCounter()
+        };
+
         private static int PlaceStep(Func<GameInventory> home, GameItem rest, int left, int step, bool own)
         {
             try
             {
-                GameInventory destination = step == 0 ? home()
-                    : step == 1 ? Main() : step == 2 ? Back() : BackCounter();
+                GameInventory destination = Destination(step == 0 ? home() : null, step);
                 if (destination != null)
                 {
                     int answer = Place(destination, rest, left);

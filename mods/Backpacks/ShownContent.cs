@@ -70,7 +70,10 @@ namespace Backpacks
             }
         }
 
-        private static Decision Inspect(GameItem item, bool refusing, out GameSlotInventory slot)
+        internal static bool CanDescribeUpgrade(GameItem item) =>
+            !ReplacesChild(item) || Inspect(item, true, out _, report: false) != Decision.Refuse;
+
+        private static Decision Inspect(GameItem item, bool refusing, out GameSlotInventory slot, bool report = true)
         {
             slot = Slot(item);
             if (slot == null || !slot.stealUI)
@@ -79,10 +82,10 @@ namespace Backpacks
             PixelElement borrowed = fits ? Borrowed(slot) : null;
             bool same = borrowed != null && ReferenceEquals(borrowed, Child(item));
             string advice = refusing ? "; take the backpack out to upgrade" : "";
-            if (!fits)
+            if (report && !fits)
                 Storage.Fault("shown backpack slot shape",
                     new InvalidOperationException("Backpack slot fields differ from the expected shape" + advice));
-            else if (borrowed != null && !same)
+            else if (report && borrowed != null && !same)
                 Storage.Fault("shown backpack slot state",
                     new InvalidOperationException("Backpack slot content differs from the window's child" + advice));
             return Decide(true, true, fits, borrowed != null, same);

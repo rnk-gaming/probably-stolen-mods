@@ -14,6 +14,8 @@ namespace Stacking
         {
             internal object Value;
             internal GameItem Item, Rest;
+            internal long UnitValue;
+            internal List<ItemFeature> Features;
             internal bool Settled, Deferred, Suppress;
         }
 
@@ -21,13 +23,14 @@ namespace Stacking
         {
             internal Frame Outer;
             internal GameItem Source, Target, ActualSource;
-            internal int TargetCount;
-            internal bool Unknown, Compactor, TookPack;
+            internal int TargetCount, UsesBefore;
+            internal bool Unknown, Compactor, TookPack, Refurbish, Pour;
             internal long Supply, PlayerUnits;
-            internal Use OwnTarget;
+            internal Use OwnSource, OwnTarget;
             internal int Fill;
             internal List<Snapshot> Snapshots, Withheld;
             internal List<GameItem> Created;
+            internal List<(GameItem From, GameItem Part)> PourSplits;
         }
 
         private static bool Prepare() => GameShape.Ready;
@@ -41,7 +44,8 @@ namespace Stacking
             try
             {
                 bool follow = Runtime.Own || NestedUseGuard.On();
-                if (!follow && !PackedMaterialFill.Enabled)
+                if (!follow && !PackedMaterialFill.Enabled && !NestedUseGuard.TrackWeapon(targetItem)
+                    && !NestedUseGuard.TrackWeapon(__instance))
                     return;
                 __state = new Frame
                 {
@@ -52,18 +56,26 @@ namespace Stacking
                     Fill = PackedMaterialFill.Begin()
                 };
                 __state.TargetCount = targetItem?.unitCount ?? 0;
-                if (follow && __state.TargetCount > 1)
+                __state.Refurbish = follow && !Runtime.Own && __state.TargetCount == 1
+                    && WholeStack.IsRefurbishing(__instance, targetItem);
+                if (follow && __state.TargetCount == 1 && WholeStack.Pourable(__instance, targetItem))
+                {
+                    __state.Pour = true;
+                    __state.UsesBefore = Rules.UsesLeft(targetItem);
+                }
+                if (follow && (__state.TargetCount > 1 || __state.Refurbish || __state.Pour))
                 {
                     __state.Supply = TargetStackRepeat.Units(__instance);
-                    if (Current == null && __state.Supply > 0 && !ContainerTargetDrop.GroupDrop)
+                    if (Current == null && __state.Supply > 0 && (__state.Pour || !ContainerTargetDrop.GroupDrop))
                     {
-                        int held = WholeStack.Held(__instance);
+                        // A group or direct pour offers the whole source. An unreadable drag still offers one.
+                        int held = ContainerTargetDrop.GroupDrop ? WholeStack.NotDragged : WholeStack.Held(__instance);
                         if (held > 0)
                             __state.PlayerUnits = __state.Supply / __instance.unitCount
                                 * Math.Min(held, __instance.unitCount);
-                        else if (held == WholeStack.NotDragged && WholeStack.Selected(__instance))
+                        else if (held == WholeStack.NotDragged && (__state.Pour || WholeStack.Selected(__instance)))
                             __state.PlayerUnits = __state.Supply;
-                        if (__state.PlayerUnits > 0)
+                        if (__state.TargetCount > 1 && __state.PlayerUnits > 0)
                             __state.Compactor = PackedMaterials.CompactorTarget(__instance, targetItem);
                     }
                 }
@@ -155,7 +167,7 @@ namespace Stacking
             return null;
         }
 
-        // Economy's snapshot would return already credited cards as unused after the game returns.
+        // Economy must not replace units we already credited or placed ourselves.
         internal static void ForgetConsumedStack(GameItem item)
         {
             for (Frame frame = Current; frame != null; frame = frame.Outer)
@@ -170,6 +182,38 @@ namespace Stacking
                     snapshot.Suppress = true;
                 }
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.ActivateSlotItem))]
+    internal static class ActivationFrames
+    {
+        private static bool Prepare() => GameShape.Ready;
+
+        [HarmonyPriority(Priority.First + 100)]
+        private static void Prefix(GameItem __instance, out TargetFrames.Frame __state)
+        {
+            __state = null;
+            try
+            {
+                if (!NestedUseGuard.On() || __instance.unitCount < 2 || !Rules.HasUseCount(__instance))
+                    return;
+                __state = new TargetFrames.Frame { Outer = TargetFrames.Current, Source = __instance };
+                TargetFrames.Current = __state;
+            }
+            catch (Exception error) { Bridge.Fault("following activation of a stack", error); }
+        }
+
+        [HarmonyPriority(Priority.Last)]
+        private static Exception Finalizer(TargetFrames.Frame __state, Exception __exception)
+        {
+            if (__state == null)
+                return __exception;
+            try
+            { return NestedUseGuard.Finish(__state, __exception); }
+            catch (Exception error) { Bridge.Fault("following activation of a stack", error); }
+            finally { TargetFrames.Current = __state.Outer; }
+            return __exception;
         }
     }
 }

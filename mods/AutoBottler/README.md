@@ -7,7 +7,7 @@ Fill several Wine Bottles from one recipe and start their fermentation, at night
 | | |
 |---|---|
 | Mod id | `rnk.auto-bottler` |
-| Version | 0.1.1 |
+| Version | 0.1.2 |
 | Needs | Nothing. Printing Wine Bottles needs Off the Books: Machine Upgrades. |
 
 ## What you get

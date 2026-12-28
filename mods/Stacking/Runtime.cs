@@ -10,6 +10,8 @@ namespace Stacking
     internal static class Runtime
     {
         internal static StackMode Mode;
+        internal static bool NightRun;
+        internal static void ReadNightRun() => NightRun = ModHelper.IsModRunning("nightrun");
         internal static bool Own => Bridge.Active && Mode == StackMode.Own && GameShape.Ready;
         internal static Func<string, string> Items = key =>
             StackingMod.ItemLists.TryGetValue(key, out ConfigEntry<string> entry) ? entry.Value : "";
@@ -34,6 +36,8 @@ namespace Stacking
             Mode = StackMode.Blocked;
             try
             {
+                ReadNightRun();
+                SortQuality.TryInstall();
                 Bridge.TryInstall();
                 Mode = Decide(Bridge.Running(), Bridge.Installed, GameShape.Ready);
                 UpgradeDropTargets.Install();
@@ -45,6 +49,8 @@ namespace Stacking
                 Bridge.InstallGourds();
                 if (Mode != StackMode.Blocked)
                 {
+                    WeaponStacks.Install();
+                    Bridge.InstallWeapons();
                     TooltipValue.TryInstall();
                     SplitLook.TryInstall();
                     SortMerge.TryInstall();
