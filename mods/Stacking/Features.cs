@@ -5,6 +5,11 @@ namespace Stacking
     // Price features belong to an item's unique id. Copying one never shares it.
     internal static class Features
     {
+        internal static bool Revealed(ItemFeature feature) => feature.IsExposed() || feature.IsFeatureDiscovered();
+
+        internal static ItemCondition ShownCondition(ItemFeature feature) =>
+            Revealed(feature) ? feature.realCondition : feature.fakeCondition;
+
         // A hidden condition can be exposed later. The game answers IsTag from modifiedState,
         // but the saved tags must also be checked while the derived state is being rebuilt.
         internal static bool NeedsSeller(TagSystem state, TagSystem modified, List<ItemFeature> features) =>

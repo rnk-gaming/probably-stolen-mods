@@ -12,6 +12,9 @@ namespace Stacking
             AccessTools.Method("StationEconomy.Stacking:Revalidate", new[] { typeof(GameItem) });
         private static bool gourdsInstalled;
 
+        internal static bool ComparesGourdFeatures(GameItem item) =>
+            gourdsInstalled && Rules.WineGourd(item?.identifier);
+
         internal static void InstallGourds()
         {
             if (!Active || !Installed || Runtime.Mode != StackMode.Economy || gourdsInstalled)
@@ -53,8 +56,7 @@ namespace Stacking
         {
             try
             {
-                if (!gourdsInstalled || !Rules.WineGourd(__0?.identifier)
-                    || Runtime.Mode != StackMode.Economy || !On())
+                if (!ComparesGourdFeatures(__0) || Runtime.Mode != StackMode.Economy || !On())
                     return;
                 // Economy already checks identifiers and tags. Its feature check compares only identifiers.
                 var (a, b) = sellerItems;

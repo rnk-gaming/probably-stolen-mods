@@ -76,11 +76,13 @@ namespace Backpacks
                 return null;
             UpgradeState state = ReadUpgradeState(material, target, current);
             Plan plan = SelectPlan(source, target, selected, state, material);
-            if (plan != null && (plan.Kind == 2 || (plan.Slots != null && plan.Slots.Complete))
-                && !ShownContent.CanUpgrade(target))
+            if (ChangesWindow(plan) && !ShownContent.CanUpgrade(target))
                 return null;
             return plan;
         }
+
+        private static bool ChangesWindow(Plan plan) =>
+            plan != null && (plan.Kind == 2 || plan.Slots?.Complete == true);
 
         private static int ChooseTrack(string material, int selected, UpgradeState state)
         {
@@ -98,7 +100,7 @@ namespace Backpacks
         }
 
         private static Plan SelectPlan(GameItem source, GameItem target, int selected, UpgradeState state,
-            string material)
+            string material, bool hypothetical = false)
         {
             int kind = ChooseTrack(material, selected, state);
             Pockets.Plan pockets = null, toolbox = null;
@@ -131,7 +133,7 @@ namespace Backpacks
             else if (kind == 2)
             {
                 // Kits pay one material unit; a donor bag must be single and empty.
-                if (Supported(source.identifier) && (source.unitCount != 1 || !Storage.Empty(source)))
+                if (!hypothetical && Supported(source.identifier) && (source.unitCount != 1 || !Storage.Empty(source)))
                     return null;
                 if (!TabsAvailable())
                     return null;

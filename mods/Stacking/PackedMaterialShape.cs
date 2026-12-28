@@ -8,6 +8,7 @@ namespace Stacking
 {
     internal static partial class PackedMaterials
     {
+        internal static bool ComparisonInstalled;
         internal static Func<Type> FindType = () => AccessTools.TypeByName("MaterialCompactorHelper");
         internal static Func<MethodInfo> FindDestroy = () =>
             AccessTools.Method(typeof(GameItemElement), "Destroy", Type.EmptyTypes);
@@ -125,6 +126,7 @@ namespace Stacking
                 // Installed stays false until every optional routine is connected.
                 harmony.Patch(mayStack, postfix: new HarmonyMethod(typeof(PackedMaterials), nameof(MayStackPostfix))
                 { priority = Priority.Last });
+                ComparisonInstalled = true;
                 Type type = FindType();
                 if (type == null)
                     return; // 0.46D has no compactor. Never reference its types in IL.
@@ -220,7 +222,7 @@ namespace Stacking
         internal static void Reset()
         {
             BlockArchive(false);
-            Installed = tried = false;
+            ComparisonInstalled = Installed = tried = false;
             placing = null;
             extractionDepth = 0;
             current = null;

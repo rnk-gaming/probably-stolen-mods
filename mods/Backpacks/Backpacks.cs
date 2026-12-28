@@ -120,7 +120,7 @@ namespace Backpacks
 
         private static int[] Progress(GameItem item) => UpgradeProgress.Read(item, ProgressTags);
 
-        private static int[] Current(GameItem item)
+        private static int[] Current(GameItem item, bool tolerateInvalid = false)
         {
             int[][] pages = Storage.Sizes(item);
             if (pages == null || pages.Length == 0)
@@ -129,7 +129,11 @@ namespace Backpacks
             foreach (int[] page in pages)
             {
                 if (page == null || page.Length != 2 || page[0] <= 0 || page[1] <= 0)
+                {
+                    if (tolerateInvalid)
+                        return null;
                     throw new InvalidOperationException("Invalid backpack shape");
+                }
                 width = Math.Max(width, page[0]);
                 height = Math.Max(height, page[1]);
             }

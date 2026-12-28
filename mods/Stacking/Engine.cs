@@ -62,9 +62,7 @@ namespace Stacking
                     return false;
                 }
                 // A drop handler may still hold the item to consume next update.
-                if (Later.Pending(a) || Later.Pending(b)
-                    || DurabilityWear.Separating(a) || DurabilityWear.Separating(b)
-                    || OneUnit.Separating(a) || OneUnit.Separating(b) || OneUnit.InUse(a) || OneUnit.InUse(b))
+                if (Changing(a) || Changing(b))
                     return false;
                 string difference = Difference(a, b);
                 if (difference != null)
@@ -83,6 +81,9 @@ namespace Stacking
         }
 
         internal static bool BlocksActivation(GameItem item) => OneUnit.InUse(item);
+
+        internal static bool Changing(GameItem item) => Later.Pending(item) || DurabilityWear.Separating(item)
+            || OneUnit.Separating(item) || OneUnit.InUse(item);
 
         internal static int MaxFor(GameItem item, GameInventory inventory)
         {
@@ -149,43 +150,45 @@ namespace Stacking
             foreach (KeyValuePair<string, TagState> pair in left.dict)
             {
                 TagState mine = pair.Value;
-                if (mine == null || !mine.IsEnabled() || IgnoredTags.Contains(pair.Key))
-                    continue;
-                // Goods that have cooled off keep their heat switched on, at 0.
-                if (Rules.EmptyStolenMark(Bridge.Switch("ignore_empty_stolen_mark"), pair.Key, true,
-                    Bridge.Stolen(left), Bridge.Stolen(right)))
-                    continue;
-                // Agri Expansion's stock-list note stays switched on; owned goods need not match in it.
-                bool ignoreSeller = Bridge.Switch("ignore_visit_stamp");
-                if (Rules.SourceNote(ignoreSeller, pair.Key, true, Bridge.OwnedTags(left), Bridge.OwnedTags(right)))
-                    continue;
-                if (Rules.SellerKey(pair.Key) && GameShape.SellerMarksReady
-                    && Rules.SellerNote(ignoreSeller, pair.Key, true, a.NeedsSeller, b.NeedsSeller))
-                    continue;
-                if (pair.Key == Rules.StatedWear && Bridge.Switch("ignore_stated_wear")
-                    && Bridge.SameWear(left, right, true))
-                    continue;
-                TagState theirs = ComparisonTag(right, pair.Key);
-                if (theirs == null)
-                {
-                    if (!bottles.IgnoreTag(pair.Key))
-                        return TagReason(pair.Key);
-                }
-                else if ((mine.GetString() != theirs.GetString() || mine.GetInt() != theirs.GetInt()
-                    || mine.GetLong() != theirs.GetLong() || mine.GetBool() != theirs.GetBool()
-                    || !mine.GetFloat().Equals(theirs.GetFloat()) || !mine.GetDouble().Equals(theirs.GetDouble()))
-                    && !bottles.IgnoreTag(pair.Key))
+                if (mine?.IsEnabled() == true
+                    && TagDiffers(a, b, pair.Key, mine, ComparisonTag(right, pair.Key), ref bottles))
                     return TagReason(pair.Key);
             }
             return null;
         }
 
+        internal static bool TagDiffers(in UnitState a, in UnitState b, string key, TagState mine, TagState theirs,
+            ref EmptyBottlePair bottles)
+        {
+            if (IgnoredTags.Contains(key) || SameTag(mine, theirs) || Rules.FittedMark(key))
+                return false;
+            // Goods that have cooled off keep their heat switched on, at 0.
+            if (Rules.StolenKey(key)
+                && Rules.EmptyStolenMark(Bridge.Switch("ignore_empty_stolen_mark"), key, true,
+                    Bridge.Stolen(a.State), Bridge.Stolen(b.State)))
+                return false;
+            if (key == Rules.SourceTable && Rules.SourceNote(Bridge.Switch("ignore_visit_stamp"), key, true,
+                Bridge.OwnedTags(a.State), Bridge.OwnedTags(b.State)))
+                return false;
+            if (Rules.SellerKey(key) && GameShape.SellerMarksReady
+                && Rules.SellerNote(Bridge.Switch("ignore_visit_stamp"), key, true, a.NeedsSeller, b.NeedsSeller))
+                return false;
+            if (key == Rules.StatedWear && Bridge.Switch("ignore_stated_wear")
+                && Bridge.SameWear(a.State, b.State, true))
+                return false;
+            return !bottles.IgnoreTag(key);
+        }
+
+        internal static bool SameTag(TagState a, TagState b) =>
+            ReferenceEquals(a, b) || (a != null && b != null && a.IsEnabled() == b.IsEnabled()
+                && a.GetString() == b.GetString()
+                && a.GetInt() == b.GetInt() && a.GetLong() == b.GetLong() && a.GetBool() == b.GetBool()
+                && a.GetFloat().Equals(b.GetFloat()) && a.GetDouble().Equals(b.GetDouble()));
+
         internal static TagState ComparisonTag(TagSystem state, string key)
         {
-            if (state?.dict != null && state.dict.TryGetValue(key, out TagState tag)
-                && tag != null && tag.IsEnabled())
-                return tag;
-            return null;
+            TagState tag = Rules.StoredTag(state, key);
+            return tag?.IsEnabled() == true ? tag : null;
         }
 
         private static string TagReason(string key)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 
@@ -30,11 +31,13 @@ namespace Stacking
         [HarmonyPriority(Priority.Last)]
         private static void Postfix(GameItem __instance, GameItem __result)
         {
-            if (!Runtime.Own)
-                return;
             try
             {
-                if (__instance == null || __result == null || ReferenceEquals(__instance, __result)
+                // A lower limit can split the returned supply across several places in either engine.
+                if (TargetFrames.Current is { Pour: true } frame && __instance != frame.Source
+                    && __result != null && __instance != __result)
+                    (frame.PourSplits ??= new List<(GameItem, GameItem)>()).Add((__instance, __result));
+                if (!Runtime.Own || __instance == null || __result == null || ReferenceEquals(__instance, __result)
                     || __result.parentInventory != null || __instance.identifier != __result.identifier
                     || !EngineRules.HasState(__instance))
                     return;

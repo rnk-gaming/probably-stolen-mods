@@ -41,7 +41,8 @@ namespace FaucetUpgrades
                 var frame = Material.Enter();
                 try
                 {
-                    session.Upgrade(source);
+                    if (session.Upgrade(source))
+                        DropEnding.Used(source, target);
                 }
                 finally
                 {

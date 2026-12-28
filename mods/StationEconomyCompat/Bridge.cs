@@ -74,6 +74,7 @@ namespace StationEconomyCompat
             BulkStackUse.TryInstall();
             EnglishAdditions.TryInstall();
             PhoneEnglishLabels.TryInstall();
+            PhoneReplyRoom.TryInstall();
             EnglishNames.TryInstall();
             EnglishHistory.TryInstall();
             EnglishPreviews.TryInstall();

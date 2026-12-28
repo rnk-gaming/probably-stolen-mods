@@ -62,25 +62,33 @@ namespace StorageUpgrades
             item.contentWindow.Validate();
         }
 
-        private static MachineSizes Current(GameItem item, int[][] basis)
+        private static MachineSizes Current(GameItem item, int[][] basis, bool tolerateInvalid = false)
         {
             // Preserve replaceable array boundaries for tests and transaction snapshots.
             // Normal targeting and tooltips read live grid dimensions into values, so a
             // resize or replaced storage panel is visible without retaining stale grids.
             if (Sizes == GameSizes)
-                return CurrentGameSizes(item, basis);
+                return CurrentGameSizes(item, basis, tolerateInvalid);
             int[][] sizes = Sizes(item);
             if (sizes == null || sizes.Length == 0)
                 return default;
             if (sizes.Length != basis.Length)
+            {
+                if (tolerateInvalid)
+                    return default;
                 throw new InvalidOperationException("Machine grid count differs");
+            }
             foreach (int[] size in sizes)
                 if (!StorageSize.Valid(size))
+                {
+                    if (tolerateInvalid)
+                        return default;
                     throw new InvalidOperationException("Invalid machine grid shape");
+                }
             return new MachineSizes(sizes);
         }
 
-        private static MachineSizes CurrentGameSizes(GameItem item, int[][] basis)
+        private static MachineSizes CurrentGameSizes(GameItem item, int[][] basis, bool tolerateInvalid)
         {
             if (item.contentWindow == null)
                 return default;
@@ -98,9 +106,17 @@ namespace StorageUpgrades
                 second = ReadSize(grids[1]);
             }
             if (grids.Length != basis.Length)
+            {
+                if (tolerateInvalid)
+                    return default;
                 throw new InvalidOperationException("Machine grid count differs");
+            }
             if (!first.Exists || (grids.Length == 2 && !second.Exists))
+            {
+                if (tolerateInvalid)
+                    return default;
                 throw new InvalidOperationException("Invalid machine grid shape");
+            }
             return new MachineSizes(first, second, grids.Length);
         }
 

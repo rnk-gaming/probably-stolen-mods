@@ -12,6 +12,8 @@ namespace Stacking
         internal static Func<GameItem> GroupTarget = () => RenderHandler.RaycastElement<GameItem>(Input.mousePosition);
         private static readonly Lazy<bool> groupReady = new Lazy<bool>(CheckGroup);
         internal static bool GroupReady => groupReady.Value;
+        internal static bool GroupPreview(GameItem source) =>
+            ItemMultiSelectHandler.current?.IsGroupDraggingItem(source) == true;
 
         private static bool CheckGroup()
         {
@@ -36,7 +38,7 @@ namespace Stacking
         internal static Frame BeginGroup(List<GameItemElement> items)
         {
             Frame frame = Begin(true, null, null, 0);
-            frame.GroupDrop = true;
+            frame.Selected = items;
             try
             {
                 if (!EngineRules.On || items == null)
@@ -82,6 +84,31 @@ namespace Stacking
                 return false;
             }
         }
+    }
+
+    // A cancelled group drag restores its ghosts without going through EndGroupDrag.
+    [HarmonyPatch(typeof(ItemMultiSelectHandler), "RestoreGhosts", new Type[0])]
+    internal static class GroupDragCleanupPatch
+    {
+        internal static bool Ready { get; private set; }
+
+        private static bool Prepare()
+        {
+            try
+            {
+                var restore = AccessTools.DeclaredMethod(typeof(ItemMultiSelectHandler), "RestoreGhosts",
+                    Type.EmptyTypes);
+                Ready = ContainerTargetDrop.GroupReady && PatchSupport.MethodFits(restore, typeof(void), false, false);
+            }
+            catch (Exception error)
+            {
+                Ready = false;
+                Bridge.Fault("checking group drag cancellation", error);
+            }
+            return Ready;
+        }
+
+        private static void Prefix() => ContainerTargetDrop.ClearWeaponRoom();
     }
 
     [HarmonyPatch(typeof(ItemMultiSelectHandler), "EndGroupDrag", new Type[0])]

@@ -43,12 +43,21 @@ namespace StorageUpgrades
         private static bool Prefix(GameItem __instance, GameItem targetItem)
         {
             if (MachineStorage.Pair(__instance, targetItem))
-                return !Apply(__instance, targetItem, ApplyMachine, ReadyMachine)
-                    && GameAllows(__instance, targetItem);
+                return ApplyOrPass(__instance, targetItem, ApplyMachine, ReadyMachine);
             if (Storage.Pair(__instance, targetItem))
-                return !Apply(__instance, targetItem, ApplyStorage, ReadyStorage)
-                    && GameAllows(__instance, targetItem);
+                return ApplyOrPass(__instance, targetItem, ApplyStorage, ReadyStorage);
             return true;
+        }
+
+        private static bool ApplyOrPass(GameItem source, GameItem target, Func<GameItem, GameItem, bool> apply,
+            Func<GameItem, GameItem, bool> ready)
+        {
+            if (Apply(source, target, apply, ready))
+            {
+                DropEnding.Used(source, target);
+                return false;
+            }
+            return GameAllows(source, target);
         }
 
         private static bool Apply(GameItem source, GameItem target, Func<GameItem, GameItem, bool> apply,
@@ -69,6 +78,12 @@ namespace StorageUpgrades
         // The frame is opened before any other prefix and closed after every postfix.
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
         private static void Enter(out Material.Frame __state) => __state = Material.Enter();
+
+        private static void Postfix(GameItem __instance, GameItem targetItem, bool __runOriginal)
+        {
+            if (__runOriginal)
+                DropEnding.Used(__instance, targetItem);
+        }
 
         private static void Finalizer(Material.Frame __state) => Material.Leave(__state);
     }

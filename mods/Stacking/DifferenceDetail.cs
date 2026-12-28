@@ -77,11 +77,12 @@ namespace Stacking
         {
             this.parts = parts;
         }
-        internal static DifferenceDetail Capture(GameItem a, GameItem b, string reason)
+        internal static DifferenceDetail Capture(GameItem a, GameItem b, string reason,
+            bool? ignoreBottleFeatures = null)
         {
             var detail = new DifferenceDetail(reason, new List<Part>());
             var writer = new Writer(detail, true);
-            DifferenceData.Read(a, b, detail, ref writer);
+            DifferenceData.Read(a, b, detail, ref writer, ignoreBottleFeatures);
             return detail;
         }
         internal bool Matches(GameItem a, GameItem b)

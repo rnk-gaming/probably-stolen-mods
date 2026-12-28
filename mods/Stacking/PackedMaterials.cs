@@ -71,7 +71,9 @@ namespace Stacking
 
         internal static bool Pair(GameItem a, GameItem b)
         {
-            if (Changing(a) || Changing(b))
+            if (Changing(a) || Changing(b) || Rules.NightRunSpends(a) || Rules.NightRunSpends(b))
+                return false;
+            if (Runtime.Mode == StackMode.Economy && !WeaponStacks.Pair(a, b))
                 return false;
             if (!IsPack(a) && !IsPack(b))
                 return true;
@@ -84,13 +86,24 @@ namespace Stacking
         {
             try
             {
-                if (__result && Bridge.Active && !Pair(__instance, __0))
+                if (__result && Bridge.Active
+                    && (!Pair(__instance, __0) || AppraisalGuard.KeepsApart(__instance, __0)))
                     __result = false;
+                if (__result && UseCountTransfer.FullGroupPair(__0, __instance))
+                {
+                    if (ContainerTargetDrop.GroupSource(__0))
+                        StackRefusals.Full(__instance);
+                    else
+                        __result = false;
+                    return;
+                }
             }
             catch (Exception error)
             {
                 Bridge.Fault("checking material packs", error);
             }
+            if (!__result)
+                StackRefusals.Observe(__instance, __0);
         }
 
         // Return any Economy holder decision so the bridge can reuse it for the same slot.

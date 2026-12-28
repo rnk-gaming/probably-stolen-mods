@@ -6,6 +6,8 @@ namespace Stacking
     {
         internal GameItem Stack;
         internal int Count;
+        internal int? Held;
+        internal bool Refurbish;
         internal bool Consumed;
         internal GameInventory Home;
         internal Use Outer;
@@ -120,9 +122,12 @@ namespace Stacking
             }
         }
 
+        internal static bool CanBegin(GameItem item) =>
+            !PackedMaterials.IsPack(item) && !InUse(item) && EngineRules.IsStack(item);
+
         internal static Use Begin(GameItem source)
         {
-            if (PackedMaterials.IsPack(source) || InUse(source) || !EngineRules.IsStack(source))
+            if (!CanBegin(source))
                 return null;
             Use use = new Use
             {
@@ -138,9 +143,10 @@ namespace Stacking
         }
 
         internal static bool InUse(GameItem item)
-            => FindUse(item) != null;
+            => FindUse(item, out _) != null;
 
-        internal static bool Separating(GameItem item) => item != null && ReferenceEquals(item, separating);
+        internal static bool Separating(GameItem item) => item != null
+            && (ReferenceEquals(item, separating) || ReferenceEquals(item, UseRest.PourSupply));
 
         internal static bool Completing(GameItem item) => item != null && ReferenceEquals(item, completing);
 
@@ -165,25 +171,45 @@ namespace Stacking
             }
         }
 
-        internal static Use FindUse(GameItem item)
+        private static Use FindUse(GameItem item, out Use inner)
         {
+            inner = null;
             for (Use use = Current; use != null; use = use.Outer)
+            {
                 if (ReferenceEquals(use.Stack, item))
                     return use;
+                inner = use;
+            }
             return null;
+        }
+
+        // GunHelper must destroy the actual weapon. Hand its whole count to the placement guard,
+        // leaving other open uses (including a nested tool) to their own finalisers.
+        internal static bool ReleaseWeapon(GameItem stack)
+        {
+            Use use = FindUse(stack, out Use inner);
+            if (use == null)
+                return true;
+            if (use.Consumed || stack.unitCount != 1)
+                return false;
+            stack.unitCount = use.Count;
+            use.Changed = true;
+            if (inner == null)
+                Current = use.Outer;
+            else
+                inner.Outer = use.Outer;
+            return true;
         }
 
         // Repeated destruction within one use still consumes only one unit, just as
         // destroying the same ordinary item twice consumes only that item.
         internal static bool Intercept(GameItem item)
         {
-            for (Use use = Current; use != null; use = use.Outer)
-                if (ReferenceEquals(use.Stack, item))
-                {
-                    use.Consumed = true;
-                    return true;
-                }
-            return false;
+            Use use = FindUse(item, out _);
+            if (use == null)
+                return false;
+            use.Consumed = true;
+            return true;
         }
 
         internal static void End(Use use)

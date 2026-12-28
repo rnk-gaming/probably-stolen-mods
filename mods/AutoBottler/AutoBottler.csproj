@@ -1,10 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>AutoBottler</AssemblyName>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
+    <Compile Include="../Shared/DropRefusals.cs" Link="DropRefusals.cs" />
+    <Compile Include="../Shared/DropEnding.cs" Link="DropEnding.cs" />
+    <Compile Include="../Shared/DropEndingPatches.cs" Link="DropEndingPatches.cs" />
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/TextTable.cs" Link="TextTable.cs" />
     <Reference Include="Unity.TextMeshPro">

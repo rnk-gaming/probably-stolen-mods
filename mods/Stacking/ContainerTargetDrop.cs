@@ -14,18 +14,48 @@ namespace Stacking
         {
             internal Frame Previous;
             internal GameItem Source, Target, DragItem;
-            internal int Held;
+            internal int Held, DragCount;
             internal UpgradeDropTargets.Route Route;
             internal Dictionary<GameItem, Frame> Group;
-            internal bool GroupMember, GroupDrop;
+            internal List<GameItemElement> Selected;
+            internal bool GroupMember;
             internal bool Asking;
         }
 
         [ThreadStatic] private static Frame current;
-        internal static bool GroupDrop => current?.GroupDrop == true;
+        [ThreadStatic] private static Dictionary<(GameItem Tool, GameItem Weapon), bool> weaponRoom;
+        internal static bool GroupDrop => current?.Selected != null;
+        internal static bool GroupSource(GameItem item) =>
+            item is GameItemElement element && current?.Selected?.Contains(element) == true;
         internal static GameItem DragItem => current?.DragItem;
+        internal static bool Unmoved(GameItem target) => DragItem != null && current.Target == target
+            && DragItem.unitCount == current.DragCount;
         private static readonly Lazy<bool> ready = new Lazy<bool>(Check);
         internal static bool Ready => ready.Value;
+
+        internal static void ClearWeaponRoom() => weaponRoom?.Clear();
+
+        // StartDrag asks about every visible weapon. Keep the answers through Drag and EndDrag.
+        // Separate still reserves live places before it moves anything.
+        internal static bool RoomForDisassembly(GameItem tool, GameItem weapon)
+        {
+            bool dropping = (tool == DragItem && weapon == current?.Target) || GroupSource(tool);
+            if (!dropping && tool != PourDragPreview.Item && !(GroupDragCleanupPatch.Ready && GroupPreview(tool)))
+                return WeaponStacks.RoomForDisassembly(weapon);
+
+            weaponRoom ??= new();
+            var pair = (tool, weapon);
+            if (!weaponRoom.TryGetValue(pair, out bool room))
+            {
+                // Keep the game's yes if the search faults or asks about the same pair again.
+                weaponRoom[pair] = true;
+                room = WeaponStacks.RoomForDisassembly(weapon);
+                weaponRoom[pair] = room;
+            }
+            if (!room && dropping)
+                StackRefusals.NoRoom(weapon);
+            return room;
+        }
 
         private static bool Check()
         {
@@ -69,10 +99,11 @@ namespace Stacking
 
         internal static Frame Begin(bool cancelled, GameItem source, GameItem target, int held)
         {
-            var frame = new Frame { Previous = current, DragItem = cancelled ? null : source };
+            var frame = new Frame { Previous = current, DragItem = cancelled ? null : source, Target = target };
             current = frame;
             try
             {
+                frame.DragCount = frame.DragItem?.unitCount ?? 0;
                 if (!cancelled && EngineRules.On && source != null && target != null
                     && source.parentInventory != null
                     && !ReferenceEquals(source, target) && source.unitCount > 0 && held > 0)
@@ -81,7 +112,6 @@ namespace Stacking
                     if (frame.Route == null)
                         return frame;
                     frame.Source = source;
-                    frame.Target = target;
                     frame.Held = Math.Min(held, source.unitCount);
                 }
             }
@@ -96,6 +126,8 @@ namespace Stacking
         {
             if (frame != null)
                 current = frame.Previous;
+            if (current == null)
+                ClearWeaponRoom();
         }
 
         internal static Frame Match(GameItem source, GameItem target)

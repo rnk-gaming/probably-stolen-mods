@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.23.0
+Off the Books: Stacking 1.24.0
 RnK Gaming
 
 WHAT IT DOES
@@ -42,6 +42,12 @@ The number on a stack shows how many items it holds. The stack's value, and the
 price a customer pays, is for the whole stack.
 In a stack's tooltip, Unit Barter Value shows the Est. Value of one item and
 Total Barter Value that of the whole stack.
+A stack of Gun Parts dropped on a weapon refurbishes it until it is Excellent, with
+at most 12 Gun Parts for each drop; every attempt uses one Gun Part.
+A pinned item stacks with an unpinned one; the stack keeps the pin of the item you
+drop on. With Station Economy, Module Extractor (Basic) stacks when the extractors
+have the same number of uses left. A sort puts the best of equal items first: by
+berry condition, condition, wine age, durability and uses left.
 Using or activating a stack uses one item. A machine takes the items one by one
 while it accepts them. A lock takes one keycard. An item that changes is taken
 out of the stack, and the rest stays. If the use changes nothing, the stack

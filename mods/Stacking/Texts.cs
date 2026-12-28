@@ -51,8 +51,6 @@ namespace Stacking
         internal const string OptionIgnoreStatedWearDesc = "option_ignore_stated_wear_desc";
         internal const string OptionTypesFollowMarks = "option_types_follow_marks";
         internal const string OptionTypesFollowMarksDesc = "option_types_follow_marks_desc";
-        internal const string OptionAppraisalItemsApart = "option_appraisal_items_apart";
-        internal const string OptionAppraisalItemsApartDesc = "option_appraisal_items_apart_desc";
         internal const string OptionIgnorePhoneOrderMark = "option_ignore_phone_order_mark";
         internal const string OptionIgnorePhoneOrderMarkDesc = "option_ignore_phone_order_mark_desc";
         internal const string OptionSaveStackRest = "option_save_stack_rest";
@@ -75,6 +73,8 @@ namespace Stacking
         internal const string TooltipBarters = "tooltip_barters";
         internal const string TooltipRequestsOnly = "tooltip_requests_only";
         internal const string TooltipItemId = "tooltip_item_id";
+        internal const string StackDifferentUses = "stack_different_uses";
+        internal const string EquipNoRoom = "equip_no_room";
         internal const string CategoryAccessCard = "category_ACCESS_CARD";
         internal const string CategoryAmmunition = "category_AMMUNITION";
         internal const string CategoryMedical = "category_MEDICAL";

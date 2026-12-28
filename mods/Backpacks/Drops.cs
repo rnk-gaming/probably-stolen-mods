@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using LocalMods;
 using UnityEngine;
 using Material = LocalMods.Material;
@@ -42,6 +41,8 @@ namespace Backpacks
             internal GameInventory SourceHome;
             internal int SourceUnits, SourceCount;
             internal List<Drop> GroupPayments;
+            internal DropEnding.Drop Reporting;
+            internal bool OriginalRan;
         }
 
         // Each invocation owns its frame, including cancelled/no-target calls.
@@ -106,6 +107,7 @@ namespace Backpacks
             if (drop == null || drop.Finished)
                 return error;
             drop.Finished = true;
+            long faults = Storage.Faults;
             try
             {
                 // A failed original remains failed, unchanged, and pays nothing.
@@ -128,7 +130,7 @@ namespace Backpacks
                     DropRules.Run(drop.Items, drop.Ids,
                         id => MatchingContents(drop.Target, id), Usable,
                         item => Backpacks.Needed(item, drop.Target),
-                        item => Backpacks.Apply(item, drop.Target), () => Backpacks.StepOpen, Backpacks.Supported);
+                        item => ApplyAfterDrag(item, drop.Target), () => Backpacks.StepOpen, Backpacks.Supported);
                     // Nothing is moved afterwards: the game has already put what it accepts
                     // into the backpack, and what it refused stays where the game left it.
                 }
@@ -140,6 +142,9 @@ namespace Backpacks
             finally
             {
                 current = drop.Previous;
+                if (error == null && Storage.Faults == faults && drop.OriginalRan)
+                    DropEnding.Report(drop.Reporting);
+                DropEnding.End(drop.Reporting);
             }
             return error;
         }
@@ -160,7 +165,7 @@ namespace Backpacks
                         break;
                     Material.Gone = false;
                     long faults = Storage.Faults;
-                    if (!Material.Step(source, drop.Target, Backpacks.CanApply, Backpacks.Apply)
+                    if (!Material.Step(source, drop.Target, Backpacks.CanApply, ApplyAfterDrag)
                         || Storage.Faults != faults || (!Backpacks.Switch("stack_steps") && !Backpacks.StepOpen))
                         break;
                 }
@@ -197,7 +202,7 @@ namespace Backpacks
                         break;
                     Material.Gone = false;
                     long faults = Storage.Faults;
-                    if (!Material.Step(source, drop.Target, Backpacks.CanApply, Backpacks.Apply))
+                    if (!Material.Step(source, drop.Target, Backpacks.CanApply, ApplyAfterDrag))
                         break;
                     any = true;
                     if (Storage.Faults != faults)
@@ -222,7 +227,12 @@ namespace Backpacks
                     yield return item;
         }
 
-        internal static bool Shape(MethodInfo method, params Type[] parameters) =>
-            GameShape.Method(method, typeof(void), false, false, parameters);
+        private static bool ApplyAfterDrag(GameItem source, GameItem target)
+        {
+            bool applied = Backpacks.Apply(source, target);
+            if (applied)
+                DropEnding.Used(source, target);
+            return applied;
+        }
     }
 }

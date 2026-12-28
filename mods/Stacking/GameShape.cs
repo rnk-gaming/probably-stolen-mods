@@ -13,6 +13,49 @@ namespace Stacking
         internal static bool Ready => ready.Value;
         private static readonly Lazy<bool> sellerMarks = new Lazy<bool>(CheckSellerMarks);
         internal static bool SellerMarksReady => sellerMarks.Value;
+        private static readonly Lazy<bool> pour = new Lazy<bool>(CheckPour);
+        internal static bool PourReady => pour.Value;
+        private static readonly Lazy<bool> countedUse = new Lazy<bool>(CheckCountedUse);
+        internal static bool CountedUseReady => countedUse.Value;
+
+        private static bool CheckPour()
+        {
+            try
+            {
+                MethodInfo method = AccessTools.Method(typeof(UseCountHelper), "CanPourInto",
+                    new[] { typeof(GameItem), typeof(GameItem) });
+                if (PourFits(method))
+                    return true;
+                Bridge.Report("pour shape", "the game's pouring rule has changed. "
+                    + "The empty-source guard and counted stacking with Station Economy are disabled.");
+            }
+            catch (Exception error) { Bridge.Fault("checking the pouring rule", error); }
+            return false;
+        }
+
+        internal static bool PourFits(MethodInfo method) =>
+            PatchSupport.MethodFits(method, typeof(bool), true, true, typeof(GameItem), typeof(GameItem));
+
+        private static bool CheckCountedUse()
+        {
+            try
+            {
+                return Ready && CheckCountedTarget(AccessTools.Method(typeof(GameItem), nameof(GameItem.CanTarget),
+                    new[] { typeof(GameItem) }));
+            }
+            catch (Exception error) { Bridge.Fault("checking the use of counted stacks", error); }
+            return false;
+        }
+
+        internal static bool CheckCountedTarget(MethodInfo method)
+        {
+            if (MemberShape.DeclaredMethod(method, typeof(GameItem), nameof(GameItem.CanTarget), false,
+                    typeof(bool), typeof(GameItem)))
+                return true;
+            Bridge.Report("counted use shape", "the game's CanTarget has changed. "
+                + "The room check for counted stacks is disabled.");
+            return false;
+        }
 
         // Both engines can still compare seller marks normally if the optional rule no longer fits.
         private static bool CheckSellerMarks()

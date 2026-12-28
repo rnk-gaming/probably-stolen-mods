@@ -49,7 +49,10 @@ namespace Stacking
             AppraisalGuard.Reset();
             SplitLook.Reset();
             SortMerge.Reset();
+            SortQuality.Reset();
             PackedMaterials.Reset();
+            WeaponStacks.Installed = false;
+            EquipInstalled = InsideInstalled = false;
             Later.Reset();
             MiddaySave.Disconnect();
             RestGuard.Reset();
@@ -68,6 +71,8 @@ namespace Stacking
             pairEmpty = 0;
             sweepDepth = 0;
             EconomyOn = null;
+            EconomyCosmetic = null;
+            ResetRefusalReaders();
             OkHolder = null;
             HasOwnRule = null;
             PackedUsableInstalled = packedUsableTried = false;
@@ -102,6 +107,8 @@ namespace Stacking
         internal static int Limit(GameItem item, GameInventory inventory)
         {
             int category = Rules.Limit(Setting(PackedMaterials.LimitCategory(item)));
+            if (WeaponStacks.HasSlots(item))
+                category = Math.Min(category, WeaponStacks.Limit);
             if (!(inventory is GameGridInventory) || IsTaggedPlace(inventory))
                 return category;
             GameItem parent = Parent(inventory);

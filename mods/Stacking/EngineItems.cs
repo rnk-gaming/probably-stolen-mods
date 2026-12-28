@@ -23,9 +23,9 @@ namespace Stacking
             "surgery_tool",
         };
 
-        // A merge keeps the destination's purchase price and vendor-visit stamp.
+        // A merge keeps the destination's purchase price, vendor-visit stamp and pin.
         internal static readonly HashSet<string> IgnoredTags =
-            new HashSet<string> { "BOUGHT_PRICE_TAG", Rules.VisitStamp };
+            new HashSet<string> { "BOUGHT_PRICE_TAG", Rules.VisitStamp, Rules.PinTag };
 
         // Storage grids, including the fridge, which consumes nothing. Machines that
         // consume one object per input must not hold stacks through this list.
@@ -41,9 +41,9 @@ namespace Stacking
         {
             if (item == null || item.identifier == null)
                 return "missing item";
-            if (item.contentWindow != null || item.IsTag("CONTAINER_TAG"))
+            if ((item.contentWindow != null && !WeaponStacks.IsWeapon(item)) || item.IsTag("CONTAINER_TAG"))
                 return "contents or container";
-            return null;
+            return WeaponStacks.Refusal(item);
         }
 
         // Keep two parsed lists: ordinary calls alternate the extra and excluded lists.
@@ -75,12 +75,13 @@ namespace Stacking
         {
             if (item == null || item.identifier == null)
                 return false;
-            if (!PackedMaterials.CanStack(item))
+            if (!PackedMaterials.CanStack(item) || (!UnitCandidate.IsStack(item) && Rules.NightRunSpends(item)))
                 return false;
             string reason;
             try
             {
-                if (Listed(Runtime.Items("excluded_items"), item.identifier)
+                // Check the live mark only for new stacks. Existing counts still need split and use protection.
+                if (AppraisalGuard.Marked(item) || Listed(Runtime.Items("excluded_items"), item.identifier)
                     || !attached.TryGetValue(item, out Eligibility eligibility))
                     return false;
                 reason = Refusal(item);
@@ -89,7 +90,7 @@ namespace Stacking
                     reason = eligibility.Reason;
                 // An inventory may be added after creation. Search at merge time,
                 // never on the frequent capacity path.
-                if (reason == null && report && HasInventory(item))
+                if (reason == null && report && !WeaponStacks.HasSlots(item) && HasInventory(item))
                     reason = "an inventory inside";
             }
             catch (System.Exception)
@@ -112,6 +113,7 @@ namespace Stacking
 
         // Existing counts keep protection after settings change, including when switched off.
         internal static bool IsStack(GameItem item) => item != null && item.unitCount > 1 && HasState(item);
-        internal static bool HasState(GameItem item) => Refusal(item) == null;
+        internal static bool HasState(GameItem item) => Refusal(item) == null
+            || UnitCandidate.IsStack(item) && WeaponStacks.IsWeapon(item) && WeaponStacks.SlotsEmpty(item);
     }
 }

@@ -2,7 +2,7 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>MachineUpgrades</AssemblyName>
-    <Version>3.6.2</Version>
+    <Version>3.6.3</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
@@ -17,6 +17,13 @@
     <!-- A copy of every text table goes into the DLL, for the texts needed before the game has read the files. -->
     <EmbeddedResource Include="dist/Localization/*.csv" LogicalName="Localization/%(Filename)%(Extension)" />
     <Compile Include="../Shared/UpgradeSupport.cs" Link="UpgradeSupport.cs" />
+    <Compile Include="../Shared/DropRefusals.cs" Link="DropRefusals.cs" />
+    <Compile Include="../Shared/DropEnding.cs" Link="DropEnding.cs" />
+    <Compile Include="../Shared/DropEndingPatches.cs" Link="DropEndingPatches.cs" />
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(GameManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Compile Include="../Shared/Material.cs" Link="Material.cs" />
     <Compile Include="../Shared/CompactedMaterial.cs" Link="CompactedMaterial.cs" />
     <Compile Include="../Shared/CompactedMaterialShape.cs" Link="CompactedMaterialShape.cs" />

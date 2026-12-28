@@ -10,6 +10,7 @@ namespace Stacking
         internal static Func<MethodInfo> FindCosmetic = () => AccessTools.Method("StationEconomy.Stacking:Cosmetic");
         internal static Func<MethodInfo> FindSameTags = () => AccessTools.Method("StationEconomy.Stacking:SameTags");
         internal static bool StampInstalled, PairInstalled;
+        internal static Func<object, bool> EconomyCosmetic;
         internal static Func<TagSystem, bool> Stolen = tags => tags != null && tags.IsTag(Rules.StolenMark);
         internal static Func<TagSystem, bool> OwnedTags = tags => tags != null && tags.IsTag("IS_OWNED_TAG");
         internal static Func<TagSystem, string, bool> TagOn = (tags, key) => tags != null && tags.IsTag(key);
@@ -81,11 +82,13 @@ namespace Stacking
                 }
                 cosmeticPostfix = AccessTools.Method(typeof(Bridge), nameof(CosmeticPostfix));
                 harmony.Patch(cosmetic, postfix: new HarmonyMethod(cosmeticPostfix));
+                EconomyCosmetic = (Func<object, bool>)cosmetic.CreateDelegate(typeof(Func<object, bool>));
                 StampInstalled = true;
             }
             catch (Exception error)
             {
                 StampInstalled = false;
+                EconomyCosmetic = null;
                 Remove(harmony, cosmetic, cosmeticPostfix);
                 Fault("ignoring the visit stamp", error);
                 return;
@@ -208,14 +211,35 @@ namespace Stacking
             pairEmpty = __state.Empty;
         }
 
+        // Reuse the feed's live context for diagnostic reads after Identical has returned.
+        internal static void DescribeEconomyTags(GameItem a, GameItem b,
+            System.Collections.Generic.List<(string Text, string Key)> lines)
+        {
+            SellerPrefix(a, b, out var sellers);
+            SameTagsPrefix(a.state, b.state, out Pair pair);
+            try
+            { StackRefusalDetail.EconomyTags(a, b, lines); }
+            finally
+            {
+                SameTagsFinalizer(pair);
+                SellerFinalizer(sellers);
+            }
+        }
+
         private static void CosmeticPostfix(object __0, ref bool __result)
         {
-            // This runs for every tag of every pair: inspect the key before settings.
             if (__result || !StampInstalled || !Active || !(__0 is string key))
                 return;
             try
             {
-                if (key == Rules.VisitStamp)
+                if (key == Rules.PinTag)
+                {
+                    __result = sweepDepth == 0 && Switch("enabled");
+                    return;
+                }
+                if (Rules.FittedMark(key))
+                    __result = Switch("enabled");
+                else if (key == Rules.VisitStamp)
                     __result = Rules.Cosmetic(false, Switch("enabled") && Switch("ignore_visit_stamp"), key);
                 else if (key == Rules.SourceTable)
                     __result = PairInstalled && Rules.SourceNote(Switch("enabled") && Switch("ignore_visit_stamp"),
@@ -225,19 +249,19 @@ namespace Stacking
                 else if (PairInstalled && pairKnown && Rules.StolenKey(key))
                     __result = Rules.EmptyStolenMark(Switch("enabled") && Switch("ignore_empty_stolen_mark"),
                         key, true, Stolen(pairA), Stolen(pairB));
-                else if (PairInstalled && pairKnown && Rules.SwitchedOffKey(key)
-                    && (!Rules.BottleTypeKey(key) || (!TagOn(pairA, key) && !TagOn(pairB, key))))
-                    __result = Rules.SwitchedOffMark(Switch("enabled")
-                        && Switch(key == Rules.LockMark ? "ignore_lock_mark" : "ignore_empty_stolen_mark"),
-                        key, true, TagOn(pairA, key), TagOn(pairB, key));
                 else if (PairInstalled && pairKnown && Rules.BottleStateKey(key))
                     __result = Switch("enabled") && Switch("ignore_empty_bottle_state")
+                        && (!Rules.BottleTypeKey(key) || TagOn(pairA, key) || TagOn(pairB, key))
                         && Rules.EmptyBottleState(true, key, true, BothEmpty(), BothEmpty());
                 else if (PairInstalled && pairKnown && Rules.SourceKey(key))
                     __result = Rules.PhoneOrderMark(Switch("enabled") && Switch("ignore_phone_order_mark"),
                         true, Source(pairA), Source(pairB));
                 else if (PairInstalled && pairKnown && key == Rules.StatedWear)
                     __result = Switch("enabled") && Switch("ignore_stated_wear") && SameWear(pairA, pairB, false);
+
+                if (!__result && PairInstalled && pairKnown
+                    && Rules.IgnoreSwitchedOffTag(key, Rules.StoredTag(pairA, key), Rules.StoredTag(pairB, key)))
+                    __result = Switch("enabled");
             }
             catch (Exception error)
             {

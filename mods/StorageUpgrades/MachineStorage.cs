@@ -11,6 +11,14 @@ namespace StorageUpgrades
         internal const string TankRowsTag = "RAS_HEIGHT_UPGRADE_COUNT_TAG";
         internal const string CageRowsTag = "CAGE_SIZE_TAG";
 
+        private static readonly Dictionary<string, (string Tag, int Required, string Label)[]> GameSteps = new()
+        {
+            { "fridge", new[] { (FridgeStepsTag, 7, "the game's own storage upgrade") } },
+            { "ras", new[] { (TankColumnsTag, 4, "the game's own width upgrade"),
+                (TankRowsTag, 4, "the game's own height upgrade") } },
+            { "animal_cage", new[] { (CageRowsTag, 8, "the game's own storage upgrade") } }
+        };
+
         // Each row is the game's final width/height followed by our largest width/height.
         // Only the first grid chooses the next axis; the fridge shares its extras.
         internal static readonly Dictionary<string, int[][]> Machines = new Dictionary<string, int[][]>
@@ -35,18 +43,18 @@ namespace StorageUpgrades
             && source.identifier == "metal_ingot" && Supported(target.identifier)
             && (!CompactorStoragePatch.Tool(target.identifier) || CompactorStoragePatch.Ready);
 
-        internal static bool Complete(GameItem item) => item.identifier switch
+        internal static bool Complete(GameItem item)
         {
-            "fridge" => Storage.Read(item, FridgeStepsTag) >= 7,
-            "ras" => Storage.Read(item, TankColumnsTag) >= 4 && Storage.Read(item, TankRowsTag) >= 4,
-            "animal_cage" => Storage.Read(item, CageRowsTag) >= 8,
-            "wine_rack" => true,
-            "ras_water_tank" => true,
-            "scrap_compactor" => true,
-            "parts_organizer" => true,
-            "wire_spooler" => true,
-            _ => false
-        };
+            string id = item.identifier;
+            if (id == null)
+                return false;
+            if (!GameSteps.TryGetValue(id, out var requirements))
+                return Supported(id);
+            foreach (var step in requirements)
+                if (Storage.Read(item, step.Tag) < step.Required)
+                    return false;
+            return true;
+        }
 
         private static bool On(string id) => Storage.Switch("storage_enabled")
             && Storage.Switch(CompactorStoragePatch.Tool(id) ? "compactor_storage_enabled" : "machine_storage_enabled");

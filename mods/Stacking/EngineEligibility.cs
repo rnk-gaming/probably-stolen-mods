@@ -13,6 +13,17 @@ namespace Stacking
             internal string Reason;
         }
 
+        internal static bool RefusesKind(GameItem item)
+        {
+            if (Listed(Runtime.Items("excluded_items"), item.identifier) || Refusal(item) != null)
+                return true;
+            if (OwnKind(item) || Listed(Runtime.Items("extra_items"), item.identifier))
+                return false;
+            string reason = attached.TryGetValue(item, out Eligibility eligibility) ? eligibility.Reason
+                : Rules.IdentifierRefusal(item.identifier);
+            return reason != null && reason != "an existing stack rule" && reason != "a failed item check";
+        }
+
         private static Eligibility Assess(GameItem item)
         {
             var result = new Eligibility();
@@ -22,7 +33,7 @@ namespace Stacking
                     result.Reason = "an existing stack rule";
                 else if (item.isDebugMenu || item.isCombatBackpack)
                     result.Reason = "a debug item or combat backpack";
-                else if (HasInventory(item))
+                else if (!WeaponStacks.HasSlots(item) && HasInventory(item))
                     result.Reason = "an inventory inside";
                 else if (item.state?.dict?.ContainsKey(ConsumableHelper.ALCOHOL_VALUE) == true
                     && !Rules.WineGourd(item.identifier))
