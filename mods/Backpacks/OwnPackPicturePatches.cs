@@ -13,8 +13,8 @@ namespace Backpacks
     {
         internal static MethodBase TargetMethod() => AccessTools.Method("CustomUIItemSpawner:ResolveIcon",
             new[] { typeof(string) });
-        internal static bool Prepare() => TargetMethod() is MethodInfo method && method.IsStatic
-            && method.ReturnType == typeof(Sprite);
+        internal static bool Prepare() => ReportNotes.Fits(TargetMethod() is MethodInfo method && method.IsStatic
+            && method.ReturnType == typeof(Sprite), "CustomUIItemSpawner.ResolveIcon has changed.");
         internal static void Postfix(string identifier, ref Sprite __result)
         {
             try

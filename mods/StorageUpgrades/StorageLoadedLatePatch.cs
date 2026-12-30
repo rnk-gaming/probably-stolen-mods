@@ -31,7 +31,7 @@ namespace StorageUpgrades
             {
                 MethodInfo candidate = Find();
                 if (!Fits(candidate))
-                    throw new InvalidOperationException(
+                    throw ReportNotes.Mismatch(
                         "FireOnGameLoadedLate has a different shape; no late storage restore patch applied");
                 target = candidate;
             });

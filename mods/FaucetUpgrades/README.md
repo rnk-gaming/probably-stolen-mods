@@ -7,7 +7,7 @@ Upgrade the faucet in your shop. Add filters, a UV lamp and tanks, level by leve
 | | |
 |---|---|
 | Mod id | `rnk.faucet-upgrades` |
-| Version | 0.4.2 |
+| Version | 0.4.3 |
 | Needs | Nothing. Switches itself off when Faucet Filter runs. |
 
 ## What you get
@@ -50,4 +50,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/60). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

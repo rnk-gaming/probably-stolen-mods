@@ -38,7 +38,7 @@ namespace StorageUpgrades
         internal bool Fits(string where)
         {
             try
-            { return fits.Value; }
+            { return ReportNotes.Fits(fits.Value, where + " has a different signature."); }
             catch (Exception error)
             {
                 Storage.Fault(where, error);

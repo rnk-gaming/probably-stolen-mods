@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>StationEconomyCompat</AssemblyName>
-    <Version>2.11.1</Version>
+    <Version>2.11.2</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/CompactedMaterialKinds.cs" Link="CompactedMaterialKinds.cs" />

@@ -53,7 +53,7 @@ namespace LocalMods
                 Type type = FindType();
                 MethodInfo[] methods = FindMethods();
                 if (!Fits(type, methods))
-                    throw new InvalidOperationException("Material compactor shape differs; keeping one-unit drops.");
+                    throw ReportNotes.Mismatch("Material compactor shape differs; keeping one-unit drops.");
                 can = methods[0];
                 apply = methods[1];
                 compactorType = type;

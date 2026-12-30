@@ -17,19 +17,21 @@ namespace LocalMods
             Func<T, string> targetId, string action, string prefix, Action<string> log,
             Action<string, Exception> fault = null)
         {
+            bool countingOnly = closed;
             try
             {
                 if (string.IsNullOrEmpty(source?.identifier))
                     return;
                 lock (reported)
                 {
-                    if (closed)
-                        return;
                     string reason = describe(source, target);
                     if (string.IsNullOrEmpty(reason))
                         return;
                     string id = targetId == null ? (target as GameItem)?.identifier : targetId(target);
-                    if (string.IsNullOrEmpty(id) || !reported.Add((source.identifier, id, reason)))
+                    if (string.IsNullOrEmpty(id))
+                        return;
+                    ReportNotes.Drop(reason);
+                    if (closed || !reported.Add((source.identifier, id, reason)))
                         return;
                     if (reported.Count <= Limit)
                         log?.Invoke($"{prefix} {OneLine(source.identifier)} on {OneLine(id)}: "
@@ -43,15 +45,21 @@ namespace LocalMods
             }
             catch (Exception error)
             {
-                ReportFault(prefix, log, error, fault);
+                ReportFault(prefix, log, error, fault, countingOnly);
             }
         }
 
         internal static void ReportFault(string prefix, Action<string> log, Exception error,
-            Action<string, Exception> fault = null)
+            Action<string, Exception> fault, bool countingOnly)
         {
+            const string key = "reporting a drop refusal";
+            if (countingOnly)
+            {
+                FaultGuard.Count(key, error);
+                return;
+            }
             lock (reported)
-                FaultGuard.Report(ref faultReported, "reporting a drop refusal", fault ?? ((where, failure) =>
+                FaultGuard.Report(ref faultReported, key, fault ?? ((where, failure) =>
                     log?.Invoke($"{prefix} a fault in {where}; leaving the game's own behaviour. "
                         + $"{failure.GetType().Name}: {failure.Message}")), error);
         }

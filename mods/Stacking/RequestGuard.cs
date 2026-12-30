@@ -96,7 +96,7 @@ namespace Stacking
                 if (!Fits(can, fill, delivered, FindReward(), FindRequired(), FindOwned(), FindRequests()))
                 {
                     gaveUp = true;
-                    Report("shape", "the game is laid out differently; "
+                    Reject("shape", "the game is laid out differently; "
                         + "requests do not take stack units and use the stack-refusal setting.");
                     return;
                 }
@@ -113,8 +113,8 @@ namespace Stacking
                 deliveredMethod = null;
                 Unpatch(harmony, can, postfix);
                 Unpatch(harmony, fill, prefix);
-                Report("install", "request unit patches failed to install; requests use the stack-refusal setting. "
-                    + error.GetType().Name);
+                Reject("install", "request unit patches failed to install; requests use the stack-refusal setting. "
+                    + error.GetType().Name, error);
             }
         }
 
@@ -127,7 +127,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report("unpatch", "could not remove an inactive request unit patch. " + error.GetType().Name);
+                Report("unpatch", "could not remove an inactive request unit patch. " + error.GetType().Name, error);
             }
         }
 
@@ -143,8 +143,18 @@ namespace Stacking
             stopped = new ConditionalWeakTable<StoreRequest, object>();
         }
 
-        private static void Report(string key, string message) =>
+        private static void Reject(string key, string message, Exception error = null)
+        {
+            LocalMods.ReportNotes.Refused(message);
+            Report(key, message, error);
+        }
+
+        private static void Report(string key, string message, Exception error = null)
+        {
+            if (error != null)
+                LocalMods.FaultGuard.Count("request:" + key, error);
             PatchSupport.Report(reported, key, message, Bridge.Log);
+        }
 
         private sealed class Snapshot
         {
@@ -205,7 +215,8 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report("count", "request unit counting failed; keeping the original answer. " + error.GetType().Name);
+                Report("count", "request unit counting failed; keeping the original answer. "
+                    + error.GetType().Name, error);
             }
         }
 
@@ -254,7 +265,7 @@ namespace Stacking
                 catch (Exception) { }
                 Report(started ? "take" : "plan", "request " + (started ? "taking" : "planning") + " failed; "
                     + taken + " units taken; " + (stackRisk ? "original skipped" : "original retained")
-                    + ". " + error.GetType().Name);
+                    + ". " + error.GetType().Name, error);
                 return !started && !stackRisk;
             }
             finally

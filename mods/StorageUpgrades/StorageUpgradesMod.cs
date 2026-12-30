@@ -5,11 +5,12 @@ namespace StorageUpgrades
 {
     public class StorageUpgradesMod : IMod
     {
-        internal const string Version = "1.10.1";
+        internal const string Version = "1.10.2";
         internal static bool Running;
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest);
             Storage.Prefix = "[Storage Upgrades]";
             TextTable.Start(manifest.ID, TextFault);
             // Mods it does not go together with: add one list line and two rows in en.csv.

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Stacking</AssemblyName>
-    <Version>1.24.0</Version>
+    <Version>1.24.1</Version>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="UnityEngine.InputLegacyModule">
@@ -12,6 +12,7 @@
       <HintPath>$(GameManaged)/UnityEngine.JSONSerializeModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/CachedFieldReader.cs" Link="CachedFieldReader.cs" />

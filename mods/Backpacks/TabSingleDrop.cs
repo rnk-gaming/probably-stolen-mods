@@ -24,7 +24,7 @@ namespace Backpacks
                 Api ??= TabDragShape.SingleApi();
                 if (TabDragShape.SingleFits(Api) && TabHover.GameSharedShape())
                     return true;
-                throw new InvalidOperationException("game API shape differs; single tab drops are disabled");
+                throw ReportNotes.Mismatch("game API shape differs; single tab drops are disabled");
             }
             catch (Exception error)
             {

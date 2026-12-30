@@ -9,7 +9,8 @@ namespace Stacking
     // A common gate for the engine's patches: no partial engine on a changed game.
     internal static class GameShape
     {
-        private static readonly Lazy<bool> ready = new Lazy<bool>(Check);
+        private static readonly Lazy<bool> ready = new Lazy<bool>(() =>
+            ReportNotes.Fits(Check(), "The game's stacking API has changed."));
         internal static bool Ready => ready.Value;
         private static readonly Lazy<bool> sellerMarks = new Lazy<bool>(CheckSellerMarks);
         internal static bool SellerMarksReady => sellerMarks.Value;
@@ -26,7 +27,7 @@ namespace Stacking
                     new[] { typeof(GameItem), typeof(GameItem) });
                 if (PourFits(method))
                     return true;
-                Bridge.Report("pour shape", "the game's pouring rule has changed. "
+                Bridge.Reject("pour shape", "the game's pouring rule has changed. "
                     + "The empty-source guard and counted stacking with Station Economy are disabled.");
             }
             catch (Exception error) { Bridge.Fault("checking the pouring rule", error); }
@@ -52,7 +53,7 @@ namespace Stacking
             if (MemberShape.DeclaredMethod(method, typeof(GameItem), nameof(GameItem.CanTarget), false,
                     typeof(bool), typeof(GameItem)))
                 return true;
-            Bridge.Report("counted use shape", "the game's CanTarget has changed. "
+            Bridge.Reject("counted use shape", "the game's CanTarget has changed. "
                 + "The room check for counted stacks is disabled.");
             return false;
         }
@@ -70,7 +71,7 @@ namespace Stacking
                     && PatchSupport.MethodFits(typeof(TagSystem).GetMethod("IsTag", new[] { typeof(string) }),
                         typeof(bool), false, true, typeof(string)))
                     return true;
-                Bridge.Report("seller marks shape", "the game's item features or tags have changed. "
+                Bridge.Reject("seller marks shape", "the game's item features or tags have changed. "
                     + "Seller and price marks still keep goods apart, and possible fakes can stack.");
             }
             catch (Exception error) { Bridge.Fault("checking seller marks", error); }

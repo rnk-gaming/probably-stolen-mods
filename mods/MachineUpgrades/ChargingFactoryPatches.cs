@@ -24,7 +24,7 @@ namespace MachineUpgrades
             {
                 if (check())
                     return true;
-                throw new InvalidOperationException(id + " upgrades disabled: factory or callback changed.");
+                throw ReportNotes.Mismatch(id + " upgrades disabled: factory or callback changed.");
             }
             catch (Exception error) { Storage.Fault(id + " factory shape", error); }
             return false;

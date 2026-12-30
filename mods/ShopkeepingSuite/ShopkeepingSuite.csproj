@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>ShopkeepingSuite</AssemblyName>
-    <Version>0.14.1</Version>
+    <Version>0.14.2</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/MiddaySaveHold.cs" Link="MiddaySaveHold.cs" />

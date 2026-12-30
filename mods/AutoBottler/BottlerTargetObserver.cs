@@ -13,7 +13,7 @@ namespace AutoBottler
 
         private static bool Prepare() => DropEnding.Prepare(() =>
             MemberShape.DeclaredMethod(TargetMethod(), typeof(GameItem), nameof(GameItem.Target), false,
-                typeof(void), typeof(GameItem)));
+                typeof(void), typeof(GameItem)), "GameItem.Target");
 
         // A game action can succeed without a move or payment and can close its own gate.
         private static void Postfix(GameItem __instance, GameItem __0, bool __runOriginal)

@@ -52,7 +52,7 @@ namespace Stacking
                     || !MemberShape.Property(typeof(GameItem).GetProperty("unitCount"), typeof(int),
                         isStatic: false, publicGetter: true, noIndex: true))
                 {
-                    Bridge.Report("keycard absorption shape", "The game's keycard absorption is laid out differently. "
+                    Bridge.Reject("keycard absorption shape", "The game's keycard absorption is laid out differently. "
                         + "Use Disposable Keycards one at a time.");
                     return;
                 }

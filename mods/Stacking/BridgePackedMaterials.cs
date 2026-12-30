@@ -26,7 +26,7 @@ namespace Stacking
                 if (target == null || target.Name != "Usable" || target.IsGenericMethod
                     || !Fits(target, typeof(bool), typeof(GameItem)))
                 {
-                    Report("stack usable shape", "Station Economy's usable-item rule is laid out differently; "
+                    Reject("stack usable shape", "Station Economy's usable-item rule is laid out differently; "
                         + "compacted materials and items with uses left stay apart.");
                     return;
                 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Mod>
+  <ID>rnk.bug-report</ID>
+  <Name>Off the Books: Bug-report</Name>
+  <Author>RnK Gaming</Author>
+  <ModVersion>1.0.0</ModVersion>
+  <Description>Press F11 to report a bug or request a feature. Choose what to attach and read the report before sending it to RnK Gaming. "Read and write files anywhere on this computer" lets this mod read the game logs. "Access the internet" lets it send the report when you press Send.</Description>
+  <GameVersions><Version>1.0</Version></GameVersions>
+  <Prerequisites />
+  <Assemblies><Assembly>BugReport.dll</Assembly></Assemblies>
+  <Capabilities><Capability>network</Capability><Capability>files</Capability></Capabilities>
+</Mod>

@@ -106,7 +106,7 @@ namespace MachineUpgrades
                 if (MemberShape.DeclaredMethod(method, typeof(GameGridInventory), "UncheckedAccept", false,
                     typeof(bool), typeof(GameItem)) && !method.IsGenericMethod)
                     return true;
-                throw new InvalidOperationException("The grid placement method changed.");
+                throw ReportNotes.Mismatch("The grid placement method changed.");
             }
             catch (Exception error) { Storage.Fault("checking saved Bottle Printer placement", error); }
             return false;
@@ -143,7 +143,7 @@ namespace MachineUpgrades
             {
                 if (ResizeMatches())
                     return true;
-                throw new InvalidOperationException("The grid resize method changed.");
+                throw ReportNotes.Mismatch("The grid resize method changed.");
             }
             catch (Exception error) { Storage.Fault("protecting Bottle Printer output", error); }
             return false;

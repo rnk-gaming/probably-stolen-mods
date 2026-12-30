@@ -39,7 +39,7 @@ namespace StorageUpgrades
             {
                 MethodInfo[] found = Find();
                 if (found == null || found.Length != 2 || !Fits(found[0], found[1]))
-                    throw new InvalidOperationException(
+                    throw ReportNotes.Mismatch(
                         "Material compactor shape differs; no compactor storage patch applied");
                 grid = (Func<GameItem, GameGridInventory>)Delegate.CreateDelegate(
                     typeof(Func<GameItem, GameGridInventory>), found[1]);

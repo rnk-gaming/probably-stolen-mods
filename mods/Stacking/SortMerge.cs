@@ -46,7 +46,7 @@ namespace Stacking
                 if (!ShapeFits())
                 {
                     gaveUp = true;
-                    Bridge.Report("sort merge shape", "the game's sorting or stacking is laid out differently; "
+                    Bridge.Reject("sort merge shape", "the game's sorting or stacking is laid out differently; "
                         + "stacking before sorting was not patched.");
                     return;
                 }

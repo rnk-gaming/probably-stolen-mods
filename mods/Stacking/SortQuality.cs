@@ -33,7 +33,7 @@ namespace Stacking
                 target = pack;
                 if (!Bind(target, items, rotate))
                 {
-                    Bridge.Report("sort quality shape", "the game's shelf packing is laid out differently; "
+                    Bridge.Reject("sort quality shape", "the game's shelf packing is laid out differently; "
                         + "sorting by quality was not patched.");
                     return;
                 }

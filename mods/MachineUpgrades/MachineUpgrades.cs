@@ -5,12 +5,13 @@ namespace MachineUpgrades
 {
     public class MachineUpgradesMod : IMod
     {
-        internal const string Version = "3.6.3";
+        internal const string Version = "3.6.4";
         internal static bool Running;
         private static readonly Action<RichTextBuilder, GameItem> WriteTooltip = Upgrades.AddTooltip;
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest);
             Storage.Prefix = "[Machine Upgrades]";
             Storage.Guard("machine version", () => Storage.Log?.Invoke(Storage.Prefix + " v" + Version));
             TextTable.Start(manifest.ID, TextFault);

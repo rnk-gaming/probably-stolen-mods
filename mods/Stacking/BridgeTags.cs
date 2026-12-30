@@ -76,7 +76,7 @@ namespace Stacking
                 cosmetic = FindCosmetic();
                 if (!CosmeticFits(cosmetic))
                 {
-                    Report("stamp shape", "Station Economy's test for tags that do not matter is laid out differently; "
+                    Reject("stamp shape", "Station Economy's test for tags that do not matter is laid out differently; "
                         + "Probably a Farm Story's visit stamp still keeps goods apart.");
                     return;
                 }
@@ -104,7 +104,7 @@ namespace Stacking
                 same = FindSameTags();
                 if (!SameTagsFits(same))
                 {
-                    Report("pair shape", "Station Economy's comparison of two items' tags is laid out differently; "
+                    Reject("pair shape", "Station Economy's comparison of two items' tags is laid out differently; "
                         + "an empty stolen mark still keeps goods apart.");
                     return;
                 }
@@ -136,7 +136,7 @@ namespace Stacking
                 target = AppraisalGuard.FindIdentical();
                 if (!AppraisalGuard.Fits(AppraisalGuard.FindType(), target))
                 {
-                    Report("seller comparison", "Station Economy's item comparison has changed. "
+                    Reject("seller comparison", "Station Economy's item comparison has changed. "
                         + "Seller and price marks still keep goods apart, and possible fakes can stack.");
                     return;
                 }

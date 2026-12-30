@@ -2,9 +2,10 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>Backpacks</AssemblyName>
-    <Version>1.11.1</Version>
+    <Version>1.11.2</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Reference Include="UnityEngine.UI"><HintPath>$(GameManaged)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>

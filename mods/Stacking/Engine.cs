@@ -30,8 +30,13 @@ namespace Stacking
         internal static void Report(string key, string message) =>
             PatchSupport.Report(reported, key, message, Log);
 
+        internal static void Reject(string key, string message) =>
+            PatchSupport.Reject(reported, key, message, Log);
+
         internal static void Fault(string where, Exception error)
         {
+            string key = "fault:" + where;
+            FaultGuard.Count(key, error);
             string text;
             try
             {
@@ -41,7 +46,8 @@ namespace Stacking
             {
                 text = "(an error that cannot be shown)";
             }
-            Report("fault:" + where, where + " failed; the game continues without this part of the mod. " + text);
+            FaultGuard.Report(reported, key, where + " failed; the game continues without this part of the mod. "
+                + text, Log, "[Stacking] ");
         }
 
         internal static bool On => Runtime.Own && Bridge.Switch("enabled");

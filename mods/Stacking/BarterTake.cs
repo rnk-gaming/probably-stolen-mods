@@ -146,7 +146,8 @@ namespace Stacking
                     ? Taken(s, transaction.Splits, transaction.Completed) : "0")
                 + " units taken; original skipped; " + (transaction.Handed ? "will not retry this barter."
                     : restored ? "units restored." : "rollback incomplete; will not retry.")
-                + (transaction.Fault == null ? "" : " " + transaction.Fault.GetType().Name));
+                + (transaction.Fault == null ? "" : " " + transaction.Fault.GetType().Name),
+                transaction.Fault ?? new InvalidOperationException("Could not destroy the handed-over goods."));
         }
 
         private static bool RestoreCounter(object barter, int counter)

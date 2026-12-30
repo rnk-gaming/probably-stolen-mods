@@ -60,7 +60,7 @@ namespace Stacking
                 if (!Fits(target, field))
                 {
                     gaveUp = true;
-                    Bridge.Report("faucet shape", "Faucet Filter is laid out differently; its faucet was not patched.");
+                    Bridge.Reject("faucet shape", "Faucet Filter is laid out differently; its faucet was not patched.");
                     return;
                 }
                 harmony = new Harmony(Bridge.HarmonyId);

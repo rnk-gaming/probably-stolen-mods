@@ -54,7 +54,7 @@ namespace Backpacks
             try
             {
                 if (!Shape())
-                    throw new InvalidOperationException("game API shape differs; backpack stack limit is disabled");
+                    throw ReportNotes.Mismatch("game API shape differs; backpack stack limit is disabled");
                 Ready = true;
             }
             catch (Exception error)

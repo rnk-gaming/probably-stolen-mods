@@ -5,13 +5,14 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.11.1";
+        internal const string Version = "2.11.2";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
             Previews, Initials, FundedFounding, BulkMaterials;
         internal static ConfigEntry<int> FitShare;
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, PhoneEnglishLabels.Refused);
             TextTable.Start(manifest.ID, Bridge.Fault);
             // Mods it does not go together with: add one list line and two rows in en.csv.
             Incompatible.Register(manifest.ID, "[Station Economy Compat]", new IncompatibleMod[]

@@ -68,9 +68,11 @@ namespace Perks
 
         internal static void Fault(string where, Exception error)
         {
+            string key = "fault:" + where;
+            FaultGuard.Count(key, error);
             try
             {
-                Report("fault:" + where, "fault in " + where + "; the game's own behaviour stands. "
+                Report(key, "fault in " + where + "; the game's own behaviour stands. "
                     + error.GetType().Name + ": " + error.Message);
             }
             catch { }

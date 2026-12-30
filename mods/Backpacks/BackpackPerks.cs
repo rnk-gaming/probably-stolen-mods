@@ -104,8 +104,9 @@ namespace Backpacks
         {
             try
             {
-                return TargetMethod() is MethodInfo method && method.IsStatic && !method.ContainsGenericParameters
-                    && method.ReturnType == typeof(void) && method.GetParameters().Length == 0;
+                return ReportNotes.Fits(TargetMethod() is MethodInfo method && method.IsStatic
+                    && !method.ContainsGenericParameters && method.ReturnType == typeof(void)
+                    && method.GetParameters().Length == 0, "HandleNewGamePerk has changed.");
             }
             catch (Exception error)
             {

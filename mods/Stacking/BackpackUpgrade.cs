@@ -50,7 +50,7 @@ namespace Stacking
                     return;
                 if (question == null && legacyLimit != null)
                 {
-                    Bridge.Report("backpack upgrade version",
+                    Bridge.Reject("backpack upgrade version",
                         "Backpacks' stack limit question is unavailable in this version. "
                         + "Using one item plus the upgrade level in supported backpacks.");
                     return;

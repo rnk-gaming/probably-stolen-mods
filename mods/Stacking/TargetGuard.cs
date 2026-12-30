@@ -69,7 +69,7 @@ namespace Stacking
                 if (!Fits(type, useAll, canTarget))
                 {
                     gaveUp = true;
-                    Bridge.Report("target shape", "Station Economy's use of a whole stack is laid out differently; "
+                    Bridge.Reject("target shape", "Station Economy's use of a whole stack is laid out differently; "
                         + "the target guard was not patched.");
                     return;
                 }

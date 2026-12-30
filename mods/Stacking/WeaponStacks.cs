@@ -88,7 +88,7 @@ namespace Stacking
                     || !MemberShape.DeclaredMethod(accept, typeof(SlotMarker), "TryAcceptOnce", false,
                         typeof(int), typeof(int)))
                 {
-                    Bridge.Report("weapon slots", "the game's slot checks changed. Weapons with slots stay apart.");
+                    Bridge.Reject("weapon slots", "the game's slot checks changed. Weapons with slots stay apart.");
                     return;
                 }
                 harmony = new Harmony(Bridge.HarmonyId);

@@ -22,7 +22,7 @@ namespace Stacking
                 if (Ready && GroupFits(AccessTools.DeclaredMethod(typeof(ItemMultiSelectHandler), "EndGroupDrag",
                     Type.EmptyTypes), AccessTools.DeclaredField(typeof(ItemMultiSelectHandler), "selectedItems")))
                     return true;
-                EngineRules.Report("group drop shape", "the game's group drop is laid out differently; "
+                EngineRules.Reject("group drop shape", "the game's group drop is laid out differently; "
                     + "selected upgrades may be stored before use.");
             }
             catch (Exception error) { EngineRules.Fault("checking group drops", error); }

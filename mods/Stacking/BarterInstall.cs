@@ -96,7 +96,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report(true, "start", "installation failed. " + error.GetType().Name);
+                Reject(true, "start", "installation failed. " + error.GetType().Name, error);
             }
         }
 
@@ -110,7 +110,7 @@ namespace Stacking
                     return;
                 MemberInfo[] members = exchange ? FindExchange() : FindOffer();
                 if (!(exchange ? ExchangeFits(members) : OfferFits(members)))
-                    throw new InvalidOperationException("Unexpected game shape.");
+                    throw LocalMods.ReportNotes.Mismatch("Unexpected game shape.");
                 harmony = new Harmony(Bridge.HarmonyId);
                 if (exchange && ModernExchangeFits(members))
                 {
@@ -151,8 +151,8 @@ namespace Stacking
                         harmony?.Unpatch(patch.Key, patch.Value);
                     }
                     catch (Exception) { }
-                Report(exchange, "install", "unit patches unavailable; this kind uses the stack-refusal setting. "
-                    + error.GetType().Name);
+                Reject(exchange, "install", "unit patches unavailable; this kind uses the stack-refusal setting. "
+                    + error.GetType().Name, error);
             }
         }
     }

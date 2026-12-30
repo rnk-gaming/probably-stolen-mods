@@ -33,7 +33,7 @@ namespace Stacking
                 if (!Fits(type, target))
                 {
                     gaveUp = true;
-                    Bridge.Report("appraisal shape", "Station Economy's item comparison is laid out differently; "
+                    Bridge.Reject("appraisal shape", "Station Economy's item comparison is laid out differently; "
                         + "items for appraisal were not kept apart.");
                     return;
                 }

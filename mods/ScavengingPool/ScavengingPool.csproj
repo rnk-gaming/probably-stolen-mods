@@ -2,9 +2,10 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>ScavengingPool</AssemblyName>
-    <Version>2.4.8</Version>
+    <Version>2.4.9</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/MemberShape.cs" Link="MemberShape.cs" />
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />

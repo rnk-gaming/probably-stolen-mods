@@ -19,7 +19,7 @@ namespace AutoBottler
             var place = AccessTools.DeclaredMethod(typeof(StoreClientList), "PlaceInventorInventory",
                 new[] { typeof(bool) });
             if (place == null || !place.IsStatic || place.ReturnType != typeof(void))
-                throw new InvalidOperationException("Dr. Jackson's table setup has changed.");
+                throw LocalMods.ReportNotes.Mismatch("Dr. Jackson's table setup has changed.");
             harmony = new Harmony(Owner);
             try
             {

@@ -31,7 +31,7 @@ namespace Stacking
                     return true;
                 if (Runtime.Mode == StackMode.Economy && !NestedUseGuard.Installed)
                 {
-                    Bridge.Report("disassembly guard", "Station Economy's stack use guard is unavailable. "
+                    Bridge.Reject("disassembly guard", "Station Economy's stack use guard is unavailable. "
                         + "Split one weapon off before taking it apart.");
                     return false;
                 }

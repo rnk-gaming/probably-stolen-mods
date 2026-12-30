@@ -41,7 +41,7 @@ namespace StorageUpgrades
             {
                 (MethodInfo update, MethodInfo setter) = pictureMethods.Value;
                 if (!Fits(update, setter))
-                    throw new InvalidOperationException("the Red Imp Beer Case picture methods have a different shape; "
+                    throw ReportNotes.Mismatch("the Red Imp Beer Case picture methods have a different shape; "
                         + "no picture patch applied");
                 PatchChecked(update);
                 Active = true;

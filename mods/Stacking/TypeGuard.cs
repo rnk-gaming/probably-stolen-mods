@@ -48,7 +48,7 @@ namespace Stacking
                 if (!Fits(type, target, items, all) || !(all.GetValue(null) is List<string> names))
                 {
                     gaveUp = true;
-                    Bridge.Report("types shape", "Station Economy or the game's item types are laid out differently; "
+                    Bridge.Reject("types shape", "Station Economy or the game's item types are laid out differently; "
                         + "item types were not patched.");
                     return;
                 }

@@ -15,7 +15,7 @@ namespace FaucetUpgrades
             {
                 if (Verify())
                     return true;
-                throw new InvalidOperationException("Tap fill admission shape differs; the patch is disabled.");
+                throw LocalMods.ReportNotes.Mismatch("Tap fill admission shape differs; the patch is disabled.");
             }
             catch (Exception error)
             {

@@ -59,7 +59,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report(true, "payment-plan", "could not count stack units. " + error.GetType().Name);
+                Report(true, "payment-plan", "could not count stack units. " + error.GetType().Name, error);
                 return;
             }
             // Repeated references are a read-only search view. The game still decides
@@ -100,7 +100,7 @@ namespace Stacking
             catch (Exception error)
             {
                 Report(true, "payment-stage", "could not prepare single units; exchange skipped. "
-                    + error.GetType().Name);
+                    + error.GetType().Name, error);
                 return false;
             }
             finally
@@ -176,7 +176,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report(true, "payment-search", "single-unit search failed. " + error.GetType().Name);
+                Report(true, "payment-search", "single-unit search failed. " + error.GetType().Name, error);
             }
             return original;
         }
@@ -198,7 +198,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
-                Report(true, "payment-return", "could not return unused single units. " + error.GetType().Name);
+                Report(true, "payment-return", "could not return unused single units. " + error.GetType().Name, error);
             }
         }
 

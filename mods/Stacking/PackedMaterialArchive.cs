@@ -10,6 +10,16 @@ namespace Stacking
         private const string RestKey = "held_material_packs_v1";
         private const string RecoveryKey = "held_material_packs_v1_unreadable";
         private const string ArchiveBlockId = "rnk.stacking.held-materials";
+
+        internal static void SavedRecords(Action<string, int> add)
+        {
+            string text = ModHelper.GetModData("rnk.stacking", RestKey, "");
+            if (text.StartsWith("1\n", StringComparison.Ordinal))
+                add("held material packs", text.Count(c => c == '\n'));
+            add("unreadable pack archives", ModHelper.GetModDataKeys("rnk.stacking")
+                .Count(key => key == RecoveryKey || key.StartsWith(RecoveryKey + "_", StringComparison.Ordinal)));
+        }
+
         private static readonly HashSet<string> packIds = new HashSet<string>
         {
             "compacted_scrap_metal", "common_electronic_tray", "wire_spool", "compacted_junk",

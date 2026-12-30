@@ -58,7 +58,7 @@ namespace Stacking
                 if (!ShapeFits())
                 {
                     gaveUp = true;
-                    Bridge.Report("split look shape", "the game's split or appearance is laid out differently; "
+                    Bridge.Reject("split look shape", "the game's split or appearance is laid out differently; "
                         + "split items' pictures and shapes were not patched.");
                     return;
                 }

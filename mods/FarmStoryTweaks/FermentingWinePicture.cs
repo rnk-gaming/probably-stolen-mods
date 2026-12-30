@@ -29,7 +29,7 @@ namespace FarmStoryTweaks
             Remove();
             MethodInfo start = FindStart();
             if (!Fits(start))
-                throw new InvalidOperationException("The wine API has changed; the picture correction is disabled.");
+                throw LocalMods.ReportNotes.Mismatch("The wine API has changed; the picture correction is disabled.");
 
             target = start;
             try

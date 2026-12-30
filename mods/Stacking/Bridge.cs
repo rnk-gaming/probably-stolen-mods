@@ -83,16 +83,20 @@ namespace Stacking
         internal static void Report(string key, string message) =>
             PatchSupport.Report(reported, key, message, Log);
 
+        internal static void Reject(string key, string message) =>
+            PatchSupport.Reject(reported, key, message, Log);
+
         internal static void Fault(string where, Exception error)
             => Fault(where, error, false);
 
         internal static void Fault(string where, Exception error, bool details, string consequence = null)
         {
+            LocalMods.FaultGuard.Count(where, error);
             try
             {
                 string outcome = consequence == null ? "; leaving the original answer." : ". " + consequence;
-                Report(where, "a fault in " + where + outcome + " "
-                    + (details ? error.ToString() : error.GetType().Name));
+                LocalMods.FaultGuard.Report(reported, where, "a fault in " + where + outcome + " "
+                    + (details ? error.ToString() : error.GetType().Name), Log, "[Stacking] ");
             }
             catch (Exception) { }
         }

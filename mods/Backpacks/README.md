@@ -7,7 +7,7 @@ Your backpack can expand. Drop materials on it and it gets bigger, gets compartm
 | | |
 |---|---|
 | Mod id | `rnk.backpacks` |
-| Version | 1.11.1 |
+| Version | 1.11.2 |
 | Needs | Nothing. |
 
 ## What you get
@@ -61,4 +61,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/57). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

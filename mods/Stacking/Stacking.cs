@@ -7,7 +7,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.24.0";
+        internal const string Version = "1.24.1";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =
@@ -17,6 +17,7 @@ namespace Stacking
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, records: PackedMaterials.SavedRecords);
             try
             {
                 TextTable.Start(manifest.ID, Bridge.Fault);

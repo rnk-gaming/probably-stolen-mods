@@ -23,14 +23,14 @@ namespace Backpacks
                         "currentItem")?.FieldType != typeof(GameItemElement)
                     || AccessTools.Field(typeof(ItemMouseDragHandler), "lastItem")?.FieldType != typeof(GameItem)
                     || AccessTools.Field(typeof(ItemMouseDragHandler), "currentRemove")?.FieldType != typeof(int))
-                    throw new InvalidOperationException("Single drag method or fields differ");
+                    throw ReportNotes.Mismatch("Single drag method or fields differ");
             }
             catch (Exception error)
             {
                 Storage.Fault("single backpack drop shape", error);
                 return false;
             }
-            report = DropEnding.Prepare(DropEnding.SingleFits);
+            report = DropEnding.PrepareSingle();
             return true;
         }
 
@@ -79,14 +79,14 @@ namespace Backpacks
                 if (!GameShape.Method((MethodInfo)TargetMethod(), typeof(void), false, false)
                     || AccessTools.Field(typeof(ItemMultiSelectHandler),
                         "selectedItems")?.FieldType != typeof(List<GameItemElement>))
-                    throw new InvalidOperationException("Group drag method or fields differ");
+                    throw ReportNotes.Mismatch("Group drag method or fields differ");
             }
             catch (Exception error)
             {
                 Storage.Fault("group backpack drop shape", error);
                 return false;
             }
-            report = DropEnding.Prepare(DropEnding.GroupFits);
+            report = DropEnding.PrepareGroup();
             return true;
         }
 

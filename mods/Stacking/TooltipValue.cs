@@ -41,7 +41,7 @@ namespace Stacking
                 mechanic = FindMechanic();
                 if (!ShapeFits(tooltip, mechanic))
                 {
-                    Bridge.Report("tooltip value shape",
+                    Bridge.Reject("tooltip value shape",
                         "the game's stack tooltip or value reader has an unexpected shape; leaving the game's values.");
                     return;
                 }

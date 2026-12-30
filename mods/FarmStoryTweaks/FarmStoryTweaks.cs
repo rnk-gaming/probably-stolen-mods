@@ -5,12 +5,13 @@ namespace FarmStoryTweaks
 {
     public class StockOddsMod : IMod
     {
-        internal const string Version = "3.5.0";
+        internal const string Version = "3.5.1";
         internal static ConfigEntry<int> UnownedChance;
         internal static ConfigEntry<int> OwnedChance;
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest);
             try
             {
                 TextTable.Start(manifest.ID, Faults.Report);

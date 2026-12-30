@@ -29,6 +29,7 @@ namespace Perks
                 MethodInfo target = type == null ? null : FindOverview();
                 if (!Fits(type, target))
                 {
+                    LocalMods.ReportNotes.Refused("The run summary has changed shape.");
                     Runtime.Report("shape:summary", "the run summary has changed shape; "
                         + "starting perk rows are left as the game builds them.");
                     return;

@@ -7,7 +7,7 @@ The farm machines of [Probably a Farm Story](https://steamcommunity.com/sharedfi
 | | |
 |---|---|
 | Mod id | `rnk.farm-story-tweaks` |
-| Version | 3.5.0 |
+| Version | 3.5.1 |
 | Needs | Probably a Farm Story. |
 
 ## What you get
@@ -38,4 +38,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/65). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

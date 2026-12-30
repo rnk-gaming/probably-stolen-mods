@@ -11,8 +11,8 @@ namespace Backpacks
     {
         internal static MethodBase TargetMethod() => AccessTools.Method(typeof(StoreClientList),
             "PlaceInventorInventory", new[] { typeof(bool) });
-        internal static bool Prepare() => TargetMethod() is MethodInfo method && method.IsStatic
-            && method.ReturnType == typeof(void);
+        internal static bool Prepare() => ReportNotes.Fits(TargetMethod() is MethodInfo method && method.IsStatic
+            && method.ReturnType == typeof(void), "StoreClientList.PlaceInventorInventory has changed.");
         internal static void Prefix(bool isVisitingPlayerStore, out bool[] __state)
         {
             __state = null;
@@ -44,9 +44,9 @@ namespace Backpacks
     {
         internal static MethodBase TargetMethod() => AccessTools.Method(typeof(ScavHelper), "GetRandomScavengedItem",
             new[] { typeof(GameItem).MakeByRefType() });
-        internal static bool Prepare() => TargetMethod() is MethodInfo method && method.IsStatic
+        internal static bool Prepare() => ReportNotes.Fits(TargetMethod() is MethodInfo method && method.IsStatic
             && method.ReturnType == typeof(List<GameItem>)
-            && method.GetParameters()[0].IsOut;
+            && method.GetParameters()[0].IsOut, "ScavHelper.GetRandomScavengedItem has changed.");
         internal static void Postfix(List<GameItem> __result) => BackpackSources.Dump(__result);
     }
 }

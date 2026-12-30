@@ -24,14 +24,14 @@ namespace Stacking
             if (target == null || target.IsGenericMethod || target.DeclaringType.IsGenericType
                 || result == null || result.Name != "Payment" || result.DeclaringType != target.DeclaringType
                 || result.IsGenericType || !Method(target, result, true, typeof(bool)))
-                throw new InvalidOperationException("Unexpected payment method shape.");
+                throw LocalMods.ReportNotes.Mismatch("Unexpected payment method shape.");
             paymentSearch = ((MethodInfo)members[7]).MakeGenericMethod(typeof(GameItem));
             paymentWired = false;
             MethodInfo transpiler = AccessTools.Method(typeof(BarterGuard), nameof(PaymentTranspiler));
             patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(target, transpiler));
             PatchPayment(harmony, target, new HarmonyMethod(transpiler));
             if (!paymentWired)
-                throw new InvalidOperationException("Unexpected payment search calls.");
+                throw LocalMods.ReportNotes.Mismatch("Unexpected payment search calls.");
         }
 
         internal static IEnumerable<CodeInstruction> PaymentTranspiler(IEnumerable<CodeInstruction> instructions)
@@ -63,6 +63,7 @@ namespace Stacking
             }
             catch (Exception error)
             {
+                LocalMods.FaultGuard.Count("exchange:payment search", error);
                 PaymentSearchUnavailable(error.GetType().Name);
                 return code;
             }
@@ -72,7 +73,7 @@ namespace Stacking
         {
             ExchangeInstalled = false;
             exchangeFailed = true;
-            Report(true, "install", "unit patches unavailable; this kind uses the stack-refusal setting. " + reason);
+            Reject(true, "install", "unit patches unavailable; this kind uses the stack-refusal setting. " + reason);
         }
     }
 }

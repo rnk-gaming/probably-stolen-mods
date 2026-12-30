@@ -19,7 +19,7 @@ namespace Stacking
                 var method = AccessTools.DeclaredMethod(typeof(ItemMouseDragHandler), name, args);
                 if (PatchSupport.MethodFits(method, typeof(void), false, false, args))
                     return true;
-                Bridge.Report("pour preview", "The game's drag methods have changed. A drag may show a blocked pour.");
+                Bridge.Reject("pour preview", "The game's drag methods have changed. A drag may show a blocked pour.");
             }
             catch (Exception error) { Bridge.Fault("checking the drag preview", error); }
             return false;

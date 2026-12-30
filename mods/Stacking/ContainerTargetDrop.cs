@@ -69,7 +69,7 @@ namespace Stacking
                     AccessTools.Method(typeof(GameItem), "MayHaveValidInventorySlot", new[] { typeof(GameItem) }))
                     && TargetFits("MayTarget") && TargetFits("CanTarget"))
                     return true;
-                EngineRules.Report("container drop shape", "the game's container drop is laid out differently; "
+                EngineRules.Reject("container drop shape", "the game's container drop is laid out differently; "
                     + "materials may be stored before they are used on a container.");
             }
             catch (Exception error)

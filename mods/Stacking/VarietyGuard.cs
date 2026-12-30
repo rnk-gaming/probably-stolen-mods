@@ -75,7 +75,7 @@ namespace Stacking
                 if (!GameShape.Ready || !GameFits(target, FindVariety(), FindBought()))
                 {
                     gaveUp = true;
-                    Bridge.Report("variety shape", "the game is laid out differently; "
+                    Bridge.Reject("variety shape", "the game is laid out differently; "
                         + "the variety guard was not patched and customers buy stacks whole.");
                     return;
                 }

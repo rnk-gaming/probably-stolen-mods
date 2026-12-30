@@ -87,7 +87,7 @@ namespace Stacking
             FieldInfo current = fields?[0], item = fields?[1];
             if (!SelectionFits(type, current, item))
             {
-                EngineRules.Report("select fields", "the game's select handler is laid out differently; "
+                EngineRules.Reject("select fields", "the game's select handler is laid out differently; "
                     + "a selected item is used once on a target stack.");
                 return;
             }
@@ -128,7 +128,7 @@ namespace Stacking
                 if (dragItem == null || dragAmount == null || dragAmount.FieldType != typeof(int)
                     || !typeof(GameItem).IsAssignableFrom(dragItem.FieldType))
                 {
-                    EngineRules.Report("drag fields", "the game's drag handler is laid out differently; "
+                    EngineRules.Reject("drag fields", "the game's drag handler is laid out differently; "
                         + "a dragged stack is used one unit per drop.");
                     return;
                 }

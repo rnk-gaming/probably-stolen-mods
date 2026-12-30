@@ -41,7 +41,7 @@ namespace Backpacks
                 target = GameShape.WindowLayoutTarget();
                 if (target != null)
                     return true;
-                throw new InvalidOperationException("Game layout method or panel shape differs. "
+                throw ReportNotes.Mismatch("Game layout method or panel shape differs. "
                     + "Backpack shrinking is disabled.");
             }
             catch (Exception error)

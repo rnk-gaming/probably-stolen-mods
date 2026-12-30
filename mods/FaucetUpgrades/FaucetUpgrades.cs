@@ -4,8 +4,8 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using LocalMods;
 
-[assembly: AssemblyVersion("0.4.2.0")]
-[assembly: AssemblyFileVersion("0.4.2.0")]
+[assembly: AssemblyVersion("0.4.3.0")]
+[assembly: AssemblyFileVersion("0.4.3.0")]
 [assembly: InternalsVisibleTo("Harness")]
 
 namespace FaucetUpgrades
@@ -59,6 +59,7 @@ namespace FaucetUpgrades
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, records: SavedRecords);
             Storage.Prefix = "[Faucet Upgrades]";
             TextTable.Start(manifest.ID, Fault);
             try
@@ -115,6 +116,19 @@ namespace FaucetUpgrades
             GameOptionRegistry.GetOrAddSection(sectionId,
                 () => OptionsRules.SectionLabel(TextTable.Get(TextKeys.OptionsTitle), section), id);
             GameOptionRegistry.Add(sectionId, option);
+        }
+
+        private static void SavedRecords(Action<string, int> add)
+        {
+            ReportNotes.Records(Id, add, "state", FaucetRuntime.SaveNoticeKey);
+            var record = FaucetRuntime.Current?.Record;
+            if (record?.Ready != true)
+                return;
+            var state = record.State;
+            add("faucet materials", state.Materials.Count);
+            add("faucet slots", state.Slots.Count);
+            add("faucet tanks", state.Tanks.Count);
+            add("unreadable fields", state.OpaqueFields.Count);
         }
 
         public void OnEnable()

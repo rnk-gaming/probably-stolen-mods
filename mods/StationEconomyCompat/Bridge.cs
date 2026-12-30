@@ -29,6 +29,7 @@ namespace StationEconomyCompat
 
         internal static void ReportFaultOnce(ref int reported, string where, Exception error)
         {
+            FaultGuard.Count(where, error);
             if (Interlocked.Exchange(ref reported, 1) != 0)
                 return;
             try
@@ -55,6 +56,7 @@ namespace StationEconomyCompat
             if (reported)
                 return;
             reported = true;
+            ReportNotes.Refused(line);
             Log(line);
         }
 
@@ -87,8 +89,11 @@ namespace StationEconomyCompat
         private static void PhoneShape(string part, string member)
         {
             if (faulted.Add("phone " + part + " shape: " + member))
+            {
+                ReportNotes.Refused("Phone " + part + " member " + member + " has changed shape.");
                 Log("[Station Economy Compat] the phone " + part + " member " + member
                     + " has changed shape; this part is left off.");
+            }
         }
 
         internal static void InstallOrSayWhy()

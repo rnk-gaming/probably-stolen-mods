@@ -92,6 +92,6 @@ namespace FarmStoryTweaks
         }
 
         private static InvalidOperationException Changed(string member) =>
-            new InvalidOperationException("Missing or changed Farm Story member: " + member + ".");
+            ReportNotes.Mismatch("Missing or changed Farm Story member: " + member + ".");
     }
 }

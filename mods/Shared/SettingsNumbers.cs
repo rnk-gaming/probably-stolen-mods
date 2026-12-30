@@ -108,7 +108,7 @@ namespace LocalMods
             MethodInfo found = FindOpen();
             if (!Fits(found))
             {
-                Fault("shape", new InvalidOperationException("Settings window API changed; numbers were not patched."));
+                Fault("shape", ReportNotes.Mismatch("Settings window API changed; numbers were not patched."));
                 return false;
             }
             target = found;

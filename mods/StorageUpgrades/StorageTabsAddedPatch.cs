@@ -32,7 +32,7 @@ namespace StorageUpgrades
             {
                 MethodInfo candidate = Find();
                 if (!Fits(candidate))
-                    throw new InvalidOperationException("AddTabs has a different shape");
+                    throw ReportNotes.Mismatch("AddTabs has a different shape");
                 target = candidate;
             });
             return target != null;

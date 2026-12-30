@@ -6,14 +6,33 @@ namespace LocalMods
     // Callers own the keys and their lifetime, message wording and gameplay side effects.
     internal static class FaultGuard
     {
+        // Some once-only writers forward the same exception to the mod's own guard.
+        [ThreadStatic] private static Exception forwarding;
+
+        internal static void Count(string key, Exception error, bool byType = false)
+        {
+            if (!ReferenceEquals(error, forwarding))
+                ReportNotes.Fault(key, error, byType);
+        }
+
+        private static void Write(string key, Action<string, Exception> write, Exception error)
+        {
+            Exception previous = forwarding;
+            forwarding = error;
+            try
+            { write?.Invoke(key, error); }
+            finally { forwarding = previous; }
+        }
+
         internal static void Report(ref bool reported, string key, Action<string, Exception> write, Exception error)
         {
+            Count(key, error);
             try
             {
                 if (reported)
                     return;
                 reported = true;
-                write?.Invoke(key, error);
+                Write(key, write, error);
             }
             catch (Exception)
             {
@@ -21,12 +40,17 @@ namespace LocalMods
         }
 
         internal static void Report(HashSet<string> reported, string key,
-            Action<string, Exception> write, Exception error)
+            Action<string, Exception> write, Exception error) => Report(reported, key, write, error, false);
+
+        internal static void Report(HashSet<string> reported, string key,
+            Action<string, Exception> write, Exception error, bool logByMessage)
         {
+            // A varying message may distinguish log lines but must never become a notes key.
+            Count(key, error, byType: logByMessage);
             try
             {
-                if (reported.Add(key))
-                    write?.Invoke(key, error);
+                if (reported.Add(logByMessage ? key + ": " + error.Message : key))
+                    Write(key, write, error);
             }
             catch (Exception)
             {

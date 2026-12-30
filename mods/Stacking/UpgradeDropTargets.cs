@@ -116,7 +116,7 @@ namespace Stacking
             }
             catch (MissingMemberException)
             {
-                EngineRules.Report(name + " container drops version",
+                EngineRules.Reject(name + " container drops version",
                     name + " drop route is not used with this version.");
             }
             catch (Exception error)
