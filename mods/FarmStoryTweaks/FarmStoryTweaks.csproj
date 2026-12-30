@@ -2,9 +2,10 @@
   <!-- Everything else comes from ../Directory.Build.props. -->
   <PropertyGroup>
     <AssemblyName>FarmStoryTweaks</AssemblyName>
-    <Version>3.5.0</Version>
+    <Version>3.5.1</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/ReportNotes.cs" Link="ReportNotes.cs" />
     <Compile Include="../Shared/FaultGuard.cs" Link="FaultGuard.cs" />
     <Compile Include="../Shared/Incompatible.cs" Link="Incompatible.cs" />
     <Compile Include="../Shared/NoteDelivery.cs" Link="NoteDelivery.cs" />

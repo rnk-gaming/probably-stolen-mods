@@ -15,6 +15,12 @@ namespace Stacking
         internal static void Report(HashSet<string> reported, string key, string message, Action<string> log,
             string prefix = "[Stacking] ") => FaultGuard.Report(reported, key, message, log, prefix);
 
+        internal static void Reject(HashSet<string> reported, string key, string message, Action<string> log)
+        {
+            ReportNotes.Refused(message);
+            Report(reported, key, message, log);
+        }
+
         internal static void Remove(Harmony harmony, MethodInfo target, MethodInfo patch,
             string where, Action<string, Exception> fault)
         {

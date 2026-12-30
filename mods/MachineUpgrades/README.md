@@ -7,7 +7,7 @@ Upgrade the following machines. Drag materials onto a machine, the way you alrea
 | | |
 |---|---|
 | Mod id | `rnk.machine-upgrades` |
-| Version | 3.6.3 |
+| Version | 3.6.4 |
 | Needs | Nothing. Skips the Integrated Farm of Probably a Farm Story when that mod runs. |
 
 ## What you get
@@ -61,4 +61,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/59). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

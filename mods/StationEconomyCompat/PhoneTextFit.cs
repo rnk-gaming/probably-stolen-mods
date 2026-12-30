@@ -59,8 +59,11 @@ namespace StationEconomyCompat
                 if (!TextFits(text))
                 {
                     if (faulted.Add("text shape"))
+                    {
+                        LocalMods.ReportNotes.Refused("Station Economy's phone texts are made differently.");
                         Log("[Station Economy Compat] Station Economy's phone texts are made differently; "
                             + "they are left as they are.");
+                    }
                     return;
                 }
                 new Harmony(HarmonyId).Patch(text, postfix: new HarmonyMethod(typeof(Bridge), nameof(AfterText)));

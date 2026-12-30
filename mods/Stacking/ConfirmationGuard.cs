@@ -46,7 +46,7 @@ namespace Stacking
                 if (!GameShape.ConfirmationFits(type, instance, open, single, confirm, cancel))
                 {
                     gaveUp = true;
-                    EngineRules.Report("confirmation shape", "the game's confirmation dialog is laid out differently; "
+                    EngineRules.Reject("confirmation shape", "the game's confirmation dialog is laid out differently; "
                         + "delayed activation protection is off. Split the stack before confirming its use.");
                     return;
                 }

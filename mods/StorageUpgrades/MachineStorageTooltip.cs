@@ -51,6 +51,7 @@ namespace StorageUpgrades
                 string detail = !complete ? TextTable.Get(TextKeys.TooltipMachineFirst)
                     : !StorageRules.NextBayDimensions(basis[0][0], basis[0][1], basis[0][2], basis[0][3], first).Exists
                         ? TextTable.Get(TextKeys.TooltipLimit) : TextTable.Get(TextKeys.TooltipNextIngot);
+                detail = WhenOff(item.identifier, detail);
                 // Incomplete machines show their real smaller grid, without adoption.
                 string size = Describe(current, basis, extra, complete);
                 Storage.Line(builder, TextTable.Get(TextKeys.TooltipMachine, size, DescribeLimit(basis), detail));
@@ -64,7 +65,12 @@ namespace StorageUpgrades
             string detail = level >= WaterLimit ? TextTable.Get(TextKeys.TooltipLimit)
                 : TextTable.Get(TextKeys.TooltipNextIngot);
             Storage.Line(builder, TextTable.Get(TextKeys.TooltipWater,
-                (capacity / 1000000m).ToString("0.######", CultureInfo.InvariantCulture), detail));
+                (capacity / 1000000m).ToString("0.######", CultureInfo.InvariantCulture),
+                WhenOff(item.identifier, detail)));
         }
+
+        // A switched-off machine keeps its size and refuses the next step, as bays and crates say.
+        private static string WhenOff(string id, string detail)
+            => On(id) ? detail : TextTable.Get(TextKeys.TooltipDisabled, detail);
     }
 }

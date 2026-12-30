@@ -19,6 +19,12 @@ namespace ScavengingPool
         private const string RuleKey = "trips_rule", SourceDayKey = "trips_source_day";
         private const string SourceKey = "trips_read_quota", LogDayKey = "trips_logged_day";
         private const int TripRule = 210;
+
+        internal static void SavedRecords(Action<string, int> add) =>
+            LocalMods.ReportNotes.Records(PoolMod.Id, add, DayKey, UsedKey, RoundsDayKey, RoundsKey,
+                LeavingDayKey, LeavingKey, RoundsQuotaKey, LeavingQuotaKey, RuleKey, SourceDayKey,
+                SourceKey, LogDayKey);
+
         private static int knownDay = int.MinValue, knownMost = -1;
         private static int leavingMost = -1;
         private static bool knownQuota, leavingQuota;

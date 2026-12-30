@@ -71,13 +71,18 @@ namespace LocalMods
             field != null && field.IsPrivate && !field.IsStatic && field.FieldType == type
             && field.IsInitOnly == readOnly;
 
-        internal static bool Prepare(Func<bool> fits)
+        internal static bool PrepareSingle() => Prepare(SingleFits, "ItemMouseDragHandler.EndDrag");
+        internal static bool PrepareGroup() => Prepare(GroupFits, "ItemMultiSelectHandler.EndGroupDrag");
+
+        internal static bool Prepare(Func<bool> fits, string target)
         {
             try
             {
                 if (fits())
                     return true;
-                throw new InvalidOperationException("The game's drop handler shape differs.");
+                const string reason = "The game's drop handler shape differs.";
+                ReportNotes.Refused(target + ": " + reason);
+                throw new InvalidOperationException(reason);
             }
             catch (Exception error)
             {
@@ -111,7 +116,7 @@ namespace LocalMods
             var drop = Open();
             try
             {
-                if (DropRefusals.Closed || !Enabled() || sources == null || sources.Count == 0)
+                if (!Enabled() || sources == null || sources.Count == 0)
                     return drop;
                 var target = (findTarget ?? GroupTarget)();
                 if (target != null && sources.Exists(source => ReferenceEquals(source, target)))
@@ -137,7 +142,7 @@ namespace LocalMods
 
         private static bool Capture(Drop drop, GameItem target, GameInventory inventory)
         {
-            if (DropRefusals.Closed || !Enabled() || (target == null && inventory == null))
+            if (!Enabled() || (target == null && inventory == null))
                 return false;
             drop.Target = target;
             drop.TargetUnits = target?.unitCount ?? 0;
@@ -216,7 +221,10 @@ namespace LocalMods
             ReportFault(error);
         }
 
-        private static void ReportFault(Exception error) => DropRefusals.ReportFault(LogName, Log, error, LogFault);
+        private static void ReportFault(Exception error)
+        {
+            DropRefusals.ReportFault(LogName, Log, error, LogFault, DropRefusals.Closed);
+        }
 
         private static void ReportUpgrade(GameItem source, GameItem target, Func<GameItem, GameItem, string> reasons,
             Func<GameItem, GameItem, bool> otherAllows)

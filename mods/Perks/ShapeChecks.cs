@@ -8,11 +8,16 @@ namespace Perks
 {
     internal static partial class Bindings
     {
+        private sealed class ShapeDifference : InvalidOperationException
+        {
+            internal ShapeDifference(string message) : base(message) { }
+        }
+
         private static void RequireMethod(Type type, string name, Type result, bool stat, params Type[] args)
         {
             var method = LookupMethod(type, name, args);
             if (!MemberShape.Method(method, result, stat) || !Accept(method))
-                throw new InvalidOperationException(type.Name + "." + name + " method differs");
+                throw new ShapeDifference(type.Name + "." + name + " method differs");
             // Keep the checked private method for generation; never look it up from that callback.
             if (type == typeof(StoreClientManager) && name == "AddAugClient")
                 AugBounty.AddAugMethod = method;
@@ -22,14 +27,14 @@ namespace Perks
         {
             var field = LookupField(type, name);
             if (!MemberShape.Field(field, result) || !Accept(field))
-                throw new InvalidOperationException(type.Name + "." + name + " field differs");
+                throw new ShapeDifference(type.Name + "." + name + " field differs");
         }
 
         private static void RequireProperty(Type type, string name, Type result)
         {
             var property = LookupProperty(type, name);
             if (!MemberShape.Property(property, result) || !Accept(property))
-                throw new InvalidOperationException(type.Name + "." + name + " property differs");
+                throw new ShapeDifference(type.Name + "." + name + " property differs");
         }
 
         private static void Client()
@@ -78,7 +83,7 @@ namespace Perks
             RequireMethod(typeof(GameItem), "EnableTag", typeof(bool), false, typeof(string), typeof(bool));
         }
 
-        internal static string Check(string slug)
+        internal static Exception Check(string slug)
         {
             try
             {
@@ -95,7 +100,7 @@ namespace Perks
                 CheckGenerationEffects(slug);
                 return null;
             }
-            catch (Exception error) { return error.Message; }
+            catch (Exception error) { return error; }
         }
 
         private static void CheckSharedDependencies(string slug)

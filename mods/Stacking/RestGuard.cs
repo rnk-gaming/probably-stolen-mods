@@ -69,7 +69,7 @@ namespace Stacking
                 if (!Fits(type, target, item, inv))
                 {
                     gaveUp = true;
-                    Bridge.Report("rest shape", "Station Economy's used stack settlement is laid out differently; "
+                    Bridge.Reject("rest shape", "Station Economy's used stack settlement is laid out differently; "
                         + "the rest guard was not patched.");
                     return;
                 }

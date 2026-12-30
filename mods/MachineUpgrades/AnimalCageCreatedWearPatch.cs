@@ -22,7 +22,7 @@ namespace MachineUpgrades
             {
                 CageWear.Available = ShapeMatches();
                 if (!CageWear.Available)
-                    Storage.Fault("cage shape", new InvalidOperationException(
+                    Storage.Fault("cage shape", ReportNotes.Mismatch(
                         "Animal Cage upgrade disabled: the game's factory, cycle or tag accessors changed."));
             }
             catch (Exception error) { Storage.Fault("cage shape", error); }

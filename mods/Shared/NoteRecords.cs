@@ -5,6 +5,16 @@ using System.Text;
 
 namespace LocalMods
 {
+    internal static partial class ReportNotes
+    {
+        static partial void CountNotes(string id, Action<string, int> add)
+        {
+            string text = ModHelper.GetModData(id, Notes.DataKey);
+            if (!string.IsNullOrEmpty(text))
+                add("counter notes", NoteRecords.Parse(text).Count);
+        }
+    }
+
     internal static class NoteRecords
     {
         // One line commits a combined note together; accept the earlier newline form too.

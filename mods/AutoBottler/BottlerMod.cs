@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using LocalMods;
 
-[assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("0.1.2.0")]
+[assembly: AssemblyVersion("0.1.3.0")]
+[assembly: AssemblyFileVersion("0.1.3.0")]
 
 namespace AutoBottler
 {
@@ -24,6 +24,7 @@ namespace AutoBottler
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest);
             TextTable.Start(manifest.ID, Fault);
             ModHook.OnModAssetsLoaded -= BottlerPicture.Loaded;
             ModHook.OnModAssetsLoaded += BottlerPicture.Loaded;
@@ -134,7 +135,7 @@ namespace AutoBottler
         internal static void RunFault(Exception error) =>
             RunFault(error, Log);
         internal static void RunFault(Exception error, Action<string, Exception> log) =>
-            FaultGuard.Report(reported, "bottling: " + error.Message, (_, failure) => log("bottling", failure), error);
+            FaultGuard.Report(reported, "bottling", log, error, logByMessage: true);
         internal static void Log(string where, Exception error) =>
             UnityEngine.Debug.LogWarning("[Auto Bottler] " + where + ": " + error);
     }

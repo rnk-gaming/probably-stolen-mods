@@ -120,7 +120,7 @@ namespace Stacking
             {
                 MethodInfo mayStack = AccessTools.Method(typeof(GameItem), "MayStack", new[] { typeof(GameItem) });
                 if (!PatchSupport.MethodFits(mayStack, typeof(bool), false, true, typeof(GameItem)))
-                    throw new InvalidOperationException("Unexpected item comparison shape.");
+                    throw ReportNotes.Mismatch("Unexpected item comparison shape.");
                 harmony = new Harmony(Bridge.HarmonyId);
                 // Keep the refusal guard even when a newer compactor has changed.
                 // Installed stays false until every optional routine is connected.
@@ -148,22 +148,22 @@ namespace Stacking
         {
             MethodInfo[] methods = FindMethods();
             if (!GameShape.Ready || !Fits(type, methods))
-                throw new InvalidOperationException("Unexpected material compactor or item shape.");
+                throw ReportNotes.Mismatch("Unexpected material compactor or item shape.");
             Type kind = BindToolKinds(type);
             MethodInfo[] fill = FindFillMethods(kind);
             if (!FillMethodsFit(type, kind, fill))
-                throw new InvalidOperationException("Unexpected material compactor fill shape.");
+                throw ReportNotes.Mismatch("Unexpected material compactor fill shape.");
             canMerge = (Func<GameItem, GameItem, bool>)methods[6]
                 .CreateDelegate(typeof(Func<GameItem, GameItem, bool>));
             MethodInfo destroy = FindDestroy();
             if (!PatchSupport.MethodFits(destroy, typeof(void), false, true)
                 || !typeof(GameItemElement).IsAssignableFrom(destroy.DeclaringType))
-                throw new InvalidOperationException("Unexpected item destruction shape.");
+                throw ReportNotes.Mismatch("Unexpected item destruction shape.");
             PatchCompactor(harmony, patches, destroy,
                 AccessTools.Method(typeof(PackedMaterials), nameof(DestroyPrefix)));
             MethodInfo save = FindSave();
             if (!PatchSupport.MethodFits(save, typeof(void), false, true))
-                throw new InvalidOperationException("Unexpected store save shape.");
+                throw ReportNotes.Mismatch("Unexpected store save shape.");
             PatchCompactor(harmony, patches, save, AccessTools.Method(typeof(PackedMaterials), nameof(BeforeSave)));
             MethodInfo change = AccessTools.Method(typeof(PackedMaterials), nameof(ChangePrefix));
             MethodInfo merge = AccessTools.Method(typeof(PackedMaterials), nameof(MergePrefix));
@@ -177,7 +177,7 @@ namespace Stacking
         {
             MethodInfo[] methods = FindToolMethods();
             if (methods?.Length != 4 || !ToolKindsFit(type, methods[0], methods[1], methods[2], methods[3]))
-                throw new InvalidOperationException("Unexpected material compactor tool kind or grid shape.");
+                throw ReportNotes.Mismatch("Unexpected material compactor tool kind or grid shape.");
             KindForLoose = (Func<GameItem, string, object>)methods[0]
                 .CreateDelegate(typeof(Func<GameItem, string, object>));
             KindForPack = (Func<GameItem, GameItem, object>)methods[1]

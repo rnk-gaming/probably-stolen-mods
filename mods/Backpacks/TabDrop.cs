@@ -65,7 +65,7 @@ namespace Backpacks
             try
             {
                 if (!Shape())
-                    throw new InvalidOperationException(
+                    throw ReportNotes.Mismatch(
                         "game API shape differs; compartment tab drop search is disabled");
                 PrepareSingle();
                 return true;
@@ -83,7 +83,7 @@ namespace Backpacks
             {
                 SingleReady = SingleMetadata();
                 if (!SingleReady)
-                    throw new InvalidOperationException(
+                    throw ReportNotes.Mismatch(
                         "game API shape differs; single-item tab drop search is disabled");
             }
             catch (Exception error)

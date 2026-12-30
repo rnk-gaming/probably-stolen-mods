@@ -75,7 +75,7 @@ namespace Stacking
                 FieldInfo[] fields = FindFields();
                 if (!Fits(type, take, settle, bulkField, fields))
                 {
-                    Bridge.Report("nested use shape", "Station Economy's stack snapshots are laid out differently; "
+                    Bridge.Reject("nested use shape", "Station Economy's stack snapshots are laid out differently; "
                         + "the nested-use guard was not patched.");
                     return;
                 }

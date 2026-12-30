@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using LocalMods;
 using UnityEngine;
 
-[assembly: AssemblyVersion("2.4.8.0")]
+[assembly: AssemblyVersion("2.4.9.0")]
 
 namespace ScavengingPool
 {
@@ -31,6 +31,7 @@ namespace ScavengingPool
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, records: Pool.SavedRecords);
             TextTable.Start(manifest.ID, Pool.Fault);
             // Mods it does not go together with: add one list line and two rows in en.csv.
             Incompatible.Register(manifest.ID, "[Scavenging Pool]", new IncompatibleMod[]

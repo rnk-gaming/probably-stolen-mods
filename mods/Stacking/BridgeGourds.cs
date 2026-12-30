@@ -29,7 +29,7 @@ namespace Stacking
                 if (!sellerInstalled || !GourdMethodFits(liquor, economy, "IsLiquor", typeof(bool))
                     || !GourdMethodFits(revalidate, economy, "Revalidate", typeof(void)))
                 {
-                    Report("gourd shape", "Station Economy's liquor rule, item comparison or copy routine is "
+                    Reject("gourd shape", "Station Economy's liquor rule, item comparison or copy routine is "
                         + "laid out differently. Wine Gourds stay apart.");
                     return;
                 }

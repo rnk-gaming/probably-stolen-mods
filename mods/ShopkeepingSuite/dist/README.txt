@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.14.1
+Off the Books: Shopkeeping Suite 0.14.2
 RnK Gaming
 
 WHAT IT DOES

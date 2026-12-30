@@ -7,7 +7,7 @@ Fill several Wine Bottles from one recipe and start their fermentation, at night
 | | |
 |---|---|
 | Mod id | `rnk.auto-bottler` |
-| Version | 0.1.2 |
+| Version | 0.1.3 |
 | Needs | Nothing. Printing Wine Bottles needs Off the Books: Machine Upgrades. |
 
 ## What you get
@@ -42,4 +42,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/74). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

@@ -93,13 +93,13 @@ namespace FaucetUpgrades
                     throw;
                 }
                 if (!FaucetShapes.Fits())
-                    throw new InvalidOperationException("Game shape differs; no faucet patches installed. "
+                    throw LocalMods.ReportNotes.Mismatch("Game shape differs; no faucet patches installed. "
                         + "Durability mending has its own shape check.");
                 Active = true;
                 LocalMods.Material.Enable();
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.4.2: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.4.3: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });

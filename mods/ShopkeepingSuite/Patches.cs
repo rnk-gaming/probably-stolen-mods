@@ -14,6 +14,7 @@ namespace ShopkeepingSuite
         internal const BindingFlags DragFlags = BindingFlags.Instance | BindingFlags.NonPublic;
         internal const string Owner = "mod.rnk.shopkeeping-suite";
         internal static readonly List<string> Unavailable = new List<string>();
+        internal static readonly List<string> LogReasons = new List<string>();
         internal static Func<Target, MethodInfo> Lookup = target => target.Method;
         internal static Func<string, MemberInfo, MemberInfo> HandsMember = (name, member) => member;
         internal static Func<FieldInfo> ReputationListField = () => typeof(PlayerStore).GetField("storeReputations",
@@ -87,12 +88,15 @@ namespace ShopkeepingSuite
         internal static string MissingField(FieldInfo field, Type expected, bool isStatic) => field == null
             ? "field missing" : !MemberShape.Field(field, expected) ? "field type" : field.IsStatic != isStatic
             ? "field static/instance" : null;
-        private static void Reject(string feature, string difference)
+        private static string FaultReason(string target, Exception error) => target + ": " + error.GetType().Name;
+
+        private static void Reject(string feature, string difference, string notesReason = null)
         {
             if (difference == null || Settings.Disabled.Contains(feature))
                 return;
             Settings.Disabled.Add(feature);
-            Unavailable.Add(feature + ": " + difference);
+            LogReasons.Add(feature + ": " + difference);
+            Unavailable.Add(feature + ": " + (notesReason ?? difference));
             try
             {
                 SuiteMod.Log("[Shopkeeping Suite] " + feature + " unavailable: " + difference);
@@ -127,13 +131,13 @@ namespace ShopkeepingSuite
                 P(feature, name, property, expected, true);
         }
 
-        private static void CheckSearch(Target target, string difference)
+        private static void CheckSearch(Target target, string difference, string notesReason = null)
         {
             if (difference == null)
                 return;
             InspectionSearch.Available = false;
             if (target.Name == "GraphUtils.FindChildrenType")
-                Reject("mark_wanted_inside", difference);
+                Reject("mark_wanted_inside", difference, notesReason);
             // This optional extension must leave the old own-tags aid available.
             SuiteMod.Fault("inspection traversal unavailable; using the item's own tags only",
                 new InvalidOperationException(difference));
@@ -147,6 +151,7 @@ namespace ShopkeepingSuite
             WantedInside.Reset();
             Settings.Disabled.Clear();
             Unavailable.Clear();
+            LogReasons.Clear();
             VerifyFields();
             FillShapes.Enable();
             try
@@ -155,7 +160,7 @@ namespace ShopkeepingSuite
             }
             catch (Exception error)
             {
-                Reject("mark_same_kind", error.Message);
+                Reject("mark_same_kind", error.Message, FaultReason("Marks.BindDrag", error));
             }
 
             List<Target> targets = Targets();
@@ -170,10 +175,11 @@ namespace ShopkeepingSuite
                 }
                 catch (Exception error)
                 {
+                    string reason = FaultReason(target.Name, error);
                     if (target.SearchTraversal)
-                        CheckSearch(target, target.Name + ": " + error.Message);
+                        CheckSearch(target, target.Name + ": " + error.Message, reason);
                     else
-                        Reject(target.Feature, target.Name + ": " + error.Message);
+                        Reject(target.Feature, target.Name + ": " + error.Message, reason);
                 }
             }
 
@@ -183,7 +189,7 @@ namespace ShopkeepingSuite
             }
             catch (Exception error)
             {
-                Reject("service_names", error.Message);
+                Reject("service_names", error.Message, FaultReason("SuiteWindow.BindServiceNames", error));
             }
 
             foreach (Target target in targets)
@@ -196,7 +202,8 @@ namespace ShopkeepingSuite
                 }
                 catch (Exception error)
                 {
-                    Reject(target.Feature, target.Name + " patch failed: " + error.Message);
+                    Reject(target.Feature, target.Name + " patch failed: " + error.Message,
+                        FaultReason(target.Name, error));
                 }
             }
         }

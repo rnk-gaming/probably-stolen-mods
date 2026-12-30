@@ -18,7 +18,7 @@ namespace FaucetUpgrades
         {
             Active = Fits();
             if (!Active)
-                FaucetMod.Fault("starting durability mending", new InvalidOperationException(
+                FaucetMod.Fault("starting durability mending", LocalMods.ReportNotes.Mismatch(
                     "Durability shape differs; no mending patches installed."));
         }
 

@@ -23,7 +23,7 @@ namespace MachineUpgrades
             {
                 if (Matches(owner, find(), name))
                     return true;
-                throw new InvalidOperationException(name + " upgrades disabled: the game's factory changed.");
+                throw ReportNotes.Mismatch(name + " upgrades disabled: the game's factory changed.");
             }
             catch (Exception error) { Storage.Fault(id + " factory shape", error); }
             return false;

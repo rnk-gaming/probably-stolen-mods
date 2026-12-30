@@ -26,7 +26,7 @@ namespace Stacking
         {
             if (!TryFindGame(out var target, out var field))
             {
-                Bridge.Report("cartel pickup shape",
+                Bridge.Reject("cartel pickup shape",
                     "the weekly cartel pickup has an unexpected shape; its stack count was not patched.");
                 return;
             }

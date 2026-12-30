@@ -282,7 +282,7 @@ namespace LocalMods
                 && tick.ReturnType == typeof(void);
             private static MethodInfo TargetMethod() => tick;
 
-            private static bool Prepare() => Available;
+            private static bool Prepare() => ReportNotes.Fits(Available, "AutosaveHelper.Tick has changed.");
 
             private static void Prefix()
             {

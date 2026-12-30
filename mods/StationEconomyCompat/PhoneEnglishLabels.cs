@@ -110,11 +110,15 @@ namespace StationEconomyCompat
             return instructions;
         }
 
+        private static string Difference(string name) =>
+            "The phone method " + name + " or its label calls have changed shape. Its label patch is off.";
+
+        internal static IEnumerable<string> Refused() => refused.Select(Difference);
+
         private static void SayShape(string name)
         {
             if (refused.Add(name))
-                Bridge.Log("[Station Economy Compat] The phone method " + name
-                    + " or its label calls have changed shape. Its label patch is off.");
+                Bridge.Log("[Station Economy Compat] " + Difference(name));
         }
 
         internal static void Disable() => attempted = false;

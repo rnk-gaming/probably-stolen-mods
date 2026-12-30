@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using LocalMods;
 
-[assembly: AssemblyVersion("0.4.7.0")]
-[assembly: AssemblyFileVersion("0.4.7.0")]
+[assembly: AssemblyVersion("0.4.8.0")]
+[assembly: AssemblyFileVersion("0.4.8.0")]
 
 namespace Perks
 {
@@ -18,6 +19,8 @@ namespace Perks
 
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, () => Runtime.Unavailable.Select(p => p.Key + ": " + p.Value),
+                add => ReportNotes.Records(Id, add, "advert_day", "luxury_day", "trade", "aug"));
             TextTable.Start(manifest.ID, Runtime.Fault);
             // Mods it does not go together with: add one list line and two rows in en.csv.
             Incompatible.Register(manifest.ID, "[Perks]", new IncompatibleMod[]

@@ -13,10 +13,11 @@ namespace Perks
             Runtime.Unavailable.Clear();
             foreach (Definition entry in Catalogue.All)
             {
-                string difference = Check(entry.Slug);
+                Exception error = Check(entry.Slug);
+                string difference = error?.Message;
                 if (difference == null)
                     continue;
-                Runtime.Unavailable[entry.Slug] = difference;
+                Runtime.Unavailable[entry.Slug] = error is ShapeDifference ? difference : error.GetType().Name;
                 Runtime.Report("shape:" + entry.Slug,
                     entry.Slug + " is not working with this game version: " + difference);
             }

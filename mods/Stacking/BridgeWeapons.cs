@@ -23,7 +23,7 @@ namespace Stacking
                 equip = AccessTools.Method("StationEconomy.Arms:Equip");
                 if (!EquipFits(arms, economy, equip))
                 {
-                    Report("weapon equip", "Station Economy's Arms.Equip has changed. Weapons with slots stay apart.");
+                    Reject("weapon equip", "Station Economy's Arms.Equip has changed. Weapons with slots stay apart.");
                     return;
                 }
                 harmony = new Harmony(HarmonyId);
@@ -61,13 +61,13 @@ namespace Stacking
                     return; // The slot installer has already reported the change.
                 if (MissingWeaponGuard() is string missing)
                 {
-                    Report("weapon guards", missing + ". Weapons with slots stay apart beside Station Economy.");
+                    Reject("weapon guards", missing + ". Weapons with slots stay apart beside Station Economy.");
                     return;
                 }
                 inside = AccessTools.Method("StationEconomy.Stacking:HasInside");
                 if (!InsideFits(stacking, inside))
                 {
-                    Report("weapon inventory", "Station Economy's HasInside changed. Weapons with slots stay apart.");
+                    Reject("weapon inventory", "Station Economy's HasInside changed. Weapons with slots stay apart.");
                     return;
                 }
                 postfix = AccessTools.Method(typeof(Bridge), nameof(InsidePostfix));
@@ -131,6 +131,7 @@ namespace Stacking
             {
                 // Separate has undone the placements. Armory.EquipPack has already removed the stored pack
                 // and only puts it back on a refusal. Letting the callback error escape would lose the pack.
+                LocalMods.FaultGuard.Count("placing the rest before squad equipment", error);
                 try
                 {
                     Log?.Invoke("[Stacking] a fault in placing the rest before squad equipment. "

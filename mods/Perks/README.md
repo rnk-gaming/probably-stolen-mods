@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Mod id | `rnk.perks` |
-| Version | 0.4.7 |
+| Version | 0.4.8 |
 | Needs | Nothing. |
 
 ## What you get
@@ -68,4 +68,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Write in the mod's [discussion thread](https://github.com/rnk-gaming/probably-stolen-mods/discussions/63). That is where I keep track of things.
+Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

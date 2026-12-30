@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LocalMods;
 using UnityEngine;
 
@@ -8,9 +9,15 @@ namespace ShopkeepingSuite
     public sealed class SuiteMod : IMod
     {
         internal const string Id = "rnk.shopkeeping-suite";
-        internal const string Version = "0.14.1";
+        internal const string Version = "0.14.2";
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest, () => Shapes.Unavailable.Select(reason =>
+                reason.Replace("static/instance", "static or instance")
+                    .Replace("public getter/static/indexer", "public getter, static or indexer")
+                    .Replace("type/public getter/static", "type, public getter or static")
+                    .Replace("type/getter/static", "type, getter or static")),
+                add => ReportNotes.Records(Id, add, "ledger_v1", Ledger.StandingKey, "search_preview_v1"));
             try
             {
                 TextTable.Start(manifest.ID, Fault);
@@ -54,7 +61,7 @@ namespace ShopkeepingSuite
                     ? "on" : "off"));
                 Log("[Shopkeeping Suite] loaded " + Version + ": " + string.Join(", ", status) + "; price_margin="
                     + Settings.PriceMargin() + "; price_margin_strong=" + Settings.PriceMarginStrong()
-                    + "; unavailable targets: " + string.Join(", ", Shapes.Unavailable));
+                    + "; unavailable targets: " + string.Join(", ", Shapes.LogReasons));
             }
             catch (Exception error)
             {

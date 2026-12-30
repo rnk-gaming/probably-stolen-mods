@@ -31,7 +31,7 @@ namespace StorageUpgrades
             Storage.Guard("bay trade patches", () =>
             {
                 if (!Fits())
-                    throw new InvalidOperationException("the bay trade has a different shape; no trade patch applied");
+                    throw ReportNotes.Mismatch("the bay trade has a different shape; no trade patch applied");
                 PatchChecked();
             });
         }

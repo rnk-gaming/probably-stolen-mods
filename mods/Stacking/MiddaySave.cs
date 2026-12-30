@@ -27,7 +27,7 @@ namespace Stacking
                 if (!PatchSupport.MethodFits(tick, typeof(void), true, true)
                     || !PatchSupport.MethodFits(set, typeof(void), true, true, typeof(string), typeof(string))
                     || !PatchSupport.MethodFits(clear, typeof(bool), true, true, typeof(string)))
-                    throw new InvalidOperationException("Unexpected autosave shape.");
+                    throw ReportNotes.Mismatch("Unexpected autosave shape.");
                 var setSaveBlock = (Action<string, string>)set.CreateDelegate(typeof(Action<string, string>));
                 var clearSaveBlock = (Func<string, bool>)clear.CreateDelegate(typeof(Func<string, bool>));
                 new Harmony(Bridge.HarmonyId).Patch(tick, prefix: new HarmonyMethod(typeof(MiddaySave), nameof(Tick)));

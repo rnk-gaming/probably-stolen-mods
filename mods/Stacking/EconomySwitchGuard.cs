@@ -51,7 +51,7 @@ namespace Stacking
                 if (!Fits(type, property))
                 {
                     gaveUp = true;
-                    Bridge.Report("economy switch shape", "Station Economy's stacking switch is laid out differently; "
+                    Bridge.Reject("economy switch shape", "Station Economy's stacking switch is laid out differently; "
                         + "its switch was not patched.");
                     return;
                 }
@@ -82,7 +82,7 @@ namespace Stacking
                 PropertyInfo property = FindItemOps();
                 if (!ItemOpsFits(type, property))
                 {
-                    Bridge.Report("economy item operations shape", "Station Economy's item operations switch "
+                    Bridge.Reject("economy item operations shape", "Station Economy's item operations switch "
                         + "was not found or is laid out differently; assuming item operations is on.");
                     return;
                 }

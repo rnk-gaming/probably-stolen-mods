@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.24.0
+Off the Books: Stacking 1.24.1
 RnK Gaming
 
 WHAT IT DOES

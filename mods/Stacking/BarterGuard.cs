@@ -56,9 +56,22 @@ namespace Stacking
             reported.Clear();
         }
 
-        private static void Report(bool exchange, string key, string message) =>
-            PatchSupport.Report(reported, (exchange ? "exchange:" : "offer:") + key, message, Bridge.Log,
-                exchange ? "[Stacking] exchange barter: " : "[Stacking] counter barter: ");
+        private static string Prefix(bool exchange) =>
+            exchange ? "[Stacking] exchange barter: " : "[Stacking] counter barter: ";
+
+        private static void Reject(bool exchange, string key, string message, Exception error = null)
+        {
+            LocalMods.ReportNotes.Refused(Prefix(exchange) + message);
+            Report(exchange, key, message, error);
+        }
+
+        private static void Report(bool exchange, string key, string message, Exception error = null)
+        {
+            string kind = (exchange ? "exchange:" : "offer:") + key;
+            if (error != null)
+                LocalMods.FaultGuard.Count(kind, error);
+            PatchSupport.Report(reported, kind, message, Bridge.Log, Prefix(exchange));
+        }
 
         private sealed class Snapshot
         {
@@ -131,7 +144,7 @@ namespace Stacking
             catch (Exception error)
             {
                 Report(exchange, "count", "counting failed; original answer retained; 0 units taken. "
-                    + error.GetType().Name);
+                    + error.GetType().Name, error);
             }
         }
 

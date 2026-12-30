@@ -22,7 +22,7 @@ namespace MachineUpgrades
                     true, typeof(int), typeof(GameItem)) && !method.IsGenericMethod
                     && !method.DeclaringType.IsGenericType;
                 if (!Available)
-                    Storage.Fault("ageing days shape", new InvalidOperationException(
+                    Storage.Fault("ageing days shape", ReportNotes.Mismatch(
                         "AgeWell upgrades disabled: the game's ageing routine changed."));
             }
             catch (Exception error) { Storage.Fault("ageing days shape", error); }

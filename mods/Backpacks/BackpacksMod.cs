@@ -5,10 +5,11 @@ namespace Backpacks
 {
     public class BackpacksMod : IMod
     {
-        internal const string Version = "1.11.1";
+        internal const string Version = "1.11.2";
         internal static bool Running;
         public void Init(ModManifest manifest)
         {
+            ReportNotes.Register(manifest);
             Storage.Prefix = "[Backpacks]";
             TextTable.Start(manifest.ID, TextFault);
             // Mods it does not go together with: add one list line and two rows in en.csv.

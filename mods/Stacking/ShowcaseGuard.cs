@@ -62,7 +62,7 @@ namespace Stacking
                 if (!Fits(total, typeof(int), true, typeof(string)) || !ReadersFit())
                 {
                     gaveUp = true;
-                    Bridge.Report("showcase shape",
+                    Bridge.Reject("showcase shape",
                         "the showcase has an unexpected shape; its buyer values were not patched.");
                     return;
                 }
@@ -71,12 +71,12 @@ namespace Stacking
                 try
                 {
                     if (!Fits(FindWater(), typeof(string), true))
-                        Bridge.Report("showcase water shape", "the showcase water routine has an unexpected shape; "
+                        Bridge.Reject("showcase water shape", "the showcase water routine has an unexpected shape; "
                             + "it is not patched and buyer-tier values are unaffected.");
                 }
                 catch (Exception)
                 {
-                    Bridge.Report("showcase water shape", "the showcase water routine could not be checked; "
+                    Bridge.Reject("showcase water shape", "the showcase water routine could not be checked; "
                         + "it is not patched and buyer-tier values are unaffected.");
                 }
                 harmony = new Harmony(Bridge.HarmonyId);
@@ -187,7 +187,7 @@ namespace Stacking
                 if (!ShowcaseGuard.Fits(target, typeof(int), true, typeof(string)) || !ReadersFit())
                 {
                     gaveUp = true;
-                    Bridge.Report("showcase count shape",
+                    Bridge.Reject("showcase count shape",
                         "the showcase item count has an unexpected shape; its stack counts were not patched.");
                     return;
                 }

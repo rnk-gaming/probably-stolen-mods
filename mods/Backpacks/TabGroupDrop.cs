@@ -37,7 +37,7 @@ namespace Backpacks
                 Api ??= TabDragShape.GroupApi();
                 if (TabDragShape.GroupFits(Api) && TabDragShape.TransferFits() && TabHover.GameSharedShape())
                     return true;
-                throw new InvalidOperationException("game API shape differs; group tab drops are disabled");
+                throw ReportNotes.Mismatch("game API shape differs; group tab drops are disabled");
             }
             catch (Exception error)
             {

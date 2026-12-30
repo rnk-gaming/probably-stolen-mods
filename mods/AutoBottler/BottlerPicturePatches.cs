@@ -19,7 +19,7 @@ namespace AutoBottler
             var changed = AccessTools.DeclaredMethod(typeof(GameItem), nameof(GameItem.ValidateShapeState),
                 Type.EmptyTypes);
             if (!Fits(redraw) || !Fits(changed))
-                throw new InvalidOperationException("The Auto Bottler redraw or item validation hook differs.");
+                throw ReportNotes.Mismatch("The Auto Bottler redraw or item validation hook differs.");
             return (redraw, changed);
         }
 

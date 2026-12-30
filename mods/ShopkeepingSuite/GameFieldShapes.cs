@@ -16,7 +16,7 @@ namespace ShopkeepingSuite
             }
             catch (Exception error)
             {
-                Reject("hands_home", error.Message);
+                Reject("hands_home", error.Message, FaultReason("HandsShapes.MissingAll", error));
             }
 
             try
@@ -25,7 +25,7 @@ namespace ShopkeepingSuite
             }
             catch (Exception error)
             {
-                Reject("price_data", error.Message);
+                Reject("price_data", error.Message, FaultReason(nameof(MissingPrice), error));
             }
 
             Reject("service_names", MissingPublicTabletField(ServiceDisplayName, typeof(string)));
@@ -35,7 +35,7 @@ namespace ShopkeepingSuite
             }
             catch (Exception error)
             {
-                Reject("tablet_feed", error.Message);
+                Reject("tablet_feed", error.Message, FaultReason(nameof(MissingTablet), error));
             }
 
             VerifyReputationFields();

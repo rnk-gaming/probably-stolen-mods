@@ -61,7 +61,7 @@ namespace FaucetUpgrades
             {
                 if (check())
                     return true;
-                FaucetMod.Fault("checking " + feature + " shape", new InvalidOperationException(
+                FaucetMod.Fault("checking " + feature + " shape", ReportNotes.Mismatch(
                     "Game shape differs; only " + feature + " is disabled."));
             }
             catch (Exception error)

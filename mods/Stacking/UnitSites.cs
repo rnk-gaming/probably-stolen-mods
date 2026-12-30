@@ -95,21 +95,29 @@ namespace Stacking
                                 ? "removing the cartel pickup " + (hook == patch.Prefix ? "prefix" : "postfix")
                                 : "removing " + place, Bridge.Fault);
                 }
+                ReportNotes.Refused(place + ": " + (error.GetType() == typeof(InvalidOperationException)
+                    && error.Message == Changed
+                    ? Changed : "patch failed (" + error.GetType().Name + ")"));
                 if (cartel)
                     Bridge.Fault("connecting the weekly cartel pickup", error);
                 else
+                {
+                    FaultGuard.Count("units " + place, error);
                     Bridge.Report("units " + place, place + " could not be patched. Check the game version. "
                         + error.Message);
+                }
             }
             finally { connecting = null; }
         }
 
         private static HarmonyMethod Hook(string name) => new HarmonyMethod(typeof(UnitSites), name);
 
+        private const string Changed = "The game's method or its use of units has changed.";
+
         private static void Require(bool fits)
         {
             if (!fits)
-                throw new InvalidOperationException("The game's method or its use of units has changed.");
+                throw new InvalidOperationException(Changed);
         }
 
         // ReadMethodBody returns variable metadata. Harmony supplies local builders when patching.

@@ -41,7 +41,7 @@ namespace Stacking
                 if (!running)
                     Report("absent", "Station Economy is not running; waiting for the startup mode decision.");
                 else
-                    Report("no type", "Station Economy runs, but its stacking was not found; nothing was patched.");
+                    Reject("no type", "Station Economy runs, but its stacking was not found; nothing was patched.");
             }
             catch (Exception error)
             {
@@ -96,6 +96,7 @@ namespace Stacking
                 if (missing != null)
                 {
                     gaveUp = true;
+                    LocalMods.ReportNotes.Refused("Station Economy stacking: " + missing);
                     Report("mode", "Station Economy is laid out differently (" + missing
                         + "); nothing was patched. ItemStacks must be switched off.");
                     return;
