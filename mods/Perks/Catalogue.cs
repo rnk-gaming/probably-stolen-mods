@@ -78,7 +78,8 @@ namespace Perks
                 new[] { "rnk.perks.wealthy_visitors" }),
             new Definition("careless_digger", TextKeys.CarelessDiggerName, -1, N,
                 TextKeys.CarelessDiggerDescription, new[] { "careful_scavenger" }),
-            new Definition("aug_bounty", TextKeys.AugBountyName, -2, N, TextKeys.AugBountyDescription),
+            // An extra Aug pays for itself with its bounty, so the perk gives no points back.
+            new Definition("aug_bounty", TextKeys.AugBountyName, 0, Z, TextKeys.AugBountyDescription),
             new Definition("steep_overheads", TextKeys.SteepOverheadsName, -1, N, TextKeys.SteepOverheadsDescription),
             new Definition("lean_suppliers", TextKeys.LeanSuppliersName, -2, N, TextKeys.LeanSuppliersDescription),
             new Definition("skimmed_till", TextKeys.SkimmedTillName, -1, N, TextKeys.SkimmedTillDescription),

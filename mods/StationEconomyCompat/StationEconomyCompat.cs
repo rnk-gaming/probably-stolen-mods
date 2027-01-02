@@ -5,14 +5,14 @@ namespace StationEconomyCompat
 {
     public class StationEconomyCompatMod : IMod
     {
-        internal const string Version = "2.11.2";
+        internal const string Version = "2.11.3";
         internal static ConfigEntry<bool> Enabled, OverSides, FitText, English, Names, Furnace, Hoppers,
-            Previews, Initials, FundedFounding, BulkMaterials;
+            Previews, Initials, FundedFounding, BulkMaterials, ReportUntranslatedTexts;
         internal static ConfigEntry<int> FitShare;
 
         public void Init(ModManifest manifest)
         {
-            ReportNotes.Register(manifest, PhoneEnglishLabels.Refused);
+            ReportNotes.RegisterWithTexts(manifest);
             TextTable.Start(manifest.ID, Bridge.Fault);
             // Mods it does not go together with: add one list line and two rows in en.csv.
             Incompatible.Register(manifest.ID, "[Station Economy Compat]", new IncompatibleMod[]
@@ -54,11 +54,13 @@ namespace StationEconomyCompat
             BulkMaterials = Toggle(config, section, "bulk_stack_materials",
                 TextKeys.BulkMaterials, TextKeys.BulkMaterialsTip);
             BulkMaterials.OnChanged += BulkStackUse.SettingChanged;
+            ReportUntranslatedTexts = Toggle(config, section, "report_untranslated_texts",
+                TextKeys.ReportUntranslatedTexts, TextKeys.ReportUntranslatedTextsTip, defaultValue: false);
         }
 
         private static ConfigEntry<bool> Toggle(ModConfig config, string section,
-            string key, string label, string tip) =>
-            config.Define(key, true, section, TextTable.Later(label), TextTable.Later(tip));
+            string key, string label, string tip, bool defaultValue = true) =>
+            config.Define(key, defaultValue, section, TextTable.Later(label), TextTable.Later(tip));
 
         private static void NoteFault(string id, Exception error) =>
             UnityEngine.Debug.LogWarning("[Station Economy Compat] a fault in note " + id
@@ -77,6 +79,7 @@ namespace StationEconomyCompat
             BulkStackUse.Active = true;
             CompactedGoods.Active = true;
             FarmStoryGoods.Active = true;
+            ShippingBoxes.Active = true;
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;
             ModHook.OnGameLoadedLate -= CompactedCollectors.TryInstall;
@@ -103,6 +106,7 @@ namespace StationEconomyCompat
             FurnaceFeed.Disable();
             FurnaceHopper.Disable();
             FundedShopFounding.Disable();
+            ShippingBoxes.Disable();
             BulkStackUse.Disable();
             ModHook.OnModAssetsLoaded -= OnModAssetsLoaded;
             ModHook.OnGameLoadedEarly -= Bridge.InstallOrSayWhy;

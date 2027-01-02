@@ -12,6 +12,8 @@ namespace Stacking
             AccessTools.PropertyGetter(AccessTools.TypeByName("StationEconomy.Stacking"), "On");
         internal static Func<MethodInfo> FindHolder = () => AccessTools.Method("StationEconomy.Stacking:OkHolder");
         internal static Func<MethodInfo> FindOwn = () => AccessTools.Method("StationEconomy.Stacking:HasOwnRule");
+        internal static Func<MethodInfo> FindOtherStacker = () =>
+            AccessTools.Method("StationEconomy.StackValue:OtherStacker", Type.EmptyTypes);
         internal static Func<MethodInfo> FindSweep = () => AccessTools.Method("StationEconomy.Stacking:AutoMergeTick");
 
         internal static string Missing(MethodInfo on, MethodInfo holder, MethodInfo own, MethodInfo sweep)
@@ -105,6 +107,7 @@ namespace Stacking
                 OkHolder = (Func<GameInventory, bool>)Delegate.CreateDelegate(
                     typeof(Func<GameInventory, bool>), holder);
                 HasOwnRule = (Func<GameItem, bool>)Delegate.CreateDelegate(typeof(Func<GameItem, bool>), own);
+                BindOtherStacker(own.DeclaringType.Assembly.GetType("StationEconomy.StackValue"));
                 harmony = new Harmony(HarmonyId);
                 holderPostfix = AccessTools.Method(typeof(Bridge), nameof(HolderPostfix));
                 sweepPrefix = AccessTools.Method(typeof(Bridge), nameof(SweepPrefix));
@@ -131,6 +134,25 @@ namespace Stacking
                     Remove(harmony, sweep, sweepFinalizer);
                 }
                 Fault("connecting to Station Economy", error);
+            }
+        }
+
+        private static void BindOtherStacker(Type type)
+        {
+            OtherStacker = null;
+            try
+            {
+                MethodInfo method = type == null ? null : FindOtherStacker();
+                if (PatchSupport.MethodFits(method, typeof(bool), true, false) && !method.IsGenericMethod
+                    && method.DeclaringType == type && method.Name == "OtherStacker")
+                    OtherStacker = (Func<bool>)method.CreateDelegate(typeof(Func<bool>));
+                else
+                    Reject("other stacker", "Station Economy's OtherStacker check is unavailable. "
+                        + "Assuming no other stacking mod.");
+            }
+            catch (Exception error)
+            {
+                Fault("binding Station Economy's OtherStacker check", error, true, "Assuming no other stacking mod.");
             }
         }
 

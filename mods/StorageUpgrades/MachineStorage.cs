@@ -56,7 +56,7 @@ namespace StorageUpgrades
             return true;
         }
 
-        private static bool On(string id) => Storage.Switch("storage_enabled")
+        internal static bool On(string id) => Storage.Switch("storage_enabled")
             && Storage.Switch(CompactorStoragePatch.Tool(id) ? "compactor_storage_enabled" : "machine_storage_enabled");
 
         private static StorageSize Extras(GameItem item, int[][] basis, MachineSizes current)

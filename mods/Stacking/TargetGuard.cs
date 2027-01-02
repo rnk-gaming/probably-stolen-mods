@@ -142,6 +142,13 @@ namespace Stacking
             {
                 if (!__result || ReferenceEquals(looped, null) || !ReferenceEquals(__0, looped))
                     return;
+                // An intercepted destruction leaves the object alive until our finalizer.
+                // It cannot pay a second time, even with the check for gone objects off.
+                if (OneUnit.Spent(__0))
+                {
+                    __result = false;
+                    return;
+                }
                 if (!Installed || !Bridge.On() || !Bridge.Switch("stack_use_live_target") || !Gone(__0))
                     return;
                 __result = false;

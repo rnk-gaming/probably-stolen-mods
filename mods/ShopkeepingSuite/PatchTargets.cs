@@ -9,7 +9,7 @@ namespace ShopkeepingSuite
 {
     internal static partial class Shapes
     {
-        internal static List<Target> Targets() => new List<Target>
+        internal static List<Target> Targets() => new[]
         {
             M("certificate_first", "ShowcaseHelper.GetDisplayCasePrediction",
             AccessTools.Method(typeof(ShowcaseHelper), "GetDisplayCasePrediction", Type.EmptyTypes),
@@ -61,7 +61,26 @@ namespace ShopkeepingSuite
                 typeof(GameItem)),
             M("wanted_data", "PlayerStore.BuyItem", AccessTools.Method(typeof(PlayerStore), "BuyItem", new[] {
                 typeof(GameItem) }), typeof(void), false, typeof(ShopEventPatches).GetMethod("Sale", Any),
-                typeof(GameItem)),
+                typeof(GameItem))
+        }.Concat(LedgerTargets()).Concat(CashTargets()).ToList();
+
+        private static readonly MethodInfo beginPayment = typeof(DirectPayments).GetMethod("Begin", Any);
+        private static readonly MethodInfo endPayment = typeof(DirectPayments).GetMethod("End", Any);
+
+        private static IEnumerable<Target> LedgerTargets() => new[]
+        {
+            Payment("Dialogue.ExecuteEndAction", AccessTools.Method(typeof(Dialogue), "ExecuteEndAction",
+                Type.EmptyTypes), beginPayment, endPayment),
+            Payment("PlayerStore.BuyItem", AccessTools.Method(typeof(PlayerStore), "BuyItem",
+                new[] { typeof(GameItem) }), beginPayment, endPayment, typeof(GameItem)),
+            Payment("NegociationUIManager.OnWholesaleClick", AccessTools.Method(typeof(NegociationUIManager),
+                "OnWholesaleClick", Type.EmptyTypes), beginPayment, endPayment),
+            Payment("PlayerStore.PayMoney", AccessTools.Method(typeof(PlayerStore), "PayMoney",
+                new[] { typeof(int), typeof(bool) }), typeof(DirectPayments).GetMethod("Before", Any),
+                typeof(DirectPayments).GetMethod("After", Any), typeof(int), typeof(bool)),
+            Payment("PlayerStore.ModCash", AccessTools.Method(typeof(PlayerStore), "ModCash",
+                new[] { typeof(int), typeof(bool) }), typeof(ModCashPayments).GetMethod("Before", Any),
+                typeof(ModCashPayments).GetMethod("After", Any), typeof(int), typeof(bool)),
             M("event.OnItemSold", "RunStats.OnItemSold", AccessTools.Method(typeof(RunStats), "OnItemSold", new[] {
                 typeof(GameItem), typeof(int), typeof(int), typeof(StoreClient) }), typeof(void), true,
                 typeof(ShopEventPatches).GetMethod("Money", Any), typeof(GameItem), typeof(int), typeof(int),
@@ -92,16 +111,19 @@ namespace ShopkeepingSuite
                 typeof(ShopEventPatches).GetMethod("Money", Any), typeof(bool), typeof(int)),
             M("event.OnBurglary", "RunStats.OnBurglary", AccessTools.Method(typeof(RunStats), "OnBurglary", new[] {
                 typeof(int) }), typeof(void), true, typeof(ShopEventPatches).GetMethod("Money", Any), typeof(int)),
-            M("event.OnVendingSale", "RunStats.OnVendingSale", AccessTools.Method(typeof(RunStats), "OnVendingSale",
-                new[] { typeof(int) }), typeof(void), true, typeof(ShopEventPatches).GetMethod("Money", Any),
-                typeof(int)),
-            M("event.OnFountainSale", "RunStats.OnFountainSale", AccessTools.Method(typeof(RunStats),
-                "OnFountainSale", new[] { typeof(int) }), typeof(void), true,
-                typeof(ShopEventPatches).GetMethod("Money", Any), typeof(int)),
             M("event.OnWildUpgradeBought", "RunStats.OnWildUpgradeBought", AccessTools.Method(typeof(RunStats),
                 "OnWildUpgradeBought", new[] { typeof(int) }), typeof(void), true,
                 typeof(ShopEventPatches).GetMethod("Money", Any), typeof(int))
         };
+        private static Target Payment(string name, MethodInfo method, MethodInfo prefix, MethodInfo finalizer,
+            params Type[] args)
+        {
+            var target = M("direct_payments", name, method, typeof(void), false, prefix, args);
+            target.Prefix = true;
+            target.Finalizer = finalizer;
+            return target;
+        }
+
         internal static List<Target> Helpers() => ChipHelpers().Concat(OtherHelpers()).ToList();
 
         private static IEnumerable<Target> ChipHelpers() => new[]
@@ -142,6 +164,9 @@ namespace ShopkeepingSuite
                 Type.EmptyTypes), typeof(int), true, null),
             M("service_names", "StoreService.FindServiceByID", ServiceFind, typeof(StoreService), true, null,
                 typeof(string)),
+            M("service_names", "LocHelper.GetLocalizedUI", AccessTools.Method(typeof(LocHelper), "GetLocalizedUI",
+                new[] { typeof(string), typeof(object[]) }), typeof(string), true, null,
+                typeof(string), typeof(object[])),
             M("reputation_feed", "StoreReputation.GetReputationExact", AccessTools.Method(typeof(StoreReputation),
                 "GetReputationExact", Type.EmptyTypes), typeof(double), false, null),
             M("reputation_feed", "StoreReputation.GetFactionNameByID", AccessTools.Method(typeof(StoreReputation),

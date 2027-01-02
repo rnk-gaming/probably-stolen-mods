@@ -9,7 +9,7 @@ namespace ShopkeepingSuite
 {
     internal sealed class PriceMarket
     {
-        internal static Func<bool> Running = () => ModHelper.IsModRunning("suoer.stationeconomy");
+        internal static Func<bool> Running = () => SuiteMod.IsRunning("suoer.stationeconomy");
         internal static Func<Type> Resolve = () => AccessTools.TypeByName("StationEconomy.Market");
         internal static Func<MethodInfo> Method = ()
             => AccessTools.Method(AccessTools.TypeByName("StationEconomy.Market"), "ValueFactor", new[] {

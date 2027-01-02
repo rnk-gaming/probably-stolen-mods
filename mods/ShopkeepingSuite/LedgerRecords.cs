@@ -8,10 +8,13 @@ namespace ShopkeepingSuite
 {
     internal static partial class LedgerRules
     {
-        internal static string Serialise(LedgerState state) => "v1|"
-        + state.Day.ToString(CultureInfo.InvariantCulture) + "|"
-            + state.Days.ToString(CultureInfo.InvariantCulture) + "|" + Pack(state.Today) + "|" + Pack(state.Run)
-            + "|" + Pack(state.Yesterday) + "|" + state.YesterdayDay.ToString(CultureInfo.InvariantCulture);
+        internal static string Serialise(LedgerState state) => Format(state, false);
+        internal static string Full(LedgerState state) => Format(state, true);
+        private static string Format(LedgerState state, bool wide) => "v1|"
+            + state.Day.ToString(CultureInfo.InvariantCulture) + "|"
+            + state.Days.ToString(CultureInfo.InvariantCulture) + "|" + Pack(state.Today, wide) + "|"
+            + Pack(state.Run, wide) + "|" + Pack(state.Yesterday, wide) + "|"
+            + state.YesterdayDay.ToString(CultureInfo.InvariantCulture);
         internal static string SerialiseStanding(LedgerState state) => state.StandingDay < 0 ? "" : "v1|"
             + state.StandingDay.ToString(CultureInfo.InvariantCulture) + "|" + PackStanding(state.Standing);
         internal static void ParseStanding(LedgerState state, string text)
@@ -76,9 +79,15 @@ namespace ShopkeepingSuite
             return result;
         }
 
-        private static string Pack(Totals totals) => string.Join(",", totals.Sums.OrderBy(p => p.Key,
-            StringComparer.Ordinal).Select(p => p.Key + ":" + p.Value.ToString(CultureInfo.InvariantCulture)));
-        private static Totals Unpack(string text)
+        // An older Suite discards the whole record if any entry exceeds an int.
+        private static long StoredAmount(string key, long value) =>
+            key is StationIncome or StationPayments or PermitGoods or AppraisalFees or StorePurchase
+                ? value : Cap(value);
+
+        private static string Pack(Totals totals, bool wide) => string.Join(",", totals.Sums.OrderBy(p => p.Key,
+            StringComparer.Ordinal).Select(p => p.Key + ":" + (wide ? p.Value : StoredAmount(p.Key, p.Value))
+                .ToString(CultureInfo.InvariantCulture)));
+        private static Totals Unpack(string text, bool wide)
         {
             var result = new Totals();
             if (text.Length == 0)
@@ -92,8 +101,9 @@ namespace ShopkeepingSuite
                 if (!Keys.Contains(key) && (!key.StartsWith("service_", StringComparison.Ordinal)
                     || ServiceName(key).Length > 96))
                     throw new FormatException();
-                if (!int.TryParse(line.Substring(at + 1), NumberStyles.AllowLeadingSign,
-                    CultureInfo.InvariantCulture, out int value) || value < 0 && key != "margin")
+                if (!long.TryParse(line.Substring(at + 1), NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture, out long value) || value < 0 && key != "margin"
+                    || !wide && value != StoredAmount(key, value))
                     throw new FormatException();
                 result.Sums.Add(key, value);
                 if (result.Sums.Count > MaxEntries || result.Sums.Keys.Count(k => k.StartsWith("service_",
@@ -104,7 +114,8 @@ namespace ShopkeepingSuite
             return result;
         }
 
-        internal static LedgerState Parse(string text)
+        internal static LedgerState Parse(string text) => ReadRecord(text, false);
+        internal static LedgerState ReadRecord(string text, bool wide)
         {
             try
             {
@@ -124,9 +135,9 @@ namespace ShopkeepingSuite
                     Day = day,
                     YesterdayDay = yesterdayDay,
                     Days = days,
-                    Today = Unpack(p[3]),
-                    Run = Unpack(p[4]),
-                    Yesterday = Unpack(p[5])
+                    Today = Unpack(p[3], wide),
+                    Run = Unpack(p[4], wide),
+                    Yesterday = Unpack(p[5], wide)
                 };
                 return state;
             }

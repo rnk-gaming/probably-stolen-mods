@@ -24,6 +24,7 @@ namespace Stacking
         internal static bool Installed;
         private static bool gaveUp;
         private static WeakReference<GameItem> pending;
+        [ThreadStatic] internal static Use Activating;
         [ThreadStatic] private static Confirmation confirming;
 
         internal sealed class Confirmation
@@ -34,7 +35,7 @@ namespace Stacking
 
         internal static void TryInstall()
         {
-            if (!Runtime.Own || Installed || gaveUp)
+            if (!OneUnit.Active || Installed || gaveUp)
                 return;
             Harmony harmony = null;
             var applied = new List<(MethodInfo Target, MethodInfo Patch)>();
@@ -85,6 +86,7 @@ namespace Stacking
         {
             Installed = gaveUp = false;
             pending = null;
+            Activating = null;
             confirming = null;
         }
 
@@ -99,11 +101,10 @@ namespace Stacking
             pending = null;
             try
             {
-                if (!Installed || !Runtime.Own || !ReferenceEquals(__instance, ReadInstance()))
+                if (!Installed || !ReferenceEquals(__instance, ReadInstance()))
                     return;
-                Use use = OneUnit.Current;
-                if (use != null && use.OnActivation && use.Home != null && !use.Consumed
-                    && !RestGuard.Gone(use.Stack))
+                Use use = Activating;
+                if (use?.Home != null && !use.Consumed && !RestGuard.Gone(use.Stack))
                     pending = new WeakReference<GameItem>(use.Stack);
             }
             catch (Exception error) { EngineRules.Fault("remembering a stack's confirmation dialog", error); }
@@ -119,7 +120,8 @@ namespace Stacking
             pending = null;
             try
             {
-                if (Installed && Runtime.Own && ReferenceEquals(__instance, ReadInstance()) && waiting != null
+                if (Installed && waiting != null && OneUnit.Active
+                    && ReferenceEquals(__instance, ReadInstance())
                     && waiting.TryGetTarget(out GameItem item) && !RestGuard.Gone(item))
                     confirming = new Confirmation { Item = waiting };
             }
@@ -139,8 +141,10 @@ namespace Stacking
                 return true;
             if (!EngineRules.IsStack(item))
                 return false;
+            int before = item.unitCount;
             item.unitCount--;
             current.Taken = true;
+            PaidPrice.KeepShare(item, before);
             try
             { Runtime.Redraw(item); }
             catch (Exception error) { EngineRules.Fault("redrawing a stack after confirmation", error); }

@@ -6,7 +6,8 @@ namespace MachineUpgrades
 {
     internal enum Effect
     {
-        Storage, Efficiency, Quality, Performance, Batches, Output, ReinforcedBars, Charging, Cycles, Capacity
+        Storage, Efficiency, Quality, Performance, Batches, Output, ReinforcedBars, Charging, Cycles, Capacity,
+        FilterWear
     }
 
     internal sealed class TrackTier
@@ -111,6 +112,7 @@ namespace MachineUpgrades
         internal const string Recharger = "recharger";
         internal const string PowerBloc = "powerblock";
         internal const string AgeWell = "wine_rack";
+        internal const string Ras = "ras";
         // Matched by identifier only, with no reference to the other mod's assembly.
         internal const string IntegratedFarm = "agri_integrated_farm";
 
@@ -162,6 +164,14 @@ namespace MachineUpgrades
             },
             {
                 AgeWell, new[] { new Track(Effect.Cycles, AgeWell, "item_age_well_name", 3, 1) }
+            },
+            {
+                Ras, new[]
+                {
+                    new Track(Effect.FilterWear, fullChargeValue: false,
+                        new TrackTier(WaterPurifier, "item_water_purifier_name", 4, 25),
+                        new TrackTier(Ras, "item_ras_name", 1, 25)),
+                }
             },
             { AutoButcher, new[] { new Track(Effect.Storage, Ingot, IngotName, 2) } },
             { FeedDispenser, new[] { new Track(Effect.Storage, Ingot, IngotName, 8) } },

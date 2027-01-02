@@ -70,6 +70,7 @@ namespace StationEconomyCompat
         {
             CompactedGoods.TryInstall();
             FarmStoryGoods.TryInstall();
+            ShippingBoxes.TryInstall();
             FurnaceFeed.TryInstall();
             FurnaceHopper.TryInstall();
             FundedShopFounding.TryInstall();

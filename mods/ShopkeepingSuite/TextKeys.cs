@@ -138,6 +138,12 @@ namespace ShopkeepingSuite
         internal const string Rent = "rent";
         internal const string Mortgage = "mortgage";
         internal const string Fees = "fees";
+        internal const string PermitGoods = LedgerRules.PermitGoods;
+        internal const string AppraisalFees = LedgerRules.AppraisalFees;
+        internal const string StorePurchase = LedgerRules.StorePurchase;
+        internal const string OtherPayments = LedgerRules.OtherPayments;
+        internal const string StationPayments = LedgerRules.StationPayments;
+        internal const string StationIncome = LedgerRules.StationIncome;
         internal const string Seized = "seized";
         internal const string Burgled = "burgled";
         internal const string Other = "other";

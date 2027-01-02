@@ -1,7 +1,7 @@
-OFF THE BOOKS: AUTO BOTTLER 0.1.3
+OFF THE BOOKS: AUTO BOTTLER 0.2.0
 
 The Auto Bottler fills several Wine Bottles from one recipe and starts fermentation.
-Dr. Jackson sells it for 3,000. Put a charged Energy Cell and a container of water in the machine.
+Dr. Jackson sells it for 3,000. Once you own one, he has another on about one visit in four. Put a charged Energy Cell and a container of water in the machine.
 
 Put the ingredients for one bottle in Recipe and stock more in Ingredients. The items
 in Recipe stay there. Put yeast in Yeast. The machine takes one item from the leftmost

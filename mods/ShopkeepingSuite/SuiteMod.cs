@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using LocalMods;
 using UnityEngine;
 
@@ -9,7 +10,11 @@ namespace ShopkeepingSuite
     public sealed class SuiteMod : IMod
     {
         internal const string Id = "rnk.shopkeeping-suite";
-        internal const string Version = "0.14.2";
+        internal const string Version = "0.14.3";
+        internal static Func<string, bool> IsRunning = ModHelper.IsModRunning;
+        internal static Assembly LoadedAssembly(string name) =>
+            AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == name);
+
         public void Init(ModManifest manifest)
         {
             ReportNotes.Register(manifest, () => Shapes.Unavailable.Select(reason =>
@@ -17,7 +22,7 @@ namespace ShopkeepingSuite
                     .Replace("public getter/static/indexer", "public getter, static or indexer")
                     .Replace("type/public getter/static", "type, public getter or static")
                     .Replace("type/getter/static", "type, getter or static")),
-                add => ReportNotes.Records(Id, add, "ledger_v1", Ledger.StandingKey, "search_preview_v1"));
+                SavedRecords);
             try
             {
                 TextTable.Start(manifest.ID, Fault);
@@ -111,6 +116,9 @@ namespace ShopkeepingSuite
             ModHook.OnAfterhourLeaveLate += HandsHome.Returned;
             ModHook.OnGameSaving += SuiteRuntime.Saving;
             ModHook.OnGameLoadedInit += SuiteRuntime.ClearRecovery;
+            ModHook.OnGameLoadedInit += CashBalance.Loading;
+            ModHook.OnGameLoadedEarly += CashBalance.Loaded;
+            ModHook.OnGameLoadedLate += CashBalance.Late;
             ModHook.OnNewGameStarted += SuiteRuntime.NewRun;
         }
 
@@ -119,7 +127,18 @@ namespace ShopkeepingSuite
             ModHook.OnAfterhourLeaveLate -= HandsHome.Returned;
             ModHook.OnGameSaving -= SuiteRuntime.Saving;
             ModHook.OnGameLoadedInit -= SuiteRuntime.ClearRecovery;
+            ModHook.OnGameLoadedInit -= CashBalance.Loading;
+            ModHook.OnGameLoadedEarly -= CashBalance.Loaded;
+            ModHook.OnGameLoadedLate -= CashBalance.Late;
             ModHook.OnNewGameStarted -= SuiteRuntime.NewRun;
+        }
+
+        private static void SavedRecords(Action<string, int> add)
+        {
+            ReportNotes.Records(Id, add, Ledger.MainKey, Ledger.PaymentsKey, Ledger.CashKey, Ledger.StandingKey,
+                Ledger.MainKey + "_wide", Ledger.PaymentsKey + "_wide", "search_preview_v1");
+            if (StationReserve.Running)
+                ReportNotes.Records(Id, add, Ledger.StationKey);
         }
 
         internal static Action<string> Log = message => Debug.LogWarning(message);
@@ -136,6 +155,13 @@ namespace ShopkeepingSuite
 
         internal static void Fault(string where, Exception error) =>
             FaultGuard.Report(reported, where, writeFault, error);
+
+        internal static void WarnOnce(string key, Exception warning, Func<string> details = null) =>
+            FaultGuard.Report(reported, key, (_, error) => Log("[Shopkeeping Suite] "
+                + error.Message + details?.Invoke()), warning);
+
+        internal static void LogOnce(string key, string message) =>
+            FaultGuard.Report(reported, key, message, Log, "[Shopkeeping Suite] ");
 
         private static void RegisterSettings()
         {

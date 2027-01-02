@@ -8,8 +8,12 @@ namespace ShopkeepingSuite
 {
     internal static partial class Shapes
     {
+        private const BindingFlags PublicInstance = BindingFlags.Public | BindingFlags.Instance;
+        private static readonly FieldInfo playerCash = typeof(PlayerStore).GetField("playerCash", PublicInstance);
+
         internal static void VerifyFields()
         {
+            F("direct_payments", "PlayerStore.playerCash", playerCash, typeof(int));
             try
             {
                 Reject("hands_home", HandsShapes.MissingAll());
@@ -81,16 +85,19 @@ namespace ShopkeepingSuite
             F("customer_data", "PlayerStore.currentClientInstance",
                 typeof(PlayerStore).GetField("currentClientInstance", Any), typeof(StoreClientInstance));
             F("customer_data", "StoreClient.isSecurity", typeof(StoreClient).GetField("isSecurity", Any), typeof(bool));
-            F("customer_data", "StoreClient.clientIntent", typeof(StoreClient).GetField("clientIntent", Any),
+            F("customer_data", "StoreClient.clientIntent", typeof(StoreClient).GetField("clientIntent", PublicInstance),
                 typeof(StoreClient.ClientIntent));
+            F("cash.Information", "StoreClient.serviceCost",
+                typeof(StoreClient).GetField("serviceCost", PublicInstance), typeof(int));
             F("customer_data", "StoreClient.useClientBudget", typeof(StoreClient).GetField("useClientBudget", Any),
                 typeof(bool));
             F("wanted_data", "StoreClient.useClientBudget", typeof(StoreClient).GetField("useClientBudget", Any),
                 typeof(bool));
             F("customer_data", "StoreClient.displayName", typeof(StoreClient).GetField("displayName", Any),
                 typeof(string));
-            F("customer_data", "StoreClient.identifier", typeof(StoreClient).GetField("identifier", Any),
-                typeof(string));
+            var identifier = typeof(StoreClient).GetField("identifier", PublicInstance);
+            F("customer_data", "StoreClient.identifier", identifier, typeof(string));
+            F("event.OnItemSold", "StoreClient.identifier", identifier, typeof(string));
             F("customer_data", "StoreClient.clientFaction", typeof(StoreClient).GetField("clientFaction", Any),
                 typeof(string));
             F("standing_data", "PlayerStore.storeReputations", typeof(PlayerStore).GetField("storeReputations",
@@ -122,6 +129,7 @@ namespace ShopkeepingSuite
             foreach (string feature in new[]
             {
                 "runtime",
+                "direct_payments",
                 "customer_data",
                 "shop_data",
                 "standing_data",

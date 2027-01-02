@@ -42,22 +42,60 @@ namespace StorageUpgrades
 
         private static bool Prefix(GameItem __instance, GameItem targetItem)
         {
-            if (MachineStorage.Pair(__instance, targetItem))
-                return ApplyOrPass(__instance, targetItem, ApplyMachine, ReadyMachine);
-            if (Storage.Pair(__instance, targetItem))
-                return ApplyOrPass(__instance, targetItem, ApplyStorage, ReadyStorage);
-            return true;
+            bool machine = MachineStorage.Pair(__instance, targetItem);
+            if (!machine && !Storage.Pair(__instance, targetItem))
+                return true;
+            try
+            {
+                if (!(machine ? MachineStorage.On(targetItem.identifier) : Storage.On(targetItem.identifier)))
+                    return true;
+            }
+            catch (Exception error)
+            {
+                Storage.Fault("reading storage upgrade settings", error);
+                return true;
+            }
+            return machine ? ApplyOrPass(__instance, targetItem, ApplyMachine, ReadyMachine)
+                : ApplyOrPass(__instance, targetItem, ApplyStorage, ReadyStorage);
         }
 
         private static bool ApplyOrPass(GameItem source, GameItem target, Func<GameItem, GameItem, bool> apply,
             Func<GameItem, GameItem, bool> ready)
         {
+            var attempt = IngotDrop.Match(source, target);
+            if (attempt?.Home != null && IngotDrop.Ready)
+                return ApplyIngot(attempt, target, apply, ready);
             if (Apply(source, target, apply, ready))
             {
                 DropEnding.Used(source, target);
                 return false;
             }
             return GameAllows(source, target);
+        }
+
+        private static bool ApplyIngot(DropEnding.Attempt attempt, GameItem target,
+            Func<GameItem, GameItem, bool> apply, Func<GameItem, GameItem, bool> ready)
+        {
+            GameItem source = attempt.Source;
+            var drop = DropEnding.Active;
+            if (attempt.Paused || DropEnding.Faulted(drop) || !DropEnding.Unmoved(attempt) || Material.Spent(source))
+                return false;
+            if (attempt.BeforeUse == 0)
+                DropEnding.StartUpgrade(attempt);
+            attempt.Paused = true;
+            attempt.Progress = false;
+            if (attempt.Held <= 0)
+                return false;
+            if (Material.Step(source, target, ready, apply))
+            {
+                attempt.Progress = true;
+                DropEnding.Used(source, target);
+                return false;
+            }
+            if (DropEnding.Faulted(drop) || !GameAllows(source, target))
+                return false;
+            NativeUpgradePayment.Start(attempt);
+            return true;
         }
 
         private static bool Apply(GameItem source, GameItem target, Func<GameItem, GameItem, bool> apply,
@@ -77,15 +115,13 @@ namespace StorageUpgrades
 
         // The frame is opened before any other prefix and closed after every postfix.
         [HarmonyPrefix, HarmonyPriority(Priority.First)]
-        private static void Enter(out Material.Frame __state) => __state = Material.Enter();
+        private static void Enter(out NativeUpgradePayment.Frame __state) => __state = NativeUpgradePayment.Enter();
 
-        private static void Postfix(GameItem __instance, GameItem targetItem, bool __runOriginal)
-        {
-            if (__runOriginal)
-                DropEnding.Used(__instance, targetItem);
-        }
+        [HarmonyPriority(Priority.First)]
+        private static void Postfix(GameItem __instance, GameItem targetItem, bool __runOriginal) =>
+            NativeUpgradePayment.Finish(__instance, targetItem, __runOriginal);
 
-        private static void Finalizer(Material.Frame __state) => Material.Leave(__state);
+        private static void Finalizer(NativeUpgradePayment.Frame __state) => NativeUpgradePayment.Leave(__state);
     }
 
     internal static class StorageTargeting
@@ -94,6 +130,8 @@ namespace StorageUpgrades
         {
             if (MayTargetPatch.Suppress)
                 return original;
+            if (IngotDrop.Match(source, target)?.Paused == true)
+                return false;
             if (MachineStorage.Pair(source, target))
                 return MachineStorage.Verdict(source, target, original);
             if (Storage.Pair(source, target))

@@ -25,7 +25,7 @@ namespace Stacking
                 if (!WeaponStacks.Installed || !Bridge.Active || __0?.parentInventory == null
                     || !WeaponStacks.IsWeapon(__0))
                     return true;
-                if (Runtime.Own && !OneUnit.ReleaseWeapon(__0))
+                if (!OneUnit.ReleaseWeapon(__0))
                     return false;
                 if (__0.unitCount <= 1)
                     return true;

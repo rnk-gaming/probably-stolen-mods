@@ -93,13 +93,12 @@ namespace ShopkeepingSuite
             return result;
         }
 
-        // Language changes have no established cheap signal: refresh text once per loaded run.
+        // A load or a new run may bring different language and Scrapyard settings.
         internal static void Loaded()
         {
             steps.Clear();
             OptionalStanding.Scavengers.ClearCache();
             OptionalStanding.Dsi.ClearCache();
-            Ledger.Loaded();
             WindowRules.ClearLabels();
             StandingRules.ClearLabels();
         }

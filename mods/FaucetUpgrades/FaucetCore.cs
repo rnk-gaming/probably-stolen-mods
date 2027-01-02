@@ -36,18 +36,8 @@ namespace FaucetUpgrades
             drop = (source, target) => FaucetRuntime.Guard("dropping faucet core material", () =>
             {
                 // The compactor pays through temporary loose units, including the tray's source route.
-                if (CompactedMaterial.Kind(source) != null)
-                    return;
-                var frame = Material.Enter();
-                try
-                {
-                    if (session.Upgrade(source))
-                        DropEnding.Used(source, target);
-                }
-                finally
-                {
-                    Material.Leave(frame);
-                }
+                if (CompactedMaterial.Kind(source) == null && session.Upgrade(source))
+                    DropEnding.Used(source, target);
             });
         }
 

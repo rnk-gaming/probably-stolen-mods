@@ -104,25 +104,46 @@ namespace MachineUpgrades
             return false;
         }
 
-        // A donor must be empty except for its instruction note, and have no vanilla bay
-        // expansion that consuming it would lose. Its own upgrades may be lost; its value moves.
+        // The donor's upgrade levels are lost and its value moves. A module bay expansion blocks payment.
         private static bool HasModuleExpansion(GameItem machine) =>
             machine.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt() > 0;
 
-        private static bool IsSpareMachine(GameItem machine) => !HasModuleExpansion(machine) && DonorEmpty(machine);
+        private static bool RequiresEmptyDonor(Track track, GameItem target) =>
+            track.Material == target.identifier || track.Effect == Effect.FilterWear;
 
-        private static bool DonorEmpty(GameItem machine)
+        private static bool HasGutterflowPress(GameItem machine, Track track) =>
+            track.Effect == Effect.FilterWear && machine.identifier == WaterPurifier
+            && GutterflowPressHelper.IsInstalled(machine);
+
+        private static bool DonorEmpty(GameItem machine, Track track)
         {
+            // The RAS is sold with a tank that the game does not let the player remove.
+            GameItem tank = track.Effect == Effect.FilterWear && machine.identifier == Ras
+                ? MachineRAS.GetWaterSlot(machine)?.childItem : null;
+            if (tank != null && (tank.identifier != "ras_water_tank" || !tank.IsTag(WaterHelper.LIQUID_CONTAINER_TAG)
+                || !WaterHelper.IsEmpty(tank)))
+                return false;
             foreach (GameItem child in GraphUtils.FindAllChildrenType<GameItem>(machine))
             {
-                if (child != null && child != machine && child.identifier != "postit")
+                if (child != null && child != machine && child != tank && !InstructionNote(machine, child, track))
                     return false;
             }
             return true;
         }
 
+        private static bool InstructionNote(GameItem donor, GameItem child, Track track) =>
+            child.identifier == "postit" && (track.Effect != Effect.FilterWear
+                || donor.identifier == WaterPurifier && child.unitValue == 0 && child.IsTag("IMPORTANT_TAG")
+                && child.IsGameItemType("DOCUMENT"));
+
         internal static bool Pair(GameItem source, GameItem target) =>
             source != null && target != null && source != target && FindTrack(source, target) != null;
+
+        internal static bool ClickPair(GameItem source, GameItem target)
+        {
+            var track = FindTrack(source, target) ?? FindMaterialTrack(CompactedMaterial.Kind(source), target);
+            return track != null && (track.Effect != Effect.ReinforcedBars || CageWear.Active);
+        }
 
         internal static bool CanApply(GameItem source, GameItem target)
             => CanApplyMaterial(source, target, source?.identifier);
@@ -166,7 +187,8 @@ namespace MachineUpgrades
                 return false;
             if (InIntegratedFarm(target))
                 return false;
-            if (track.Material == target.identifier && !IsSpareMachine(source))
+            if (RequiresEmptyDonor(track, target)
+                && (HasModuleExpansion(source) || HasGutterflowPress(source, track) || !DonorEmpty(source, track)))
                 return false;
             return true;
         }

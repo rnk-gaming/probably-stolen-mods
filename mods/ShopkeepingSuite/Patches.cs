@@ -30,10 +30,16 @@ namespace ShopkeepingSuite
             BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string) }, null);
         internal static FieldInfo ServiceDisplayName = typeof(StoreService).GetField("displayName",
             BindingFlags.Public | BindingFlags.Instance);
-        internal static Action<Target> Install = target => new Harmony(Owner).Patch(target.Method, prefix
-            : target.Prefix ? new HarmonyMethod(target.Patch) : null, postfix: target.Prefix ? null
-            : new HarmonyMethod(target.Patch));
-        internal static void Unpatch() => new Harmony(Owner).UnpatchAll(Owner);
+        internal static Action<Target> Install = target => new Harmony(Owner).Patch(target.Method,
+            prefix: target.Prefix ? new HarmonyMethod(target.Patch) : null,
+            postfix: target.Prefix ? null : new HarmonyMethod(target.Patch),
+            finalizer: target.Finalizer == null ? null : new HarmonyMethod(target.Finalizer));
+        internal static void Unpatch()
+        {
+            new Harmony(Owner).UnpatchAll(Owner);
+            waterPatched = null;
+            walletPatched = null;
+        }
         private static Target M(string feature, string name, MethodInfo method, Type returns, bool isStatic,
             MethodInfo patch, params Type[] args) => new Target
             {
@@ -74,7 +80,7 @@ namespace ShopkeepingSuite
                 || target.Feature == "standing_data"
                     || target.Feature == "service_names") && !method.IsPublic)
                 return target.Name + " visibility";
-            if (method.ContainsGenericParameters)
+            if (method.ContainsGenericParameters || method.IsGenericMethod && target.Patch != null)
                 return target.Name + " generic parameters";
             if (method.ReturnType != target.Returns)
                 return target.Name + " return type";
@@ -94,6 +100,10 @@ namespace ShopkeepingSuite
         {
             if (difference == null || Settings.Disabled.Contains(feature))
                 return;
+            if (feature.StartsWith("cash.", StringComparison.Ordinal) && feature != "cash.Sample"
+                && feature != "cash.NewRun")
+                difference = difference.TrimEnd('.') + ". If the ledger can check your cash, "
+                    + "it counts the difference under Other payments or Other income.";
             Settings.Disabled.Add(feature);
             LogReasons.Add(feature + ": " + difference);
             Unavailable.Add(feature + ": " + (notesReason ?? difference));
@@ -192,9 +202,15 @@ namespace ShopkeepingSuite
                 Reject("service_names", error.Message, FaultReason("SuiteWindow.BindServiceNames", error));
             }
 
+            InstallTargets(targets);
+        }
+
+        private static void InstallTargets(List<Target> targets)
+        {
             foreach (Target target in targets)
             {
-                if (Settings.Disabled.Contains(target.Feature))
+                if (Settings.Disabled.Contains(target.Feature)
+                    || target.Feature == "cash.Sample" && Settings.Disabled.Contains("direct_payments"))
                     continue;
                 try
                 {

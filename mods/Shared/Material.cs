@@ -10,7 +10,7 @@ namespace LocalMods
     // Using up an upgrade material. The game's own routine destroys the item it is
     // handed, including the whole stack when another mod has stacked the material.
     // Take one unit, with the game's Tinkerer chance of keeping it.
-    internal static class Material
+    internal static partial class Material
     {
         // Replaced by the tests; in the game they are the game's own calls.
         internal static Func<bool> Kept = () => StartingPerk.IsTinkerer() && RNG.Roll(20);
@@ -47,6 +47,7 @@ namespace LocalMods
         {
             Payment previous = payment;
             int before = 0;
+            int? price = null;
             bool committed = false;
             var pending = new Payment { Source = source };
             try
@@ -62,7 +63,8 @@ namespace LocalMods
                 {
                     // SetUnits can fail after changing the count. The finally
                     // block checks the real count before returning a reservation.
-                    SetUnits(source, before - 1);
+                    price = StackPrice(source);
+                    Reduce(source, before, price);
                     pending.Paid = true;
                 }
                 committed = apply(source, target);
@@ -76,11 +78,7 @@ namespace LocalMods
             finally
             {
                 if (!committed && before > 1 && !pending.Kept)
-                    Storage.Guard("returning stack upgrade material", () =>
-                    {
-                        if (Units(source) == before - 1)
-                            SetUnits(source, before);
-                    });
+                    Storage.Guard("returning stack upgrade material", () => ReturnUnit(source, before, price));
                 payment = previous;
             }
         }
@@ -116,7 +114,7 @@ namespace LocalMods
         {
             int units = Units(item);
             if (units > 1)
-                SetUnits(item, units - 1);
+                Reduce(item, units, StackPrice(item));
             else
             {
                 Gone = true;
@@ -126,17 +124,20 @@ namespace LocalMods
                 if (owner == null)
                     Remove(item, false);
                 else
+                {
+                    while (owner.Previous != null)
+                        owner = owner.Previous;
                     spent[item] = owner;
+                }
             }
         }
 
         // Station Economy notes a stack before a drop and, when it finds the item
         // destroyed afterwards, puts all but one unit back. A stack that a drop uses
         // up therefore keeps its last unit until every patch on that call of the
-        // game's routine has run; the count then differs from the noted one and that
-        // mod leaves it alone. Each call owns a frame, so a call inside another one
-        // never removes what the outer call holds. A held item is spent: it pays for
-        // nothing more, and a removal that fails is retried between drops.
+        // game's routine has run. A nested use leaves its last unit to the outermost
+        // call so an enclosing repeat still finds the source alive. A held item is
+        // spent and pays for nothing more. Failed removals are retried between drops.
         internal sealed class Frame { internal Frame Previous; }
         private static readonly Frame removing = new Frame(), expired = new Frame();
         private static Frame frame;
@@ -213,7 +214,7 @@ namespace LocalMods
                 else if (retry && before > 1)
                 {
                     reducing = true;
-                    SetUnits(item, before - 1);
+                    Reduce(item, before, StackPrice(item));
                 }
                 else
                     Destroy(item);

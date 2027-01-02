@@ -8,10 +8,10 @@ namespace StationEconomyCompat
     {
         internal sealed class Shape
         {
-            internal Type Economy, Pitch, Firm, Defs, Phone;
-            internal MethodInfo Found, Scale, Toast, FirmById;
+            internal Type Economy, Pitch, Firm, Defs;
+            internal MethodInfo Found, Scale, FirmById;
             internal FieldInfo Sav, Alive, Job, N, FirmWorker, Owner, Need, Done, NextFirmId, Founder;
-            internal PropertyInfo PopK;
+            internal PropertyInfo PopK, RegFee;
         }
 
         // Literal names also let the game's scanner identify the external members.
@@ -21,19 +21,16 @@ namespace StationEconomyCompat
             Type pitch = AccessTools.TypeByName("StationEconomy.Pitch");
             Type firm = AccessTools.TypeByName("StationEconomy.Firm");
             Type defs = AccessTools.TypeByName("StationEconomy.Defs");
-            Type phone = AccessTools.TypeByName("StationEconomy.PhoneUI");
             return new Shape
             {
                 Economy = economy,
                 Pitch = pitch,
                 Firm = firm,
                 Defs = defs,
-                Phone = phone,
                 Found = economy == null || pitch == null ? null
                     : AccessTools.Method(economy, "PitFound", new[] { pitch, typeof(int), typeof(bool) }),
                 Scale = AccessTools.Method(economy, "ToSim", new[] { typeof(double) }),
                 FirmById = AccessTools.Method(economy, "FirmById", new[] { typeof(int) }),
-                Toast = AccessTools.Method(phone, "Toast", new[] { typeof(string), typeof(int), typeof(Action) }),
                 NextFirmId = AccessTools.Field(economy, "NextFirmId"),
                 Founder = AccessTools.Field(firm, "Founder"),
                 Sav = AccessTools.Field(economy, "Sav"),
@@ -44,7 +41,8 @@ namespace StationEconomyCompat
                 Owner = AccessTools.Field(pitch, "Owner"),
                 Need = AccessTools.Field(pitch, "Need"),
                 Done = AccessTools.Field(pitch, "Done"),
-                PopK = AccessTools.Property(economy, "PopK")
+                PopK = AccessTools.Property(economy, "PopK"),
+                RegFee = AccessTools.Property(economy, "RegFee")
             };
         }
 
@@ -64,13 +62,17 @@ namespace StationEconomyCompat
             return PatchShape.ParametersFit(method, args);
         }
 
+        private static bool DoublePropertyFits(PropertyInfo property, Type owner, string name) =>
+            property != null && property.DeclaringType == owner && property.Name == name
+            && property.PropertyType == typeof(double)
+            && MethodFits(property.GetGetMethod(), owner, "get_" + name, typeof(double), false);
+
         internal static bool Fits(Shape s) => s != null && Class(s.Economy)
             && !(s.Economy.IsAbstract && s.Economy.IsSealed)
-            && Class(s.Pitch) && Class(s.Firm) && Class(s.Defs) && Class(s.Phone)
+            && Class(s.Pitch) && Class(s.Firm) && Class(s.Defs)
             && MethodFits(s.Found, s.Economy, "PitFound", s.Firm, false, s.Pitch, typeof(int), typeof(bool))
             && MethodFits(s.Scale, s.Economy, "ToSim", typeof(double), false, typeof(double))
             && MethodFits(s.FirmById, s.Economy, "FirmById", s.Firm, false, typeof(int))
-            && MethodFits(s.Toast, s.Phone, "Toast", typeof(void), true, typeof(string), typeof(int), typeof(Action))
             && FieldFits(s.Sav, s.Economy, "Sav", typeof(float[]))
             && FieldFits(s.Alive, s.Economy, "Alive", typeof(bool[]))
             && FieldFits(s.Job, s.Economy, "Job", typeof(byte[])) && FieldFits(s.N, s.Economy, "N", typeof(int))
@@ -78,8 +80,7 @@ namespace StationEconomyCompat
             && FieldFits(s.Founder, s.Firm, "Founder", typeof(int))
             && FieldFits(s.FirmWorker, s.Defs, "J_FIRMW", typeof(int), true)
             && FieldFits(s.Owner, s.Pitch, "Owner", typeof(int)) && FieldFits(s.Need, s.Pitch, "Need", typeof(double))
-            && FieldFits(s.Done, s.Pitch, "Done", typeof(bool)) && s.PopK != null && s.PopK.DeclaringType == s.Economy
-            && s.PopK.Name == "PopK" && s.PopK.PropertyType == typeof(double) && s.PopK.GetIndexParameters().Length == 0
-            && MethodFits(s.PopK.GetGetMethod(), s.Economy, "get_PopK", typeof(double), false);
+            && FieldFits(s.Done, s.Pitch, "Done", typeof(bool))
+            && DoublePropertyFits(s.PopK, s.Economy, "PopK") && DoublePropertyFits(s.RegFee, s.Economy, "RegFee");
     }
 }

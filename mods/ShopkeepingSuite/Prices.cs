@@ -7,6 +7,7 @@ namespace ShopkeepingSuite
 {
     internal static class Prices
     {
+        private const string StationEventsId = "local.station-events";
         internal static Func<List<PriceEntry>> ReadEvents = ReadGame;
         internal static Func<int> Day = () => StoreStation.GetDayCounter();
         // Prices apply wherever the game draws the item.
@@ -26,11 +27,11 @@ namespace ShopkeepingSuite
             StoreStation station = StoreStation.Instance;
             if (station == null || station.storeEventManager == null)
                 return new List<PriceEntry>();
-            return Snapshot(station.storeEventManager.GetActiveEvents());
+            return Snapshot(station.storeEventManager.GetActiveEvents(), ModHelper.IsModRunning(StationEventsId));
         }
 
         // Copies data only. The harness supplies inert event objects, never calls the manager.
-        internal static List<PriceEntry> Snapshot(List<StoreEvent> events)
+        internal static List<PriceEntry> Snapshot(List<StoreEvent> events, bool stationEventsRunning)
         {
             var result = new List<PriceEntry>();
             for (int i = 0; i < events.Count; i++)
@@ -39,9 +40,18 @@ namespace ShopkeepingSuite
                 if (active?.negociationDatas == null)
                     continue;
                 string name = active.isHidden ? TextTable.Get(TextKeys.PriceEvent) : active.displayName;
+                bool fromStationEvents = stationEventsRunning
+                    && active.identifier?.StartsWith(StationEventsId + ":", StringComparison.Ordinal) == true;
                 foreach (NegociationData data in active.negociationDatas)
                     if (data != null)
-                        result.Add(new PriceEntry { Tag = data.itemType, Value = data.value, Name = name, Group = i });
+                        result.Add(new PriceEntry
+                        {
+                            Tag = data.itemType,
+                            Value = data.value,
+                            Name = name,
+                            Group = i,
+                            FromStationEvents = fromStationEvents
+                        });
             }
 
             return result;

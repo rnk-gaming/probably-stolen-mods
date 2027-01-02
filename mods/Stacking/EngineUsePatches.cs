@@ -9,15 +9,15 @@ namespace Stacking
     internal static class TargetPatch
     {
         private static bool Prepare() => GameShape.Ready;
+
         private static void Prefix(GameItem __instance, GameItem targetItem, out Use __state)
         {
             __state = null;
-            if (!Runtime.Own)
-                return;
             try
             {
                 BehaviourTargetPatch.BeginTarget(__instance, targetItem, onTarget: true, ref __state);
-                WholeStack.CaptureRefurbish(__state, targetItem);
+                if (Runtime.Own)
+                    WholeStack.CaptureRefurbish(__state, targetItem);
             }
             catch (Exception error)
             {
@@ -28,13 +28,13 @@ namespace Stacking
         // Always restore the count; only a successful drop can continue using units.
         private static Exception Finalizer(GameItem __instance, GameItem targetItem, Use __state, Exception __exception)
         {
-            if (!Runtime.Own)
+            if (__state == null || !OneUnit.Active)
                 return __exception;
             try
             {
                 BehaviourTargetPatch.EndTarget(__state);
-                // A pour follows the settled source in either engine, once the outer frame has closed.
-                if (TargetFrames.Current is { Pour: true } frame)
+                // Follow a pour or bulk supply only after both sides have settled.
+                if (TargetFrames.Current is { UsesSupply: true } frame)
                 {
                     frame.OwnSource = __state;
                     return __exception;
@@ -45,7 +45,7 @@ namespace Stacking
                 EngineRules.Fault("ending the use of a stack", error);
                 return __exception;
             }
-            if (__state == null || __exception != null || __state.TargetOnly || __state.StopsTarget)
+            if (!Runtime.Own || __exception != null || __state.TargetOnly || __state.StopsTarget)
                 return __exception;
             try
             {
@@ -68,8 +68,6 @@ namespace Stacking
         private static void Prefix(GameItem source, GameItem target, out Use __state)
         {
             __state = null;
-            if (!Runtime.Own)
-                return;
             try
             {
                 BeginTarget(source, target, onTarget: false, ref __state);
@@ -82,7 +80,7 @@ namespace Stacking
 
         private static void Finalizer(Use __state)
         {
-            if (!Runtime.Own)
+            if (!OneUnit.Active)
                 return;
             try
             {
@@ -96,14 +94,20 @@ namespace Stacking
 
         internal static void BeginTarget(GameItem source, GameItem target, bool onTarget, ref Use use)
         {
+            // Economy takes independent snapshots at normal priority. Cards still need
+            // one unit for a lock even when Economy would take a snapshot.
+            bool presentSource = Runtime.Own || Bridge.SkipsUse(source, cardSource: onTarget);
+            bool presentTarget = Bridge.SkipsUse(target);
+            if (!presentSource && !presentTarget)
+                return;
             GameItem disposable = KeycardAbsorption.Disposable(source, target);
-            if (!ReferenceEquals(disposable, source))
+            if (presentSource && !ReferenceEquals(disposable, source))
             {
                 use = OneUnit.Begin(source);
                 if (use != null)
-                    use.OnTarget = onTarget;
+                    use.OnTarget = onTarget && Runtime.Own;
             }
-            if (!EngineRules.On || ReferenceEquals(disposable, target))
+            if ((!presentTarget && !EngineRules.On) || ReferenceEquals(disposable, target))
                 return;
             Use targetUse = OneUnit.Begin(target);
             if (targetUse == null)
@@ -132,19 +136,6 @@ namespace Stacking
             }
         }
 
-        internal static void FinishUse(Use use, string where)
-        {
-            if (!Runtime.Own)
-                return;
-            try
-            {
-                OneUnit.End(use);
-            }
-            catch (Exception error)
-            {
-                EngineRules.Fault(where, error);
-            }
-        }
     }
 
     [HarmonyPatch(typeof(GameItemElement), nameof(GameItemElement.Destroy))]
@@ -156,14 +147,13 @@ namespace Stacking
         {
             try
             {
-                if (Runtime.Own)
-                {
-                    if (OneUnit.Completing(__instance))
-                        return true;
-                    // Open uses settle at their end; remembered delayed uses take one now.
-                    if (OneUnit.Intercept(__instance) || ConfirmationGuard.Take(__instance) || Later.Take(__instance))
-                        return false;
-                }
+                if (OneUnit.Completing(__instance))
+                    return true;
+                // Open uses settle at their end; remembered delayed uses take one now.
+                if (UnitSites.KeepDonationRemainder(__instance) || OneUnit.Intercept(__instance)
+                    || ConfirmationGuard.Take(__instance)
+                    || (Runtime.Own && Later.Take(__instance)))
+                    return false;
                 return !KeycardAbsorption.KeepRemainder(__instance);
             }
             catch (Exception error)

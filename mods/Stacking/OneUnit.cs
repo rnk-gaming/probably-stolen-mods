@@ -18,13 +18,15 @@ namespace Stacking
         internal bool TargetOnly;
 
         internal bool StopsTarget => Changed || (TargetUse != null && (TargetUse.Changed || TargetUse.Consumed));
-        // The caller identifies whether this is a drop or a slot activation.
+        // Only own-engine drops can owe destruction in a later frame.
         internal bool OnTarget;
-        internal bool OnActivation;
+        // Economy can own a nested activation without opening a one-unit use.
+        internal Use OuterActivation;
     }
 
     internal static class OneUnit
     {
+        internal static bool Active => Runtime.Own || Bridge.InEconomy;
         internal static Use Current;
         [ThreadStatic] private static GameItem separating;
         [ThreadStatic] private static GameItem completing;
@@ -35,7 +37,7 @@ namespace Stacking
 
         // A call site that has finished with one item needs no detached copy. Only the last
         // unit goes through the game's destruction path, outside our fault boundary.
-        internal static void Take(GameItem item, int amount)
+        internal static bool Take(GameItem item, int amount, bool destroyIfUnchanged = true)
         {
             int before = 0;
             try
@@ -43,9 +45,11 @@ namespace Stacking
                 before = item?.unitCount ?? 0;
                 if (before > amount && UnitSites.Enabled)
                 {
-                    RestGuard.SetCount(item, before - amount);
+                    try
+                    { RestGuard.SetCount(item, before - amount); }
+                    finally { PaidPrice.KeepShare(item, before); }
                     Runtime.Redraw(item);
-                    return;
+                    return true;
                 }
             }
             catch (Exception error)
@@ -53,9 +57,13 @@ namespace Stacking
                 Bridge.Fault("taking one item from a stack", error);
                 // A setter or its postfix can throw after storing the new count.
                 if (before > amount && item.unitCount != before)
-                    return;
+                    return true;
             }
+            // A quest can retry its own single-item lookup. A replaced Destroy call cannot.
+            if (!destroyIfUnchanged)
+                return false;
             item.Destroy();
+            return true;
         }
 
         // Price readers (including another mod's postfix) see the same quantity as the order.
@@ -125,18 +133,16 @@ namespace Stacking
         internal static bool CanBegin(GameItem item) =>
             !PackedMaterials.IsPack(item) && !InUse(item) && EngineRules.IsStack(item);
 
+        internal static Use Observe(GameItem source) =>
+            new Use { Stack = source, Count = source.unitCount, Home = source.parentInventory };
+
         internal static Use Begin(GameItem source)
         {
             if (!CanBegin(source))
                 return null;
-            Use use = new Use
-            {
-                Stack = source,
-                Count = source.unitCount,
-                Home = source.parentInventory,
-                Outer = Current,
-                Before = new UnitState(source, true)
-            };
+            Use use = Observe(source);
+            use.Outer = Current;
+            use.Before = new UnitState(source, true);
             source.unitCount = 1;
             Current = use;
             return use;
@@ -144,6 +150,8 @@ namespace Stacking
 
         internal static bool InUse(GameItem item)
             => FindUse(item, out _) != null;
+
+        internal static bool Spent(GameItem item) => FindUse(item, out _)?.Consumed == true;
 
         internal static bool Separating(GameItem item) => item != null
             && (ReferenceEquals(item, separating) || ReferenceEquals(item, UseRest.PourSupply));
@@ -206,8 +214,9 @@ namespace Stacking
         internal static bool Intercept(GameItem item)
         {
             Use use = FindUse(item, out _);
-            if (use == null)
+            if (use == null || !Active)
                 return false;
+            // From here on, even a throwing handler has spent this unit.
             use.Consumed = true;
             return true;
         }
@@ -277,15 +286,17 @@ namespace Stacking
         {
             GameItem stack = use.Stack;
             bool moved = use.Home != null && !ReferenceEquals(stack.parentInventory, use.Home);
-            bool changed = EngineRules.On
+            // The merge comparison ignores the pin and purchase price. Restore both
+            // before dividing the total, even if the spent unit cleared only these tags.
+            bool restorePrice = use.Consumed && Bridge.InEconomy;
+            bool changed = !restorePrice && (Bridge.InEconomy || EngineRules.On)
                 && UnitState.Difference(use.Before, new UnitState(stack, false)) != null;
             use.Changed = moved || (!use.Consumed && changed);
-            if (use.Consumed && !moved)
-            {
-                if (changed)
-                    use.Before.Apply(stack);
-            }
-            else if (use.Changed && left > 0)
+            if (restorePrice || (use.Consumed && !moved && changed))
+                use.Before.Apply(stack);
+            if (restorePrice)
+                PaidPrice.KeepShare(stack, use.Count);
+            if (use.Changed && left > 0)
             {
                 UseRest.Separate(use, use.Consumed ? left : Math.Max(0, use.Count - 1));
                 if (use.Consumed && (stack.unitCount == 0 || stack.parentInventory == null))

@@ -28,6 +28,7 @@ namespace MachineUpgrades
             [AmmoPress] = new(() => AmmoPressCreatedStorageRestorePatch.Available, TextKeys.AmmoPress,
                 storageHelp: true, keepGameStats: true),
             [AgeWell] = new(() => AgeWellDaysPatch.Available, keepGameStats: true, hasModuleGrid: true),
+            [Ras] = new(() => RasFilterPatch.Available, keepGameStats: true),
         };
 
         private static MachineOption OptionsFor(string id) =>

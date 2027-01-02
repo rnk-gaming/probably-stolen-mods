@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using LocalMods;
 
@@ -6,10 +7,23 @@ namespace FarmStoryTweaks
 {
     internal static class FermentingWineShape
     {
-        internal static bool Fits(MethodInfo start) =>
+        internal static bool Fits(MethodInfo start, MethodInfo tryStart) =>
             MemberShape.DeclaredMethod(start, typeof(WineHelper), "StartFermentation", true,
                 typeof(void), typeof(GameItem))
-            && ModStatusFits() && ItemFits();
+            && MemberShape.DeclaredMethod(tryStart, typeof(WineHelper), "TryStartFermentation", true,
+                typeof(bool), typeof(GameItem))
+            && ModStatusFits() && ItemFits() && LoadFits();
+
+        private static bool LoadFits()
+        {
+            EventInfo hook = typeof(ModHook).GetEvent("OnGameLoadedLate");
+            return MemberShape.Event(hook, typeof(Action))
+                && MemberShape.Method(hook.GetAddMethod(), typeof(void), true, true, typeof(Action))
+                && MemberShape.Method(hook.GetRemoveMethod(), typeof(void), true, true, typeof(Action))
+                && MemberShape.DeclaredMethod(typeof(HiddenStashHelper).GetMethod("GetAllOwnedItemsWithStash",
+                    Type.EmptyTypes), typeof(HiddenStashHelper), "GetAllOwnedItemsWithStash", true,
+                    typeof(List<GameItem>));
+        }
 
         private static bool ModStatusFits() =>
             MemberShape.DeclaredMethod(typeof(ModHelper).GetMethod("IsModRunning", new[] { typeof(string) }),
@@ -18,8 +32,8 @@ namespace FarmStoryTweaks
         private static bool ItemFits() =>
             ItemProperty("identifier", typeof(string), false)
             && ItemProperty("useSpriteFromMod", typeof(bool), true)
-            && ItemProperty("spriteAtlasPath", typeof(string), false)
-            && ItemProperty("spritePath", typeof(string), false)
+            && ItemProperty("spriteAtlasPath", typeof(string), true)
+            && ItemProperty("spritePath", typeof(string), true)
             && MemberShape.DeclaredMethod(typeof(GameItem).GetMethod("GetTagReadonly", new[] { typeof(string) }),
                 typeof(GameItem), "GetTagReadonly", false, typeof(TagState), typeof(string))
             && MemberShape.DeclaredMethod(typeof(TagState).GetMethod("GetInt", Type.EmptyTypes),

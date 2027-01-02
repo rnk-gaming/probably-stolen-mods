@@ -32,14 +32,15 @@ namespace ShopkeepingSuite
             {
                 last = now;
                 List<PriceEntry> next = read();
-                changed |= !Events.Select(e => (e.Tag, e.Value, e.Name, e.Group)).SequenceEqual(next.Select(e
-                    => (e.Tag, e.Value, e.Name, e.Group)));
+                changed |= !Events.Select(e => (e.Tag, e.Value, e.Name, e.Group, e.FromStationEvents))
+                    .SequenceEqual(next.Select(e => (e.Tag, e.Value, e.Name, e.Group, e.FromStationEvents)));
                 Events = next.Select(e => new PriceEntry
                 {
                     Tag = e.Tag,
                     Value = e.Value,
                     Name = e.Name,
-                    Group = e.Group
+                    Group = e.Group,
+                    FromStationEvents = e.FromStationEvents
                 }).ToList();
                 ByTag = Events.GroupBy(e => e.Tag).ToList();
             }

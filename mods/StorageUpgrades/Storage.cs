@@ -29,7 +29,7 @@ namespace LocalMods
             && (StorageRules.Bays.ContainsKey(target.identifier)
                 ? source.identifier == "metal_ingot" : source.identifier == target.identifier);
 
-        private static bool On(string id) => Switch("storage_enabled")
+        internal static bool On(string id) => Switch("storage_enabled")
             && (StorageRules.Bays.ContainsKey(id) || Switch(id == "beerCase" ? "beer_case_enabled" : "crates_enabled"));
 
         private static StorageSize Current(GameItem item) => Current(Sizes(item));

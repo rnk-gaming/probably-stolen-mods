@@ -34,6 +34,7 @@ namespace Stacking
         internal static Func<bool> EconomyOn;
         internal static Func<GameInventory, bool> OkHolder;
         internal static Func<GameItem, bool> HasOwnRule;
+        internal static Func<bool> OtherStacker;
 
         internal static void Reset()
         {
@@ -75,6 +76,7 @@ namespace Stacking
             ResetRefusalReaders();
             OkHolder = null;
             HasOwnRule = null;
+            OtherStacker = null;
             PackedUsableInstalled = packedUsableTried = false;
             gourdsInstalled = false;
             reported.Clear();
@@ -103,6 +105,14 @@ namespace Stacking
 
         // Mod discovery happens during startup; slot questions read the cached decision.
         internal static bool On() => Active && Installed && running && Switch("enabled") && EconomyOn();
+
+        // An existing stack still needs protection when new stacking is switched off.
+        internal static bool InEconomy => Runtime.Mode == StackMode.Economy && Active && Installed;
+
+        internal static bool SkipsUse(GameItem item, bool cardSource = false) =>
+            InEconomy && UnitCandidate.IsStack(item)
+            && ((cardSource && EngineRules.IsCard(item)) || item.unitCount > Rules.MaximumStack
+                || HasOwnRule?.Invoke(item) == true || OtherStacker?.Invoke() == true);
 
         // The harness creates bare inventories without initialising their tag dictionary.
         internal static bool IsTaggedPlace(GameInventory inventory) =>

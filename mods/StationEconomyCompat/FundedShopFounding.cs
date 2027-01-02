@@ -2,7 +2,6 @@ using System;
 using System.Globalization;
 using System.Reflection;
 using HarmonyLib;
-using LocalMods;
 
 namespace StationEconomyCompat
 {
@@ -10,7 +9,6 @@ namespace StationEconomyCompat
     // simulation capital, without changing the player's loan or stake.
     internal static partial class FundedShopFounding
     {
-        internal const double Target = 6112;
         internal static bool Active, Installed, shapeSaid;
         internal static Func<bool> On = () =>
             StationEconomyCompatMod.FundedFounding == null || StationEconomyCompatMod.FundedFounding.Value;
@@ -77,16 +75,20 @@ namespace StationEconomyCompat
         }
         private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
 
-        internal static double Shortfall(float savings, double scaled) =>
-            !Finite(savings) || !Finite(scaled) || scaled < 0 ? 0 : Math.Max(0, Target - savings - scaled);
-
-        // The 0.88 margin above 6111.12 covers rounding in both this write and
-        // PitFound's float add.
-        private static float WithFunding(float savings, double scaled)
+        internal static double Shortfall(float savings, double scaled, double target)
         {
-            if (Shortfall(savings, scaled) <= 0)
+            if (!Finite(savings) || !Finite(scaled) || scaled < 0 || !Finite(target))
+                return 0;
+            // The original adds scaled money as a float. Existing sufficient offers need none of our margin.
+            return savings + (float)scaled >= target - 0.88 ? 0 : Math.Max(0, target - savings - scaled);
+        }
+
+        // The target covers rounding in both this write and PitFound's float add.
+        private static float WithFunding(float savings, double scaled, double target)
+        {
+            if (Shortfall(savings, scaled, target) <= 0)
                 return savings;
-            return (float)(Target - scaled);
+            return (float)(target - scaled);
         }
 
         private static void LogAction(string line)
@@ -148,6 +150,9 @@ namespace StationEconomyCompat
                 float before = savings[owner];
                 if (!Finite(before) || !Finite(scaled) || scaled < 0)
                     return;
+                double target = (double)bound.RegFee.GetValue(__instance) + 1112;
+                if (!Finite(target))
+                    return;
                 // State exists only for an eligible funded call, even if no top-up
                 // is needed. Remember the next id before the original can make it.
                 __state = new Funding
@@ -156,7 +161,7 @@ namespace StationEconomyCompat
                     Economy = __instance,
                     NextFirmId = (int)bound.NextFirmId.GetValue(__instance)
                 };
-                TopUp(__state, savings, before, scaled);
+                TopUp(__state, savings, before, scaled, target);
             }
             catch (Exception error)
             {
@@ -168,11 +173,9 @@ namespace StationEconomyCompat
             }
         }
 
-        private static void TopUp(Funding funding, float[] savings, float before, double scaled)
+        private static void TopUp(Funding funding, float[] savings, float before, double scaled, double target)
         {
-            if (Shortfall(before, scaled) <= 0)
-                return;
-            float funded = WithFunding(before, scaled);
+            float funded = WithFunding(before, scaled, target);
             if (!Finite(funded) || funded <= before)
                 return;
             funding.Before = before;
@@ -192,29 +195,15 @@ namespace StationEconomyCompat
                 if (__state == null || __state.Finished)
                     return __exception;
                 __state.Finished = true;
-                if (__result == null || __exception != null)
-                    FinishFailure(__result, __exception, __state);
+                // A later record, news or save can throw after the capital has been spent.
+                if (__result != null || MadeFirm(__state))
+                    return __exception;
+                Undo(__state);
+                LogAction("[Station Economy Compat] shop founding failed: owner=" + __state.Owner
+                    + (__exception == null ? "." : ", original exception=" + __exception.GetType().Name + "."));
             }
             catch (Exception error) { Bridge.Fault("finishing funded shop founding", error); }
             return __exception;
-        }
-
-        private static void FinishFailure(object result, Exception error, Funding funding)
-        {
-            // A later record, news or save can throw after NewFirm spent
-            // the savings. Never withdraw that firm's founding capital.
-            if (result != null || MadeFirm(funding))
-                return;
-            Undo(funding);
-            Bridge.Guard("logging a shop founding failure", () =>
-                LogAction("[Station Economy Compat] shop founding failed: owner=" + funding.Owner
-                    + (error == null ? "." : ", original exception=" + error.GetType().Name + ".")));
-            if (result == null)
-            {
-                Bridge.Guard("notifying a shop founding failure", () =>
-                    bound.Toast.Invoke(null,
-                        new object[] { TextTable.Get(TextKeys.FundedFoundingFailed), -1, null }));
-            }
         }
     }
 }

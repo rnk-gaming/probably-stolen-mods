@@ -5,8 +5,10 @@ namespace MachineUpgrades
 {
     internal static partial class Upgrades
     {
+        [ThreadStatic] private static (GameItem Furnace, bool Produced) activeBatch;
+
         // A Furnace runs one batch per night or Turbo Booster use. Repeat the original
-        // cycle until input stops changing; the game itself handles overflow.
+        // cycle while it produces or changes the input; the game itself handles overflow.
         internal static void RunBatches(GameItem furnace, Action<GameItem, GameInventory, SlotMarker> original,
             GameItem item, GameInventory parentInventory, SlotMarker slot)
         {
@@ -38,14 +40,14 @@ namespace MachineUpgrades
                 catch (Exception error)
                 {
                     Storage.Fault("reading furnace input", error);
-                    original(item, parentInventory, slot);
+                    if (i == 0)
+                        original(item, parentInventory, slot);
                     return;
                 }
-                // The original's exceptions must propagate unchanged.
-                original(item, parentInventory, slot);
+                bool produced = RunBatch(furnace, original, item, parentInventory, slot);
                 try
                 {
-                    if (InputState(furnace) == before)
+                    if (!produced && InputState(furnace) == before)
                         break;
                 }
                 catch (Exception error)
@@ -54,6 +56,28 @@ namespace MachineUpgrades
                     return;
                 }
             }
+        }
+
+        private static bool RunBatch(GameItem furnace, Action<GameItem, GameInventory, SlotMarker> original,
+            GameItem item, GameInventory parentInventory, SlotMarker slot)
+        {
+            var previous = activeBatch;
+            activeBatch = (furnace, false);
+            try
+            {
+                original(item, parentInventory, slot);
+                return activeBatch.Produced;
+            }
+            finally
+            {
+                activeBatch = previous;
+            }
+        }
+
+        internal static void RecordProduction(GameItem machine)
+        {
+            if (machine is not null && ReferenceEquals(activeBatch.Furnace, machine))
+                activeBatch.Produced = true;
         }
 
         // Loose inputs disappear; Ironfruit lowers unitCount and compacted inputs

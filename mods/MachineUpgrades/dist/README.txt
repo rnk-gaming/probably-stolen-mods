@@ -1,4 +1,4 @@
-Off the Books: Machine Upgrades 3.6.4
+Off the Books: Machine Upgrades 3.6.5
 RnK Gaming
 
 WHAT IT DOES
@@ -84,6 +84,15 @@ Water Purifier
 
 Evaporator
 - Efficiency, 40 x 5%. Performance (Wire), 20 x 5%.
+
+Recirculating Aquaculture System
+- Filter Wear, 5 steps: each filter in the machine loses up to 150, 125, 100, 75 and
+  50 durability a day. At 50 an Advanced Water Filter gets back each night what it
+  loses and is never worn out. A Water Filter still wears out, more slowly.
+- Steps 1 to 4 take one Water Purifier each, step 5 a whole Recirculating Aquaculture
+  System. The machine used must be empty, with no Module Bay Expansion Kit; a Water
+  Purifier with a Gutterflow Press cannot be used. The system's own RAS Water Tank
+  may stay in it when the tank holds no water.
 
 Cryptographic Desequencer
 - Efficiency (PowerBloc), 8 x 25%.

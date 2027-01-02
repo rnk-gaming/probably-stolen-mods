@@ -33,6 +33,12 @@ namespace Stacking
         // The game can need nine attempts. A mod may make success impossible.
         internal const int MaxRefurbishAttempts = 12;
 
+        internal static int Offered(GameItem item, int count)
+        {
+            int held = Held(item);
+            return held == NotDragged ? count : Math.Max(1, Math.Min(held, count));
+        }
+
         internal static bool IsRefurbishing(GameItem source, GameItem target) =>
             source?.identifier == "gun_part" && WeaponStacks.IsWeapon(target);
 
@@ -153,6 +159,9 @@ namespace Stacking
         {
             if (!Runtime.Own || EngineRules.IsCard(stack) || running || !EngineRules.On
                 || stack == null || target == null || use.Count < 2)
+                return null;
+            // Hypertech stores each charge. An idle machine would just waste the next booster.
+            if (stack.identifier == "turbo_booster" && !MachineTurboBoosterAdv.CanFeedHypertech(target))
                 return null;
             if (OneUnit.Current != null)
                 return null; // An outer use decides which units follow.

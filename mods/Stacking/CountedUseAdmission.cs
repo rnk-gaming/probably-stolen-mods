@@ -32,7 +32,8 @@ namespace Stacking
                 // BeginTarget can split a plain target too. EndTarget places its rest before the source's.
                 bool intoStack = toStack
                     || (UnitCandidate.IsStack(target) && WholeStack.IsRefurbishing(source, target))
-                    || (sourceRest > 0 && Runtime.Own && target != source && OneUnit.CanBegin(target)
+                    || (sourceRest > 0 && target != source && (Runtime.Own || Bridge.SkipsUse(target))
+                        && OneUnit.CanBegin(target)
                         && KeycardAbsorption.Disposable(source, target) != target);
                 if (sourceRest <= 0 && !intoStack)
                     return;
@@ -65,7 +66,7 @@ namespace Stacking
             int unused = source.unitCount - 1;
             if (!ConsumesUnit(source, target))
                 return unused;
-            if (Runtime.Own)
+            if (Runtime.Own || Bridge.SkipsUse(source))
                 return 0; // OneUnit leaves the unused units in place.
             // Economy recreates them. Ask for the whole stack so the grid treats its current cells as
             // vacant. A lower limit since the stack was made can leave some units needing another place.

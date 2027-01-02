@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
@@ -85,13 +86,15 @@ namespace ShopkeepingSuite
         internal static Func<string, string, Type> Resolve = ResolveType;
         private static Type ResolveType(string assembly, string name)
         {
-            Assembly loaded = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == assembly);
+            Assembly loaded = SuiteMod.LoadedAssembly(assembly);
             if (loaded == null)
                 return null;
             // Literal names also let the game's scanner see the bounded set of optional types.
             Type type = name switch
             {
                 "DumpingGroundMap.Reputation" => loaded.GetType("DumpingGroundMap.Reputation", false),
+                "DumpingGroundMap.PerkCatalog" => loaded.GetType("DumpingGroundMap.PerkCatalog", false),
+                "DumpingGroundMap.PerkDefinition" => loaded.GetType("DumpingGroundMap.PerkDefinition", false),
                 "ModuleForge.GameAdapter.ForgeCommissions"
                     => loaded.GetType("ModuleForge.GameAdapter.ForgeCommissions", false),
                 "ModuleForge.GameAdapter.ForgeReputation"
@@ -104,11 +107,14 @@ namespace ShopkeepingSuite
         }
 
         internal static OptionalFaction Scavengers = ScavengerReader(), Dsi = ForgeReader();
+        private static Lazy<Func<int[], List<StandingStep>>> scavengerPerks = new(BindScavengerPerks);
+
         // The harness replaces the resolver, never loads a Workshop assembly.
         internal static void ResetForTests()
         {
             Scavengers = ScavengerReader();
             Dsi = ForgeReader();
+            scavengerPerks = new(BindScavengerPerks);
         }
 
         private static void Require(bool condition)
@@ -119,13 +125,64 @@ namespace ShopkeepingSuite
 
         private static void StaticClass(Type type) => Require(type != null && type.IsClass && type.IsAbstract
             && type.IsSealed && !type.ContainsGenericParameters);
-        private static PropertyInfo Property(Type type, PropertyInfo property, Type returns)
+        private static MethodInfo Getter(Type type, PropertyInfo property, Type returns, bool isStatic = true)
         {
             MethodInfo get = property?.GetGetMethod(true);
-            Require(property != null && property.DeclaringType == type && property.PropertyType == returns
-                && property.GetIndexParameters().Length == 0 && get != null && get.IsStatic
-                && !get.ContainsGenericParameters && get.ReturnType == returns && get.GetParameters().Length == 0);
-            return property;
+            Require(MemberShape.Property(property, returns, noIndex: true) && property.DeclaringType == type
+                && MemberShape.Method(get, returns, isStatic, requirePublic: false));
+            return get;
+        }
+
+        private static FieldInfo ReadonlyField(Type type, FieldInfo field, Type value, bool isStatic)
+        {
+            Require(MemberShape.Field(field, value, isStatic) && field.DeclaringType == type
+                && field.IsAssembly && field.IsInitOnly);
+            return field;
+        }
+
+        internal static List<StandingStep> ScavengerPerks(int[] scores) => scavengerPerks.Value?.Invoke(scores);
+
+        private static Func<int[], List<StandingStep>> BindScavengerPerks()
+        {
+            const string assembly = "DumpingGroundMap";
+            Type catalogue = Resolve(assembly, "DumpingGroundMap.PerkCatalog");
+            if (catalogue == null)
+                return null;
+            StaticClass(catalogue);
+            Require(catalogue.FullName == "DumpingGroundMap.PerkCatalog" && catalogue.IsNotPublic);
+            Type definition = Resolve(assembly, "DumpingGroundMap.PerkDefinition");
+            Require(definition != null && definition.FullName == "DumpingGroundMap.PerkDefinition"
+                && definition.Assembly == catalogue.Assembly && definition.IsNotPublic && definition.IsClass
+                && definition.IsSealed && !definition.IsAbstract && !definition.ContainsGenericParameters);
+            // The scanner requires literal lookup types. Check that each member belongs to the resolved assembly.
+            FieldInfo all = ReadonlyField(catalogue,
+                AccessTools.Field(AccessTools.TypeByName("DumpingGroundMap.PerkCatalog"), "All"),
+                definition.MakeArrayType(), isStatic: true);
+            FieldInfo threshold = ReadonlyField(definition,
+                AccessTools.Field(AccessTools.TypeByName("DumpingGroundMap.PerkDefinition"), "Threshold"),
+                typeof(int), isStatic: false);
+            MethodInfo name = Getter(definition,
+                AccessTools.Property(AccessTools.TypeByName("DumpingGroundMap.PerkDefinition"), "Name"),
+                typeof(string), isStatic: false);
+            MethodInfo description = Getter(definition,
+                AccessTools.Property(AccessTools.TypeByName("DumpingGroundMap.PerkDefinition"), "Description"),
+                typeof(string), isStatic: false);
+            Require(name.IsAssembly && description.IsAssembly);
+            return scores =>
+            {
+                var byThreshold = ((Array)all.GetValue(null)).Cast<object>()
+                    .ToDictionary(perk => (int)threshold.GetValue(perk));
+                return scores.Select(score =>
+                {
+                    object perk = byThreshold[score];
+                    return new StandingStep
+                    {
+                        Threshold = score,
+                        Name = StandingRules.Clean((string)name.Invoke(perk, null)),
+                        Description = StandingRules.Clean((string)description.Invoke(perk, null))
+                    };
+                }).ToList();
+            };
         }
 
         private static OptionalFaction ScavengerReader() => new OptionalFaction("mod:scavengers", "Scavengers",
@@ -136,10 +193,10 @@ namespace ShopkeepingSuite
                 return null;
             StaticClass(type);
             Require(type.FullName == "DumpingGroundMap.Reputation");
-            PropertyInfo exact = Property(type, ScavengerExact(), typeof(float)), store = Property(type,
-                ScavengerStore(), typeof(bool));
-            var readExact = (Func<float>)Delegate.CreateDelegate(typeof(Func<float>), exact.GetGetMethod(true));
-            var hasStore = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), store.GetGetMethod(true));
+            MethodInfo exact = Getter(type, ScavengerExact(), typeof(float));
+            MethodInfo store = Getter(type, ScavengerStore(), typeof(bool));
+            var readExact = (Func<float>)Delegate.CreateDelegate(typeof(Func<float>), exact);
+            var hasStore = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), store);
             return () => hasStore() ? (double?)readExact() : null;
         });
         private static OptionalFaction ForgeReader() => new OptionalFaction("mod:dsi", "DSI", TextKeys.FactionDsi,

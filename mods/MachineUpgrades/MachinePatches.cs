@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using LocalMods;
 
 namespace MachineUpgrades
 {
@@ -26,6 +27,44 @@ namespace MachineUpgrades
             Upgrades.Attach(item);
             Upgrades.AttachBatches(item);
         }
+    }
+
+    [HarmonyPatch]
+    internal static class FurnaceProductionPatch
+    {
+        private const string MethodName = nameof(MachineHelper.OnMachineActioned);
+        private const string FaultLocation = "furnace production marker";
+        private static readonly Type[] Arguments = { typeof(GameItem), typeof(GameInventory) };
+
+        private static MethodInfo TargetMethod() => AccessTools.DeclaredMethod(typeof(MachineHelper),
+            MethodName, Arguments);
+
+        private static bool Prepare()
+        {
+            try
+            {
+                MethodInfo method = TargetMethod();
+                if (MemberShape.DeclaredMethod(method, typeof(MachineHelper), MethodName, true, typeof(void), Arguments))
+                    return true;
+                throw ReportNotes.Mismatch("Furnace production marker changed; checking input for batch progress.");
+            }
+            catch (Exception error)
+            {
+                Storage.Fault(FaultLocation, error);
+                return false;
+            }
+        }
+
+        // An optional marker must not abort the game's PatchAll and remove the batch wrapper.
+        private static Exception Cleanup(Exception error)
+        {
+            if (error != null)
+                Storage.Fault(FaultLocation, error);
+            return null;
+        }
+
+        // Both recipes spend power and consume input before calling the module-effect hook.
+        private static void Postfix(GameItem __0) => Upgrades.RecordProduction(__0);
     }
 
     [HarmonyPatch(typeof(MachinePrinter), nameof(MachinePrinter.Printer), new Type[0])]

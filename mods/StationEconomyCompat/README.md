@@ -7,7 +7,7 @@ A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/
 | | |
 |---|---|
 | Mod id | `rnk.station-economy-compat` |
-| Version | 2.11.2 |
+| Version | 2.11.3 |
 | Needs | Station Economy. |
 
 ## What you get
@@ -17,7 +17,7 @@ A handful of fixes for [Station Economy](https://steamcommunity.com/sharedfiles/
 - **More English:** about 19,000 lines for texts Station Economy has not translated itself yet, and text that stays in English when you give your shopkeeper a name of your own.
 - **Previews and avatars:** shortened message previews are in English, and avatars show the first letter of the English name.
 - **Hoppers:** they fill the Furnace under their filters and Keep amounts. When Station Economy feeds the Furnace from linked containers, it takes the full amount needed and returns unused pieces.
-- **A shop you fund opens:** when a resident asks you to lend to or invest in their new shop, the shop is founded. If it still cannot open, a notice on the phone says so and your money is not taken.
+- **A shop you fund opens:** when a resident asks you to lend to or invest in their new shop, the shop is founded. Your money is not taken if the shop cannot open.
 - **Materials from a stack:** a stack of Wire, 3D Printing Filament or Metal Screws is used in one drop, as Metal Ingots and Electronic Parts are with Station Economy. Wire fills a Wire Spool, 3D Printing Filament a Filament Spool and Metal Screws a Screw Box, as far as there is room. These three materials also give machines and backpacks the upgrade steps they cover.
 
 ## Options
@@ -65,4 +65,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.
+Found a bug, or have an idea? Subscribe to [Off the Books: Bug-report](https://steamcommunity.com/sharedfiles/filedetails/?id=3866486741) and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.
