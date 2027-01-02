@@ -99,7 +99,7 @@ namespace FaucetUpgrades
                 LocalMods.Material.Enable();
                 if (CheckConflict())
                     return;
-                FaucetMod.Log("[Faucet Upgrades] 0.4.3: levels 1 to 4 ready; research waits for a loaded game.");
+                FaucetMod.Log("[Faucet Upgrades] 0.4.4: levels 1 to 4 ready; research waits for a loaded game.");
                 if (LoadComplete)
                     Attach();
             });

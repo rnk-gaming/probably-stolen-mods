@@ -5,7 +5,7 @@ namespace MachineUpgrades
 {
     public class MachineUpgradesMod : IMod
     {
-        internal const string Version = "3.6.4";
+        internal const string Version = "3.6.5";
         internal static bool Running;
         private static readonly Action<RichTextBuilder, GameItem> WriteTooltip = Upgrades.AddTooltip;
 

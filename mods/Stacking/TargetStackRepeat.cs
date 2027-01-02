@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Stacking
 {
-    // Follow the settled remainder of a target stack, or the supply for a single weapon or pour.
+    // Follow the settled remainder of a target stack or the supply for a single target.
     internal static class TargetStackRepeat
     {
         internal static Func<GameItem, bool> Gone = ItemAccess.Gone;
@@ -30,7 +30,7 @@ namespace Stacking
 
         internal static Exception Run(TargetFrames.Frame first)
         {
-            if (running || first.PlayerUnits <= 0 || (!first.Pour && !Bridge.Switch("target_stack_repeat"))
+            if (running || first.PlayerUnits <= 0 || (!first.UsesSupply && !Bridge.Switch("target_stack_repeat"))
                 || !(Runtime.Own ? EngineRules.On : NestedUseGuard.On()))
                 return null;
             running = true;
@@ -38,7 +38,7 @@ namespace Stacking
             {
                 Stack<GameItem> splitSupply = null;
                 TargetFrames.Frame previous = first;
-                long rounds = first.Pour ? first.PlayerUnits
+                long rounds = first.UsesSupply ? first.PlayerUnits
                     : first.Refurbish ? WholeStack.MaxRefurbishAttempts : first.TargetCount;
                 long budget = first.PlayerUnits;
                 for (long round = 1; round < rounds; round++)
@@ -86,8 +86,8 @@ namespace Stacking
             return null;
         }
 
-        // The target-stack switch concerns a stack on the receiving side. A single pour uses the held count.
-        private static bool Enabled(TargetFrames.Frame first) => first.Pour
+        // The target-stack switch concerns a stack on the receiving side.
+        private static bool Enabled(TargetFrames.Frame first) => first.UsesSupply
             ? EngineRules.On || NestedUseGuard.On() : Bridge.Switch("target_stack_repeat");
 
         private static GameItem MaterialSource(TargetFrames.Frame first, TargetFrames.Frame previous, ref long budget)
@@ -146,7 +146,13 @@ namespace Stacking
         {
             if (first.Pour)
                 return previous.Target == first.Target && CanPourAgain(previous) ? first.Target : null;
-            if (first.Refurbish)
+            // Do not start Economy's own whole-stack loop halfway through a partial drag
+            // (for example, when an oversized stack has just fallen to 99).
+            if (first.BulkSource && (previous.OwnSource is not { Consumed: true, Changed: false }
+                || first.Target.unitCount != 1
+                || (first.Source.unitCount > 1 && !NestedUseGuard.RepeatMaterial(first.Source, first.Target))))
+                return null;
+            if (first.Refurbish || first.BulkSource)
                 return Gone(first.Target) ? null : first.Target;
             GameItem rest = Remainder(previous, previous.Target);
             return TookOne(previous, rest) ? rest : null;

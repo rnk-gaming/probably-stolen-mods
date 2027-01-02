@@ -29,7 +29,8 @@ namespace Stacking
             paymentWired = false;
             MethodInfo transpiler = AccessTools.Method(typeof(BarterGuard), nameof(PaymentTranspiler));
             patches.Add(new KeyValuePair<MethodInfo, MethodInfo>(target, transpiler));
-            PatchPayment(harmony, target, new HarmonyMethod(transpiler));
+            // Other transpilers locate the original search before we replace it.
+            PatchPayment(harmony, target, new HarmonyMethod(transpiler) { priority = Priority.Last });
             if (!paymentWired)
                 throw LocalMods.ReportNotes.Mismatch("Unexpected payment search calls.");
         }

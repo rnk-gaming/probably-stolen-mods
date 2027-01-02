@@ -66,6 +66,7 @@ namespace Stacking
                 {
                     KeycardAbsorption.TryInstall();
                     UnitSites.TryInstall();
+                    UnitSites.InstallQuests();
                 }
                 Bridge.Report("mode", Mode == StackMode.Own
                     ? "using Stacking's own engine. ItemStacks must be switched off."

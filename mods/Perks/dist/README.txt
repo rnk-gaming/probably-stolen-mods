@@ -1,4 +1,4 @@
-Off the Books: Perks 0.4.8
+Off the Books: Perks 0.5.0
 RnK Gaming
 
 WHAT IT DOES
@@ -117,7 +117,7 @@ Wounds at the Dumping Grounds are 5 percentage points more likely. Rules out Car
 Scavenger.
 Both the minor and the major wound chance.
 
-Aug Bounty (gives 2 points)
+Aug Bounty (free)
 On a day an Aug is due, there is a 25% chance of one extra Aug, if fewer than two are due.
 
 Steep Overheads (gives 1 point)

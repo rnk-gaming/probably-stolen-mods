@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Mod id | `rnk.perks` |
-| Version | 0.4.8 |
+| Version | 0.5.0 |
 | Needs | Nothing. |
 
 ## What you get
@@ -36,7 +36,7 @@
 - **Shabby Front** (gives 2 points back): The shop's attractiveness is 150 lower, and renovations cost 25% more. Rules out Window
 - **Tight Regulars** (gives 1 point back): Returning customers have 15% less to spend. Rules out Wealthy Visitors.
 - **Careless Digger** (gives 1 point back): Wounds at the Dumping Grounds are 5 percentage points more likely. Rules out Careful
-- **Aug Bounty** (gives 2 points back): On a day an Aug is due, there is a 25% chance of one extra Aug, if fewer than two are due.
+- **Aug Bounty** (free): On a day an Aug is due, there is a 25% chance of one extra Aug, if fewer than two are due.
 - **Steep Overheads** (gives 1 point back): Power, cleaning, insurance and referrals cost 25% more.
 - **Lean Suppliers** (gives 2 points back): Suppliers bring a quarter less.
 - **Skimmed Till** (gives 1 point back): 5% of every sale goes missing, at most 10 a day.
@@ -68,4 +68,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.
+Found a bug, or have an idea? Subscribe to [Off the Books: Bug-report](https://steamcommunity.com/sharedfiles/filedetails/?id=3866486741) and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

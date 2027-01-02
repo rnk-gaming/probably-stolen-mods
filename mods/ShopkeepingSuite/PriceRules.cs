@@ -10,6 +10,7 @@ namespace ShopkeepingSuite
     {
         internal string Tag, Name;
         internal int Value, Group;
+        internal bool FromStationEvents;
     }
 
     internal sealed class PriceAnswer
@@ -27,10 +28,20 @@ namespace ShopkeepingSuite
     {
         internal static int EventShift(IEnumerable<PriceEntry> entries, Func<string, bool> hasTag)
         {
-            long sum = 0;
+            const int stationEventsFloor = -95;
+            long sum = 0, stationEvents = 0;
             foreach (PriceEntry entry in entries)
-                if (hasTag(entry.Tag))
-                    sum += entry.Value;
+            {
+                if (!hasTag(entry.Tag))
+                    continue;
+                sum += entry.Value;
+                if (entry.FromStationEvents)
+                    stationEvents += entry.Value;
+            }
+
+            // Preserve any deeper discount from other events.
+            if (sum < stationEventsFloor && stationEvents < 0)
+                sum = Math.Min(stationEventsFloor, sum - stationEvents);
             return (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, sum));
         }
 

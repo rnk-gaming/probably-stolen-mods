@@ -43,4 +43,4 @@ Mods menu, then restart the game.
 
 ## Problems and ideas
 
-Found a bug, or have an idea? Subscribe to Off the Books: Bug-report and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.
+Found a bug, or have an idea? Subscribe to [Off the Books: Bug-report](https://steamcommunity.com/sharedfiles/filedetails/?id=3866486741) and press F11 in the game. The report includes your mod list and Player.log, which I need to find the bug.

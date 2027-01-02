@@ -76,7 +76,7 @@ namespace StationEconomyCompat
                 }
         }
 
-        private static string Escape(string text) =>
+        internal static string Escape(string text) =>
             text.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\r", "\\r");
     }
 }

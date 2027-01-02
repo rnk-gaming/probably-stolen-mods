@@ -1,4 +1,4 @@
-Off the Books: Station Economy Compatibility 2.11.2
+Off the Books: Station Economy Compatibility 2.11.3
 RnK Gaming
 
 WHAT IT DOES
@@ -21,8 +21,8 @@ The fixes:
 5. Hoppers can fill a Furnace. Station Economy takes the full amount needed from
    linked containers and returns unused pieces.
 6. When you lend to or invest in a resident's new shop, the resident gets the missing
-   start capital so the shop opens as agreed. If it still cannot open, a phone notice
-   states that and your money is not taken.
+   start capital so the shop opens as agreed. Your money is not taken if the shop
+   cannot open.
 7. A stack of Wire, 3D Printing Filament or Metal Screws fills its spool or box as far
    as there is room in one drop, and is used for the upgrade steps of a machine or
    backpack that the stack covers.
@@ -36,6 +36,10 @@ The fixes:
    bought, the Retired Rat Rancher sells Grainplume Birds, Shorthorn Hogs, Curlfleece
    Beasts, Harvest Shears and the Milking machine. Animals come at the age Farm Story
    sells them at, a female first and then a male of each kind.
+10. Machines and containers you order on the phone, such as an Auto Butcher or an
+   Animal Cage, arrive in the Single-Use Shipping Crates like other goods. Take them
+   out the same day: Station Economy collects the crates the next morning. Station
+   Economy's own boxes are not packed into a crate.
 
 HOW TO USE IT
 Each part works by itself when its setting is switched on. Phone setting changes
@@ -71,8 +75,8 @@ what its filter lets through and leaves the intake's Keep amount in the containe
 far as there is room. The pieces arrive separately and do not stack in the input.
 Takes effect at the next hopper transfer.
 A shop you fund is founded: when you lend to or invest in a resident's new shop, the
-resident gets the start capital that is missing, so the shop opens as agreed. If it still
-cannot open, a notice on the phone states that and your money is not taken.
+resident gets the start capital that is missing, so the shop opens as agreed. Your money
+is not taken if the shop cannot open.
 Feed the Furnace in full through a hopper: when the input holds fewer than three pieces,
 Station Economy takes material from linked containers. The mod lets it take the full
 amount needed and returns unused pieces. Takes effect the next time Station Economy

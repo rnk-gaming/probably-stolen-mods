@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using LocalMods;
 
 namespace StationEconomyCompat
 {
@@ -55,7 +56,10 @@ namespace StationEconomyCompat
             && load.ReturnType == typeof(bool) && load.GetParameters().Length == 0
             && loaded != null && loaded.IsStatic && !loaded.IsInitOnly && !loaded.IsLiteral
             && loaded.FieldType == typeof(bool)
-            && cache != null && cache.IsStatic && cache.FieldType == typeof(Dictionary<string, string>);
+            && CacheFits(cache);
+
+        internal static bool CacheFits(FieldInfo cache) =>
+            MemberShape.Field(cache, typeof(Dictionary<string, string>), true);
 
         private static void SayShape() => Bridge.SayShape(ref shapeSaid,
             "[Station Economy Compat] Station Economy's English table has changed shape; it is left as it is.");

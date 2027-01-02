@@ -9,30 +9,164 @@ namespace LocalMods
     // Each mod links its own observer. The frame records one actual release, never a hover.
     internal static partial class DropEnding
     {
-        internal sealed class Attempt
+        internal sealed partial class Attempt
         {
             internal GameItem Source;
             internal GameInventory Home;
             internal int Units, PackedUnits;
             internal bool Used;
+            internal bool KeepAtSource { get; set; }
+            internal bool Paused;
+            internal bool Progress { get; set; }
+            internal int ObservedUnits, BeforeUse, Held;
         }
 
-        internal sealed class Drop
+        internal sealed partial class Drop
         {
             internal Drop Previous;
             internal GameItem Target;
             internal GameInventory Inventory;
+            internal object Handler;
             internal int TargetUnits, Offered;
             internal long Faults;
             internal List<Attempt> Attempts;
+            internal bool Asking;
+            internal int TargetQueries { get; set; }
         }
 
         [ThreadStatic] private static Drop current;
+        internal static Drop Active => current;
         internal static Func<GameItem> GroupTarget = () => RenderHandler.RaycastElement<GameItem>(Input.mousePosition);
         internal static Func<GameInventory> GroupInventory =
             () => RenderHandler.RaycastFindParentElement<GameInventory>(Input.mousePosition);
         private static readonly FieldInfo lastInventory =
             AccessTools.DeclaredField(typeof(ItemMouseDragHandler), "lastInventory");
+        private static readonly FieldInfo held =
+            AccessTools.DeclaredField(typeof(ItemMouseDragHandler), "currentRemove");
+        private static readonly Func<GameItem, GameItem, bool> upgradePair = UpgradePair();
+        private static readonly (Func<bool> Enabled, Func<GameItem, bool> Spent) repetition = Repetition();
+        private static readonly Lazy<bool> upgradeReady = new Lazy<bool>(() => upgradePair != null
+            && Prepare(UpgradeMethodsFit, "GameItem upgrade drop methods"));
+
+        static partial void ConfigureUpgradeDrop(ref Func<GameItem, GameItem, bool> pair);
+        static partial void ConfigureUpgradeRepeat(ref Func<bool> repeat, ref Func<GameItem, bool> spent);
+
+        private static Func<GameItem, GameItem, bool> UpgradePair()
+        {
+            Func<GameItem, GameItem, bool> pair = null;
+            ConfigureUpgradeDrop(ref pair);
+            return pair;
+        }
+
+        private static (Func<bool>, Func<GameItem, bool>) Repetition()
+        {
+            Func<bool> repeat = null;
+            Func<GameItem, bool> spent = null;
+            ConfigureUpgradeRepeat(ref repeat, ref spent);
+            return (repeat, spent);
+        }
+
+        internal static bool UpgradeReady => upgradeReady.Value;
+
+        private static bool UpgradeMethodsFit() => FitsItemMethod(nameof(GameItem.MayHaveValidInventorySlot),
+            typeof(bool)) && FitsItemMethod(nameof(GameItem.MayTarget), typeof(bool))
+            && FitsItemMethod(nameof(GameItem.CanTarget), typeof(bool))
+            && FitsItemMethod(nameof(GameItem.Target), typeof(void));
+
+        private static bool FitsItemMethod(string name, Type result) =>
+            MemberShape.Method(AccessTools.DeclaredMethod(typeof(GameItem), name, new[] { typeof(GameItem) }),
+                result, false, true, typeof(GameItem));
+
+        internal static Attempt Match(GameItem source, GameItem target)
+        {
+            var drop = current;
+            return drop == null || drop.Asking || !ReferenceEquals(drop.Target, target) ? null : Find(drop, source);
+        }
+
+        internal static bool TargetAllows(GameItem source, GameItem target) =>
+            source.MayTarget(target) && source.CanTarget(target);
+
+        internal static bool KeepAtSource(Drop drop, Attempt attempt)
+        {
+            if (attempt.Home == null || !ReferenceEquals(attempt.Home, attempt.Source.parentInventory))
+                return false;
+            drop.Asking = true;
+            try { return upgradePair(attempt.Source, drop.Target) && TargetAllows(attempt.Source, drop.Target); }
+            catch (Exception)
+            {
+                // The actual targeting branch asks again and surfaces any foreign query error there.
+                return false;
+            }
+            finally { drop.Asking = false; }
+        }
+
+        internal static bool Faulted(Drop drop) => FaultCount() != drop.Faults;
+
+        internal static void StartUpgrade(Attempt attempt)
+        {
+            var drop = current;
+            try
+            {
+                int offered = drop.Handler == null ? drop.Offered : (int)held.GetValue(drop.Handler);
+                int stored = drop.Handler == null ? 0 : drop.Offered - offered;
+                int afterStorage = attempt.Units - Math.Max(0, stored);
+                // The last target question observes the count before prefixes can present a different one.
+                attempt.BeforeUse = attempt.ObservedUnits;
+                int usedByBehaviour = Math.Max(0, afterStorage - attempt.BeforeUse);
+                attempt.Held = Math.Min(offered - usedByBehaviour, attempt.BeforeUse);
+            }
+            catch (Exception error) { ReportFault(error); }
+        }
+
+        internal static bool Unmoved(Attempt attempt) =>
+            ReferenceEquals(attempt.Source.parentInventory, attempt.Home) && Alive(attempt.Source);
+
+        private static bool Alive(GameItem item) =>
+            item != null && item.unitCount > 0 && (!(item is GameItemElement element) || !element.IsDestroyed());
+
+        internal static void RepeatUpgrades(bool runOriginal)
+        {
+            var drop = current;
+            if (!runOriginal || drop?.Attempts == null || !Enabled() || Faulted(drop))
+                return;
+            foreach (var attempt in drop.Attempts)
+                if (attempt.Progress && attempt.BeforeUse > 1 && RepeatEnabled())
+                    Repeat(drop, attempt);
+        }
+
+        private static bool RepeatEnabled()
+        {
+            try { return repetition.Enabled(); }
+            catch (Exception error)
+            {
+                ReportFault(error);
+                return false;
+            }
+        }
+
+        private static void Repeat(Drop drop, Attempt attempt)
+        {
+            GameItem source = attempt.Source, target = drop.Target;
+            // The longest current track has 200 steps, even when Tinkerer keeps every payment.
+            for (int i = 1; i < 256 && attempt.Progress; i++)
+            {
+                int count = source.unitCount;
+                if (Faulted(drop) || count > attempt.BeforeUse || !Unmoved(attempt) || !Alive(target)
+                    || repetition.Spent(source))
+                    return;
+                attempt.Held -= attempt.BeforeUse - count;
+                if (attempt.Held <= 0)
+                    return;
+                attempt.BeforeUse = count;
+                attempt.Paused = false;
+                if (!TargetAllows(source, target))
+                    return;
+                ItemBehaviourManager.current?.Target(source, target);
+                if (!Unmoved(attempt) || !Alive(target) || source.unitCount != count || !TargetAllows(source, target))
+                    return;
+                source.Target(target);
+            }
+        }
 
         internal enum Room { Refused, Full, Available }
 
@@ -55,7 +189,7 @@ namespace LocalMods
                 && PrivateField(AccessTools.DeclaredField(typeof(ItemMouseDragHandler), "currentItem"),
                     typeof(GameItemElement))
                 && PrivateField(AccessTools.DeclaredField(typeof(ItemMouseDragHandler), "lastItem"), typeof(GameItem))
-                && PrivateField(AccessTools.DeclaredField(typeof(ItemMouseDragHandler), "currentRemove"), typeof(int))
+                && PrivateField(held, typeof(int))
                 && (!Sections || PrivateField(lastInventory, typeof(GameInventory)));
         }
 
@@ -104,6 +238,7 @@ namespace LocalMods
                 if (Capture(drop, target, inventory))
                 {
                     drop.Offered = amount;
+                    drop.Handler = handler;
                     Add(drop, source);
                 }
             }
@@ -133,7 +268,21 @@ namespace LocalMods
             return drop;
         }
 
-        private static Drop Open()
+        internal static void CaptureClick(GameItem source, GameItem target)
+        {
+            var drop = current;
+            try
+            {
+                if (drop == null || source.parentInventory == null || source.unitCount <= 0
+                    || !Capture(drop, target, null))
+                    return;
+                drop.Offered = source.unitCount;
+                Add(drop, source);
+            }
+            catch (Exception error) { CaptureFault(drop, error); }
+        }
+
+        internal static Drop Open()
         {
             var drop = new Drop { Previous = current };
             current = drop;
@@ -159,6 +308,7 @@ namespace LocalMods
             drop.Attempts.Add(new Attempt
             {
                 Source = source, Home = source.parentInventory, Units = source.unitCount,
+                ObservedUnits = source.unitCount,
                 PackedUnits = PackedUnits(source)
             });
         }
@@ -181,7 +331,7 @@ namespace LocalMods
         {
             if (drop.Attempts == null)
                 return;
-            var attempt = drop.Attempts.Find(entry => ReferenceEquals(entry.Source, source));
+            var attempt = Find(drop, source);
             if (attempt == null && drop.Attempts.Count == 1
                 && drop.Attempts[0].Source.identifier == source?.identifier)
                 attempt = drop.Attempts[0];
@@ -189,11 +339,20 @@ namespace LocalMods
                 attempt.Used = true;
         }
 
+        internal static Attempt Find(Drop drop, GameItem source)
+        {
+            if (drop?.Attempts != null)
+                foreach (var attempt in drop.Attempts)
+                    if (ReferenceEquals(attempt.Source, source))
+                        return attempt;
+            return null;
+        }
+
         internal static void Report(Drop drop)
         {
             try
             {
-                if (drop?.Attempts == null || !Enabled() || FaultCount() != drop.Faults)
+                if (drop?.Attempts == null || !Enabled() || Faulted(drop))
                     return;
                 foreach (var attempt in drop.Attempts)
                 {

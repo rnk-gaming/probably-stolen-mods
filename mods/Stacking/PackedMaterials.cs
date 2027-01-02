@@ -89,6 +89,11 @@ namespace Stacking
                 if (__result && Bridge.Active
                     && (!Pair(__instance, __0) || AppraisalGuard.KeepsApart(__instance, __0)))
                     __result = false;
+                if (__result && Bridge.Active && FurnaceOutputPatch.Defer(__instance, __0))
+                {
+                    __result = false;
+                    return;
+                }
                 if (__result && UseCountTransfer.FullGroupPair(__0, __instance))
                 {
                     if (ContainerTargetDrop.GroupSource(__0))

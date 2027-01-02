@@ -22,6 +22,19 @@ namespace FaucetUpgrades
     }
 
     [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target), new[] { typeof(GameItem) })]
+    internal static class TapPaymentFramePatch
+    {
+        private static bool Prepare() => FaucetShapes.Fits();
+
+        // The spent final unit must stay alive through other postfixes, including on the Core route.
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(out Material.Frame __state) =>
+            __state = FaucetRuntime.Running ? Material.Enter() : null;
+
+        private static void Finalizer(Material.Frame __state) => Material.Leave(__state);
+    }
+
+    [HarmonyPatch(typeof(GameItem), nameof(GameItem.Target), new[] { typeof(GameItem) })]
     internal static class TapTargetPatch
     {
         [ThreadStatic] internal static TapFrame Current;
@@ -79,22 +92,11 @@ namespace FaucetUpgrades
 
         private static bool PayUpgrade(GameItem source, GameItem target)
         {
-            if (FaucetMayTargetPatch.CanPay(source, target))
-            {
-                var payment = LocalMods.Material.Enter();
-                try
-                {
-                    var current = FaucetRuntime.Current;
-                    if (current.Upgrade(source))
-                        DropEnding.Used(source, target);
-                    return true;
-                }
-                finally
-                {
-                    LocalMods.Material.Leave(payment);
-                }
-            }
-            return false;
+            if (!FaucetMayTargetPatch.CanPay(source, target))
+                return false;
+            if (FaucetRuntime.Current.Upgrade(source))
+                DropEnding.Used(source, target);
+            return true;
         }
 
         private static void Postfix(GameItem __instance, GameItem __0, bool __runOriginal)

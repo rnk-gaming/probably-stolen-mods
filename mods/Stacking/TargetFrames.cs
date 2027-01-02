@@ -24,7 +24,8 @@ namespace Stacking
             internal Frame Outer;
             internal GameItem Source, Target, ActualSource;
             internal int TargetCount, UsesBefore;
-            internal bool Unknown, Compactor, TookPack, Refurbish, Pour;
+            internal bool Unknown, Compactor, TookPack, Refurbish, Pour, BulkSource;
+            internal bool UsesSupply => Pour || BulkSource;
             internal long Supply, PlayerUnits;
             internal Use OwnSource, OwnTarget;
             internal int Fill;
@@ -63,17 +64,20 @@ namespace Stacking
                     __state.Pour = true;
                     __state.UsesBefore = Rules.UsesLeft(targetItem);
                 }
-                if (follow && (__state.TargetCount > 1 || __state.Refurbish || __state.Pour))
+                __state.BulkSource = follow && !Runtime.Own && __state.TargetCount == 1 && !__state.Pour
+                    && NestedUseGuard.RepeatMaterial(__instance, targetItem);
+                if (follow && (__state.TargetCount > 1 || __state.Refurbish || __state.UsesSupply))
                 {
                     __state.Supply = TargetStackRepeat.Units(__instance);
-                    if (Current == null && __state.Supply > 0 && (__state.Pour || !ContainerTargetDrop.GroupDrop))
+                    if (Current == null && __state.Supply > 0 && (__state.UsesSupply || !ContainerTargetDrop.GroupDrop))
                     {
-                        // A group or direct pour offers the whole source. An unreadable drag still offers one.
+                        // A group or direct use on a single target offers the whole supply.
                         int held = ContainerTargetDrop.GroupDrop ? WholeStack.NotDragged : WholeStack.Held(__instance);
                         if (held > 0)
                             __state.PlayerUnits = __state.Supply / __instance.unitCount
                                 * Math.Min(held, __instance.unitCount);
-                        else if (held == WholeStack.NotDragged && (__state.Pour || WholeStack.Selected(__instance)))
+                        else if (held == WholeStack.NotDragged
+                            && (__state.UsesSupply || WholeStack.Selected(__instance)))
                             __state.PlayerUnits = __state.Supply;
                         if (__state.TargetCount > 1 && __state.PlayerUnits > 0)
                             __state.Compactor = PackedMaterials.CompactorTarget(__instance, targetItem);

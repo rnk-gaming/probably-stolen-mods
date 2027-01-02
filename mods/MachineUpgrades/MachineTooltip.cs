@@ -37,6 +37,20 @@ namespace MachineUpgrades
         internal const string PrintButton = "printer_print_button";
         internal const string PrintKeycardButton = "printer_print_keycard_button";
         internal const string Capacity = "effect_capacity";
+        internal const string FilterWear = "effect_filter_wear";
+        internal const string FilterTrack = "tooltip_filter_wear_track";
+        internal const string FilterNext = "tooltip_filter_wear_next";
+        internal const string FilterLimit = "tooltip_filter_wear_limit";
+        internal const string FilterUsual = "tooltip_filter_wear_usual";
+        internal const string FilterRasHelp = "tooltip_filter_wear_ras_help";
+        internal const string FilterPurifierHelp = "tooltip_filter_wear_purifier_help";
+        internal const string FilterUnavailable = "refusal_filter_wear_unavailable";
+        internal const string FilterHighest = "refusal_filter_wear_highest";
+        internal const string FilterNeeds = "refusal_filter_wear_needs";
+        internal const string FilterDonorExpansion = "refusal_filter_wear_donor_expansion";
+        internal const string FilterDonorContents = "refusal_filter_wear_donor_contents";
+        internal const string FilterRasDonorContents = "refusal_filter_wear_ras_donor_contents";
+        internal const string FilterPress = "refusal_filter_wear_press";
         internal const string PrinterTrack = "tooltip_printer_track";
         internal const string PrinterRecipe = "tooltip_printer_recipe";
         internal const string PrintOption = "option_bottle_print";
@@ -92,6 +106,8 @@ namespace MachineUpgrades
                 return PowerBlocLines(tracks[0], Level(item, tracks[0]));
             if (item.identifier == BottlePrinter)
                 return PrinterLines(item, tracks[0]);
+            if (item.identifier == Ras)
+                return FilterWearLines(tracks[0], Level(item, tracks[0]));
             var lines = new List<string>(tracks.Length + 3);
             string spare = null;
             int attractiveness = 0;
@@ -177,6 +193,25 @@ namespace MachineUpgrades
             return lines;
         }
 
+        private static List<string> FilterWearLines(Track track, int level)
+        {
+            level = Math.Min(level, track.Max);
+            var lines = new List<string>(3)
+            {
+                TextTable.Get(TextKeys.FilterTrack, TextTable.Get(TextKeys.FilterWear), level, track.Max,
+                    level == 0 ? TextTable.Get(TextKeys.FilterUsual)
+                        : TextTable.Get(TextKeys.FilterLimit, RasFilterPatch.DailyLimit(track, level))),
+            };
+            TrackTier next = track.NextTier(level);
+            if (next != null)
+            {
+                lines.Add(TextTable.Get(TextKeys.FilterNext, MaterialName(next.MaterialName),
+                    TextTable.Get(TextKeys.FilterLimit, RasFilterPatch.DailyLimit(track, level + 1))));
+                lines.Add(TextTable.Get(next.Material == Ras ? TextKeys.FilterRasHelp : TextKeys.FilterPurifierHelp));
+            }
+            return lines;
+        }
+
         internal static string TrackLine(Track track, int level, string material)
         {
             string effect = TextTable.Get(Label(track.Effect));
@@ -215,6 +250,7 @@ namespace MachineUpgrades
             Effect.Charging => TextKeys.Charging,
             Effect.Cycles => TextKeys.Cycles,
             Effect.Capacity => TextKeys.Capacity,
+            Effect.FilterWear => TextKeys.FilterWear,
             Effect.ReinforcedBars => TextKeys.ReinforcedBars,
             _ => TextKeys.Output,
         };

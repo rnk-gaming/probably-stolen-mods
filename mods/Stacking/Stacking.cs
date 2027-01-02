@@ -7,7 +7,7 @@ namespace Stacking
 {
     public partial class StackingMod : IMod
     {
-        internal const string Version = "1.24.1";
+        internal const string Version = "1.24.2";
         internal static readonly Dictionary<string, ConfigEntry<bool>> Switches =
             new Dictionary<string, ConfigEntry<bool>>();
         internal static readonly Dictionary<string, ConfigEntry<string>> ItemLists =

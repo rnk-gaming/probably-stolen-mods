@@ -1,4 +1,4 @@
-Off the Books: Stacking 1.24.1
+Off the Books: Stacking 1.24.2
 RnK Gaming
 
 WHAT IT DOES
@@ -52,6 +52,9 @@ Using or activating a stack uses one item. A machine takes the items one by one
 while it accepts them. A lock takes one keycard. An item that changes is taken
 out of the stack, and the rest stays. If the use changes nothing, the stack
 stays together.
+A Metal Ingot that is moved out of a Furnace when its cycle ends is laid in a free
+place first and joins a stack there afterwards, so that a mod which collects ingots
+finds room for them.
 Split the stack first if a mod's item asks for confirmation in a window of its own.
 Junk on a reactor lowers its maximum integrity by 5 for each
 repair, as separate items do.

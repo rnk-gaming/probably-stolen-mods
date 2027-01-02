@@ -86,11 +86,22 @@ namespace Stacking
         private static bool Present(GameItem item, GameGridInventory inventory) =>
             item != null && !Gone(item) && ReferenceEquals(item.parentInventory, inventory);
 
+        private static bool Eligible(GameItem item, GameGridInventory inventory) =>
+            Present(item, inventory) && !ItemPinHelper.IsPinned(item) && !DebrisHelper.IsDebris(item);
+
+        // Only a delivered single can take up its earlier offer. The slot checks the live capacity again.
+        internal static void MergeMoved(GameItem source, GameItem target)
+        {
+            if (Installed && Bridge.Active && source.unitCount == 1 && source.parentInventory is GameGridInventory grid
+                && source != target && source.identifier == target.identifier
+                && Eligible(source, grid) && Eligible(target, grid))
+                Transfer(target, source, grid);
+        }
+
         private static void Merge(GameGridInventory inventory)
         {
             var items = new List<GameItem>(inventory.childItems);
-            var groups = items.Where(item => Present(item, inventory)
-                    && !ItemPinHelper.IsPinned(item) && !DebrisHelper.IsDebris(item))
+            var groups = items.Where(item => Eligible(item, inventory))
                 .OrderBy(item => item.modifiedShape.minY).ThenBy(item => item.modifiedShape.minX)
                 .GroupBy(item => item.identifier).Select(group => group.ToList()).ToList();
             foreach (List<GameItem> group in groups)
@@ -102,8 +113,7 @@ namespace Stacking
                         if (!Present(target, inventory))
                             break;
                         GameItem source = group[sourceIndex];
-                        if (Present(source, inventory) && target.MayStack(source)
-                            && Present(target, inventory) && Present(source, inventory))
+                        if (Present(source, inventory))
                             Transfer(target, source, inventory);
                     }
                 }
@@ -111,8 +121,10 @@ namespace Stacking
 
         private static void Transfer(GameItem target, GameItem source, GameGridInventory inventory)
         {
-            SlotMarker slot = target.GetStackSlot(source);
             // Other stack rules can run callbacks; do not use an item they moved or destroyed.
+            if (!target.MayStack(source) || !Present(target, inventory) || !Present(source, inventory))
+                return;
+            SlotMarker slot = target.GetStackSlot(source);
             if (!Present(target, inventory) || !Present(source, inventory) || slot == null || !slot.IsValid())
                 return;
             try

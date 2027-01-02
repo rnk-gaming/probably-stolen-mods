@@ -7,6 +7,15 @@ namespace ShopkeepingSuite
 {
     internal static partial class WindowRules
     {
+        private static readonly string[] TodayCosts =
+            { "services", "rent", "upgrades", "mortgage", TextKeys.StorePurchase, "fees", TextKeys.OtherPayments,
+                TextKeys.StationPayments };
+        private static readonly string[] RunCosts =
+            { "rent", "upgrades", "services", "mortgage", TextKeys.StorePurchase, "fees", TextKeys.OtherPayments,
+                TextKeys.StationPayments };
+        private static readonly string[] NoteTotals =
+            { TextKeys.AppraisalFees, "other", TextKeys.StationIncome, TextKeys.PermitGoods, "seized", "burgled" };
+
         // Only the supplied ledger, faction readings and translations are used here.
         private static List<WindowRow> SettlementRows(int tab, LedgerState ledger, List<StandingView> factions,
             bool tally, IReadOnlyDictionary<string, string> labels, bool paper)
@@ -21,28 +30,11 @@ namespace ShopkeepingSuite
             Heading(TextKeys.SectionPurchases);
             Total("items_bought");
             Total("purchases");
-            string[] costs = tab == 0 ? new[]
-            {
-                "services",
-                "rent",
-                "upgrades",
-                "mortgage",
-                "fees"
-            }
-
-            : new[]
-            {
-                "rent",
-                "upgrades",
-                "services",
-                "mortgage",
-                "fees"
-            };
-            AddCosts(rows, tab, sums, costs, labels, paper);
+            AddCosts(rows, tab, sums, labels, paper);
             Heading(TextKeys.SectionResult);
             rows.Add(new WindowRow(labels[TextKeys.MoneyInLabel], Number(LedgerRules.MoneyIn(sums)), "money"));
             rows.Add(new WindowRow(labels[TextKeys.MoneyOutLabel], Number(LedgerRules.MoneyOut(sums)), "money"));
-            int net = LedgerRules.Net(sums);
+            long net = LedgerRules.Net(sums);
             rows.Add(new WindowRow(labels[TextKeys.NetLabel].ToUpperInvariant(), Number(net), "sum", net >= 0
                 ? Green : Red, true));
             Total("margin", true);
@@ -55,14 +47,7 @@ namespace ShopkeepingSuite
                 : TextKeys.LastDay] + " (" + string.Format(CultureInfo.InvariantCulture, labels[TextKeys.DayLabel],
                     ledger.YesterdayDay) + ")", Number(LedgerRules.Net(ledger.Yesterday)), "context")
                 { Note = true });
-            foreach (string key in new[]
-            {
-                "other",
-                "seized",
-                "burgled"
-            }
-
-            )
+            foreach (string key in NoteTotals)
                 if (sums.Get(key) != 0)
                     Total(key, true);
             AddDailyStanding(rows, tab, ledger, factions, tally, labels, paper);
@@ -113,22 +98,18 @@ namespace ShopkeepingSuite
             }
         }
 
-        private static void AddCosts(List<WindowRow> rows, int tab, Totals sums, string[] costs,
+        private static void AddCosts(List<WindowRow> rows, int tab, Totals sums,
             IReadOnlyDictionary<string, string> labels, bool paper)
         {
+            string[] costs = tab == 0 ? TodayCosts : RunCosts;
             void Heading(string key) => rows.Add(SectionRow(key, labels));
             void Total(string key) => rows.Add(TotalRow(key, sums, labels));
             if (tab == 1 || costs.Any(k => sums.Get(k) != 0))
             {
                 Heading(tab == 0 ? TextKeys.SectionOtherCosts : TextKeys.SectionCosts);
                 foreach (string key in costs)
-                    if (tab == 1 || sums.Get(key) != 0)
-                    {
-                        // Retain the less common ledger categories without adding empty rows.
-                        if ((key == "mortgage" || key == "fees") && sums.Get(key) == 0)
-                            continue;
+                    if (sums.Get(key) != 0 || tab == 1 && (key == "rent" || key == "upgrades" || key == "services"))
                         Total(key);
-                    }
 
                 if (tab == 1)
                     foreach (var pair in sums.Sums.OrderBy(p => p.Key, StringComparer.Ordinal))

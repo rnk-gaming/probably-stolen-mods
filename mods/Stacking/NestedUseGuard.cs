@@ -12,6 +12,8 @@ namespace Stacking
         internal static Func<MethodInfo> FindTake = () => AccessTools.Method("StationEconomy.StackUse:Take");
         internal static Func<MethodInfo> FindSettle = () => AccessTools.Method("StationEconomy.StackUse:Settle");
         internal static Func<FieldInfo> FindBulk = () => AccessTools.Field("StationEconomy.StackUse:Bulk");
+        internal static Func<FieldInfo> FindBulkIds = () => AccessTools.Field("StationEconomy.StackUse:BulkIds");
+        internal static Func<FieldInfo> FindPackIds = () => AccessTools.Field("StationEconomy.StackUse:PackIds");
         internal static Func<FieldInfo[]> FindFields = () => new[]
         {
             AccessTools.Field("StationEconomy.StackUseSnap:It"), AccessTools.Field("StationEconomy.StackUseSnap:N"),
@@ -20,10 +22,35 @@ namespace Stacking
         internal static bool Installed;
         private static bool tried;
         private static AccessTools.FieldRef<bool> bulk;
+        private static HashSet<string> bulkIds, packIds;
         private static Func<object, GameItem> item;
         private static FastInvokeHandler settleDeferred;
 
         internal static bool On() => Installed && Runtime.Mode == StackMode.Economy && Bridge.On();
+
+        // Keep the live sets. Station Economy Compatibility can add materials while the game runs.
+        internal static bool RepeatMaterial(GameItem source, GameItem target) =>
+            (bulkIds?.Contains(source?.identifier) == true
+                || (packIds?.Contains(source?.identifier) == true && PackedMaterials.IsPack(target)
+                    && MaterialCompactorHelper.MaterialIdOf(target) == source.identifier))
+            && Bridge.SkipsUse(source);
+
+        private static HashSet<string> Materials(Type type, string name, Func<FieldInfo> find)
+        {
+            try
+            {
+                FieldInfo field = find();
+                if (field != null && field.DeclaringType == type && field.Name == name
+                    && field.IsPrivate && field.IsInitOnly
+                    && LocalMods.MemberShape.Field(field, typeof(HashSet<string>), true)
+                    && field.GetValue(null) is HashSet<string> ids)
+                    return ids;
+                Bridge.Reject(name, "Station Economy's " + name + " list could not be read. "
+                    + "Stacks it skips will be used one unit at a time.");
+            }
+            catch (Exception error) { Bridge.Fault("reading Station Economy's " + name, error); }
+            return null;
+        }
 
         // Old weapon stacks still need protection with new stacking switched off.
         internal static bool TrackWeapon(GameItem item) => Installed && Runtime.Mode == StackMode.Economy
@@ -89,6 +116,8 @@ namespace Stacking
                     { priority = Priority.First },
                     finalizer: Hook(nameof(SettleFinalizer)));
                 Installed = true;
+                bulkIds = Materials(type, "BulkIds", FindBulkIds);
+                packIds = Materials(type, "PackIds", FindPackIds);
             }
             catch (Exception error)
             {
@@ -111,6 +140,7 @@ namespace Stacking
         {
             Installed = tried = false;
             bulk = null;
+            bulkIds = packIds = null;
             item = null;
             settleDeferred = null;
             TargetFrames.Current = null;

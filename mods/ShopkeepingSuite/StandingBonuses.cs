@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using HarmonyLib;
 
 namespace ShopkeepingSuite
@@ -109,21 +110,43 @@ namespace ShopkeepingSuite
             string key = "perk_" + score.ToString(CultureInfo.InvariantCulture) + "_" + suffix;
             string value = (string)method.Invoke(null, new object[] { "local.dumping_ground_map", key,
                 Array.Empty<object>() });
-            return string.IsNullOrWhiteSpace(value) || value == key ? "" : value;
+            return string.IsNullOrWhiteSpace(value) ? "" : value;
         });
-        internal static List<StandingStep> ScavengerSteps() => new[]
+        private static readonly int[] scavengerScores = { 20, 40, 60, 80, 100 };
+        private static readonly Regex scavengerPlaceholder = new(@"\{[0-9]+[^{}]*\}");
+
+        internal static List<StandingStep> ScavengerSteps()
         {
-            20,
-            40,
-            60,
-            80,
-            100
-        }.Select(score => new StandingStep
-        {
-            Threshold = score,
-            Name = ScavengerText(score, "name"),
-            Description = ScavengerText(score, "description")
-        }).ToList();
+            List<StandingStep> result = null;
+            try
+            {
+                result = OptionalStanding.ScavengerPerks(scavengerScores);
+            }
+            catch (Exception error)
+            {
+                SuiteMod.Fault("standing Scavengers perks",
+                    error is TargetInvocationException { InnerException: Exception cause } ? cause : error);
+            }
+
+            result ??= scavengerScores.Select(score => new StandingStep
+            {
+                Threshold = score,
+                Name = ScavengerText(score, "name"),
+                Description = ScavengerText(score, "description")
+            }).ToList();
+            // A missing text comes back as its key, from the catalogue as from the lookup.
+            foreach (StandingStep step in result)
+            {
+                string key = "perk_" + step.Threshold.ToString(CultureInfo.InvariantCulture) + "_";
+                if (step.Name == key + "name")
+                    step.Name = "";
+                if (step.Description == key + "description" || scavengerPlaceholder.IsMatch(step.Description ?? ""))
+                    step.Description = "";
+            }
+
+            return result;
+        }
+
         private static string ForgeText(Func<MethodInfo> lookup, int value, string scope) => Read("DSI " + scope, () =>
         {
             Type type = Member(ForgeType);

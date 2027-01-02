@@ -1,4 +1,4 @@
-Off the Books: Shopkeeping Suite 0.14.2
+Off the Books: Shopkeeping Suite 0.14.3
 RnK Gaming
 
 WHAT IT DOES
@@ -49,6 +49,12 @@ The window is drawn as a grey-green paper in the style of the lease agreement.
 Switch off "Show the window on a sheet of paper" for a plain window.
 The ledger counts only what happens while it is switched on. It cannot recover earlier
 sales or costs.
+Net follows your cash. Other payments and Other income hold money that moves with no
+entry of its own: what another mod takes or pays directly, a fine from Security, a
+lottery prize, a loan to Georgio. The takings of a vending machine count when you
+collect them. With Station Economy, two more lines hold all the money that mod takes and
+pays, loans and bank deposits included: Station Economy: money out and Station
+Economy: money in.
 
 Marks appear in an item's top left corner, with a dark outline, in the shop.
 Wanted marks also show for a buyer outside the shop.

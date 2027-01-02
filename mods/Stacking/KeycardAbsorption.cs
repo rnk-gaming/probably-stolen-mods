@@ -78,17 +78,19 @@ namespace Stacking
             }
         }
 
-        private static bool Listed(GameItem item) => item?.identifier != null && readLockIds != null
-            && readLockIds().ContainsKey(item.identifier);
+        // Economy's snapshot must not return cards already credited by TryAbsorb.
+        private static bool CanAbsorbStack(GameItem item) => UnitCandidate.IsStack(item) && !OneUnit.InUse(item)
+            && item.identifier != null && readLockIds != null && readLockIds().ContainsKey(item.identifier)
+            && (Runtime.Own || (TargetFrames.Current?.Unknown != true && NestedUseGuard.On()));
 
         // Leave the disposable stack intact for TryAbsorb. Other target uses still expose one unit.
         internal static GameItem Disposable(GameItem source, GameItem target)
         {
             try
             {
-                if (target?.identifier == HackedCard && Listed(source))
+                if (target?.identifier == HackedCard && CanAbsorbStack(source))
                     return source;
-                if (source?.identifier == HackedCard && Listed(target))
+                if (source?.identifier == HackedCard && CanAbsorbStack(target))
                     return target;
             }
             catch (Exception error) { Bridge.Fault("identifying a disposable keycard target use", error); }
@@ -100,14 +102,10 @@ namespace Stacking
             __state = null;
             try
             {
-                // In Economy mode we need the guard to stop its snapshot from returning credited cards.
-                if (!Runtime.Own && (TargetFrames.Current?.Unknown == true || !NestedUseGuard.On()))
+                if (!CanAbsorbStack(__0))
                     return;
-                int count = __0?.unitCount ?? 0;
-                if (count < 2 || OneUnit.InUse(__0) || !Listed(__0))
-                    return;
-                int held = WholeStack.Held(__0);
-                int take = held == WholeStack.NotDragged ? count : Math.Max(1, Math.Min(held, count));
+                int count = __0.unitCount;
+                int take = WholeStack.Offered(__0, count);
                 __state = new Absorption { Outer = current, Item = __0, Count = count, Take = take };
                 current = __state;
             }
@@ -121,11 +119,13 @@ namespace Stacking
                 return false;
             if (use.KeptRemainder)
                 return true;
-            int remaining = item.unitCount - use.Take;
+            int before = item.unitCount;
+            int remaining = before - use.Take;
             if (remaining < 1)
                 return false;
             item.unitCount = remaining;
             use.KeptRemainder = true;
+            PaidPrice.KeepShare(item, before);
             try
             { Runtime.Redraw(item); }
             catch (Exception error) { Bridge.Fault("redrawing the remaining Disposable Keycards", error); }

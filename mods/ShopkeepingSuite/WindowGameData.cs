@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace ShopkeepingSuite
 {
@@ -12,6 +13,8 @@ namespace ShopkeepingSuite
                 // No reader is bound when enabling stopped early; the id is then the honest answer.
                 if (Settings.Disabled.Contains("service_names") || findService == null)
                     return id;
+                if (id == CashChange.Dealer)
+                    return DealerTitle();
                 // Bound after validation: a changed game member must not enter this method's JIT boundary.
                 StoreService service = findService(id);
                 string text = service == null ? null : ReadServiceDisplayName(service);
@@ -60,8 +63,10 @@ namespace ShopkeepingSuite
         }
 
         private static Func<string, StoreService> findService;
-        // Keep the optional field outside the caller's JIT boundary when its shape differs.
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        // Keep optional game members outside the caller's JIT boundary when their shapes differ.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static string DealerTitle() => LocHelper.GetLocalizedUI(CashChange.Dealer);
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static string ReadServiceDisplayName(StoreService service) => service.displayName;
         internal static void BindServiceNames()
         {

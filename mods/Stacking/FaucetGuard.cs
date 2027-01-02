@@ -102,8 +102,10 @@ namespace Stacking
             }
         }
 
+        // A queued single unit becomes the whole stack again when its open use closes.
         private static bool On(GameItem item) => Installed && Bridge.Active && Runtime.Mode == StackMode.Economy
-            && !ReferenceEquals(item, null) && Bridge.Switch("enabled") && Bridge.Switch("faucet_one_unit");
+            && item != null && ((item.unitCount == 1 && OneUnit.InUse(item))
+                || Bridge.Switch("faucet_one_unit"));
 
         private static List<GameItem> PendingList(object instance)
         {
@@ -157,6 +159,13 @@ namespace Stacking
                 var pending = PendingList(__instance);
                 bool added = References(pending, __0, out int last) == (long)__state + 1;
                 int count = __0.unitCount;
+                // The queue would destroy the restored stack next frame. Charge its open use now.
+                if (added && count == 1 && OneUnit.InUse(__0))
+                {
+                    pending.RemoveAt(last);
+                    OneUnit.Intercept(__0);
+                    return;
+                }
                 if (!ShouldAct(Runtime.Mode, true, added, count))
                     return;
                 // Remove only the last reference added by this call, by identity.

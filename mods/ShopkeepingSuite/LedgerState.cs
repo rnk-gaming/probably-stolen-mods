@@ -5,9 +5,10 @@ namespace ShopkeepingSuite
 {
     internal sealed class Totals
     {
-        internal readonly Dictionary<string, int> Sums = new Dictionary<string, int>(StringComparer.Ordinal);
-        internal int Get(string key) => Sums.TryGetValue(key, out int value) ? value : 0;
-        internal void Add(string key, int amount) => Sums[key] = LedgerRules.Cap((long)Get(key) + amount);
+        internal readonly Dictionary<string, long> Sums = new Dictionary<string, long>(StringComparer.Ordinal);
+        internal long Get(string key) => Sums.TryGetValue(key, out long value) ? value : 0;
+        internal void Add(string key, long amount) => Sums[key] = key == "margin"
+            ? Get(key) + amount : LedgerRules.AddCash(Get(key), amount);
         internal Totals Copy()
         {
             var t = new Totals();

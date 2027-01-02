@@ -8,6 +8,12 @@ namespace AutoBottler
     internal static class JacksonStock
     {
         private const string Owner = BottlerMod.Id + ".jackson";
+        // The game offers a machine the player already owns on a quarter of Dr. Jackson's visits.
+        internal const int OwnedChance = 25;
+        // A generator of our own leaves the game's random sequence to the stock that follows on the same visit.
+        private static readonly Random random = new Random();
+        internal static Func<int, bool> Roll = chance => random.Next(100) < chance;
+        internal static Action<string> Place = id => PlayerStore.Instance.AddDirectSellingItemToTable(id);
         private static Harmony harmony;
         [ThreadStatic] private static bool offerHere;
 
@@ -41,19 +47,25 @@ namespace AutoBottler
             harmony = null;
         }
 
-        private static void Prefix(bool __0, out bool __state)
+        internal static void Prefix(bool __0, out bool __state)
         {
             __state = offerHere;
             offerHere = !__0;
         }
 
-        private static void Finalizer(bool __state) => offerHere = __state;
+        internal static void Finalizer(bool __state) => offerHere = __state;
 
-        private static void Offer(List<GameItem> owned)
+        internal static bool Offers(List<GameItem> owned, Func<int, bool> roll) =>
+            owned == null || !owned.Exists(item => item?.identifier == BottlerMod.ItemId) || roll(OwnedChance);
+
+        internal static void Offer(List<GameItem> owned)
         {
             if (offerHere && BottlerMod.Enabled)
-                BottlerMod.Guard("offering Auto Bottler at Dr. Jackson",
-                    () => PlayerStore.Instance.AddDirectSellingItemToTable(BottlerMod.ItemId));
+                BottlerMod.Guard("offering Auto Bottler at Dr. Jackson", () =>
+                {
+                    if (Offers(owned, Roll))
+                        Place(BottlerMod.ItemId);
+                });
         }
     }
 }

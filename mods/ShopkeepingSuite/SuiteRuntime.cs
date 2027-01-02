@@ -45,6 +45,8 @@ namespace ShopkeepingSuite
 
         internal static void StopLoop()
         {
+            SuiteMod.Guard("cash before stopping", saveCash);
+            CashBalance.Reset();
             Active = false;
             FillSplit.Retry();
             ClearRecovery();
@@ -79,6 +81,7 @@ namespace ShopkeepingSuite
         private static int polledFrame = -1;
         internal static void SettingsChanged()
         {
+            CashBalance.SettingsChanged();
             InspectionLamp.SettingsChanged();
             HandsHome.SettingsChanged();
             InspectionScreen.SettingsChanged();
@@ -169,10 +172,24 @@ namespace ShopkeepingSuite
             FillSplit.Reset();
         }
 
-        internal static void NewRun(string scenario) => ClearRecovery();
+        internal static void NewRun(string scenario)
+        {
+            CashBalance.NewRun();
+            Ledger.Loaded();
+            ClearRecovery();
+            SuiteMod.Guard("starting a new run", () =>
+            {
+                ReputationFeed.Reset();
+                AllStanding.Loaded();
+            });
+        }
+
+        private static readonly Action saveCash = CashBalance.Saving;
+        private static readonly Action frameCash = CashBalance.Frame;
 
         internal static void Saving()
         {
+            SuiteMod.Guard("cash before saving", saveCash);
             HandsHome.BeforeSave();
             SuiteMod.Guard("recovering bottles before saving", () =>
             {
@@ -300,6 +317,7 @@ namespace ShopkeepingSuite
 
         internal static void Frame()
         {
+            SuiteMod.Guard("cash frame", frameCash);
             InspectionLamp.Tick();
             InspectionScreen.Tick();
             TabletScreen.Tick();

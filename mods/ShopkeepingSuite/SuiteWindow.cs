@@ -187,6 +187,7 @@ namespace ShopkeepingSuite
                     ClosePaper();
                 var tabs = new List<string>[4];
                 var plainPages = WindowRules.PlainPages(figures, customer, standing, tally);
+                NameServices(plainPages);
                 for (int i = 0; i < tabs.Length; i++)
                     tabs[i] = plainPages.Where(p => p.Tab == i).SelectMany(p
                     => p.Rows).Select(WindowRules.PlainLine).ToList();
@@ -215,7 +216,7 @@ namespace ShopkeepingSuite
         {
             string Part(string value) => (value ?? "").Length.ToString(CultureInfo.InvariantCulture) + ":"
             + (value ?? "");
-            return Part(LedgerRules.Serialise(figures)) + Part(LedgerRules.SerialiseStanding(figures)) + tally
+            return Part(LedgerRules.Full(figures)) + Part(LedgerRules.SerialiseStanding(figures)) + tally
                 + "|" + customer.Present + "|" + customer.HasBudget + "|" + Part(customer.Name)
                 + Part(customer.Faction) + Part(customer.Intent) + customer.Budget + "|" + customer.Wanted + "|"
                     + customer.Affordable + "|" + string.Concat(standing.Select(f => Part(f.Id) + Part(f.Faction)
@@ -358,12 +359,17 @@ namespace ShopkeepingSuite
             if (cachedPages == null || key != inputKey)
             {
                 cachedPages = WindowRules.Pages(figures, customer, standing, tally);
-                foreach (WindowRow row in cachedPages.SelectMany(p => p.Rows).Where(r => r.ServiceId != null))
-                    row.Label = TextTable.Get(TextKeys.ServiceName, ServiceName(row.ServiceId));
+                NameServices(cachedPages);
                 inputKey = key;
             }
 
             return cachedPages;
+        }
+
+        private static void NameServices(List<WindowPage> pages)
+        {
+            foreach (WindowRow row in pages.SelectMany(p => p.Rows).Where(r => r.ServiceId != null))
+                row.Label = TextTable.Get(TextKeys.ServiceName, ServiceName(row.ServiceId));
         }
     }
 }

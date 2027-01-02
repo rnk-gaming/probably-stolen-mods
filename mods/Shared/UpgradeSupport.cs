@@ -2,10 +2,109 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
+using HarmonyLib;
 using UnityEngine;
 
 namespace LocalMods
 {
+    internal static partial class Material
+    {
+        private const string PriceTag = PlayerStore.BOUGHT_PRICE_TAG;
+
+        private static void ReturnUnit(GameItem source, int before, int? price)
+        {
+            if (Units(source) != before - 1)
+                return;
+            try { SetUnits(source, before); }
+            finally
+            {
+                if (price is int total && Units(source) == before)
+                    SetPrice(source, total);
+            }
+        }
+
+        private static void Reduce(GameItem source, int before, int? price)
+        {
+            try { SetUnits(source, before - 1); }
+            finally
+            {
+                if (price is int total && Units(source) == before - 1)
+                    SetPrice(source, (int)Math.Round((double)total * (before - 1) / before));
+            }
+        }
+
+        // Station Economy treats a stack's price as a total, including stacks left after stacking is switched off.
+        private static int? StackPrice(GameItem source) => source.state?.dict?.TryGetValue(PriceTag, out var tag)
+            == true && tag.valueEnabled && ModHelper.IsModRunning("suoer.stationeconomy")
+                ? tag.GetInt() : (int?)null;
+
+        private static void SetPrice(GameItem item, int total)
+        {
+            item.state?.GetTag(PriceTag).Enable().SetInt(total);
+            if (!ReferenceEquals(item.modifiedState, item.state))
+                item.modifiedState?.GetTag(PriceTag).Enable().SetInt(total);
+        }
+    }
+
+    internal static class NativeUpgradePayment
+    {
+        private static readonly Lazy<bool> ready = new Lazy<bool>(() => ReportNotes.Fits(DropEnding.UpgradeReady
+            && MemberShape.Method(AccessTools.DeclaredMethod(typeof(StartingPerkContent),
+                nameof(StartingPerkContent.ConsumeUpgradeMaterial), new[] { typeof(GameItem) }),
+                typeof(void), true, true, typeof(GameItem)), "The game's upgrade payment methods have changed."));
+
+        internal static bool Ready => ready.Value;
+        [ThreadStatic] private static DropEnding.Attempt current;
+
+        internal struct Frame
+        {
+            internal Material.Frame Material;
+            internal DropEnding.Attempt Previous;
+        }
+
+        internal static Frame Enter()
+        {
+            var frame = new Frame { Material = Material.Enter(), Previous = current };
+            current = null;
+            return frame;
+        }
+
+        internal static void Start(DropEnding.Attempt attempt)
+        {
+            attempt.Progress = false;
+            current = attempt;
+        }
+
+        internal static bool Consume(GameItem source)
+        {
+            var attempt = current;
+            if (attempt == null || !ReferenceEquals(attempt.Source, source))
+                return true;
+            if (attempt.Progress)
+                return false;
+            // The game has applied the step. A loose unit takes its normal destruction path.
+            attempt.Progress = true;
+            if (source.unitCount <= 1)
+                return true;
+            try { Material.UseOne(source); }
+            catch (Exception error) { Storage.FaultWithStack("paying for a game upgrade step", error); }
+            return false;
+        }
+
+        internal static void Finish(GameItem source, GameItem target, bool ranOriginal)
+        {
+            current = null;
+            if (ranOriginal)
+                DropEnding.Used(source, target);
+        }
+
+        internal static void Leave(Frame frame)
+        {
+            current = frame.Previous;
+            Material.Leave(frame.Material);
+        }
+    }
+
     internal static partial class StorageRules
     {
         internal const int Sane = 100;

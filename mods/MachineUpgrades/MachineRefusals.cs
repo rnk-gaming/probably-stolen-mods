@@ -46,7 +46,7 @@ namespace MachineUpgrades
         {
             var reasons = new List<string>();
             bool machineAvailable = IsUpgradeable(target);
-            if (!machineAvailable)
+            if (!machineAvailable && target.identifier != Ras)
                 reasons.Add("upgrades for this machine are unavailable");
             if (GameMaster.current != null && GameMaster.current.InCombat())
                 reasons.Add("upgrades are unavailable during combat");
@@ -83,6 +83,15 @@ namespace MachineUpgrades
         private static void DescribeUnavailableTrack(GameItem target, Track track, string material,
             List<string> reasons)
         {
+            if (track.Effect == Effect.FilterWear)
+            {
+                TrackTier tier = track.NextTier(Level(target, track));
+                string label = TextTable.Get(TextKeys.FilterWear);
+                reasons.Add(!RasFilterPatch.Available ? TextTable.Get(TextKeys.FilterUnavailable, label)
+                    : tier == null ? TextTable.Get(TextKeys.FilterHighest, label)
+                    : TextTable.Get(TextKeys.FilterNeeds, MaterialName(tier.MaterialName)));
+                return;
+            }
             if (!track.Available)
                 reasons.Add($"the {track.Effect} upgrade is unavailable");
             if (track.Tiers == null)
@@ -114,12 +123,18 @@ namespace MachineUpgrades
                 if (!contained && Storage.Read(source, "CURRENT_USE_COUNT_INT") < 1)
                     reasons.Add("the Module Extractor (Basic) has no uses left");
             }
-            if (contained || track.Material != target.identifier)
+            if (contained || !RequiresEmptyDonor(track, target))
                 return;
             if (HasModuleExpansion(source))
-                reasons.Add("the donor machine has a module bay expansion");
-            if (!DonorEmpty(source))
-                reasons.Add("the donor machine still contains items");
+                reasons.Add(track.Effect == Effect.FilterWear ? TextTable.Get(TextKeys.FilterDonorExpansion)
+                    : "the donor machine has a module bay expansion");
+            if (HasGutterflowPress(source, track))
+                reasons.Add(TextTable.Get(TextKeys.FilterPress));
+            if (!DonorEmpty(source, track))
+                reasons.Add(track.Effect == Effect.FilterWear
+                    ? TextTable.Get(source.identifier == Ras ? TextKeys.FilterRasDonorContents
+                        : TextKeys.FilterDonorContents, MaterialLabel(source.identifier))
+                    : "the donor machine still contains items");
         }
 
         private static void DescribePrinter(GameItem target, List<string> reasons)
@@ -146,6 +161,8 @@ namespace MachineUpgrades
                 "common_chemical" => "Chemical Supplies (Common)",
                 "gun_part" => "Gun Parts",
                 "module_extractor" => "Module Extractor (Basic)",
+                WaterPurifier => MaterialName("item_water_purifier_name"),
+                Ras => MaterialName("item_ras_name"),
                 _ => DropRefusals.ItemName(id)
             };
         }

@@ -22,6 +22,7 @@ namespace ShopkeepingSuite
                 Field("StoreStation.storeEventManager", typeof(StoreStation).GetField("storeEventManager", flags),
                 typeof(StoreEventManager)),
                 Field("StoreEvent.displayName", typeof(StoreEvent).GetField("displayName", flags), typeof(string)),
+                Field("StoreEvent.identifier", typeof(StoreEvent).GetField("identifier", flags), typeof(string)),
                 Field("StoreEvent.isHidden", typeof(StoreEvent).GetField("isHidden", flags), typeof(bool)),
                 Field("StoreEvent.negociationDatas", typeof(StoreEvent).GetField("negociationDatas", flags),
                     typeof(List<NegociationData>)),

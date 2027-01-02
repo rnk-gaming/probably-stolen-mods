@@ -5,7 +5,13 @@ namespace ShopkeepingSuite
 {
     internal static partial class LedgerRules
     {
-        internal const int MaxEntries = 45; // Thirteen totals and at most thirty-two service ids.
+        internal const string OtherPayments = "other_payments";
+        internal const string AppraisalFees = "appraisal_fees";
+        internal const string StorePurchase = "store_purchase";
+        internal const string PermitGoods = "permit_goods";
+        internal const string StationPayments = "station_economy_payments";
+        internal const string StationIncome = "station_economy_income";
+        internal static int MaxEntries => Keys.Length + 32;
         internal static readonly string[] Keys =
         {
             "sales",
@@ -16,6 +22,12 @@ namespace ShopkeepingSuite
             "rent",
             "mortgage",
             "fees",
+            AppraisalFees,
+            StorePurchase,
+            PermitGoods,
+            OtherPayments,
+            StationPayments,
+            StationIncome,
             "seized",
             "burgled",
             "other",
@@ -23,7 +35,14 @@ namespace ShopkeepingSuite
             "margin"
         };
         internal static int Cap(long value) => (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, value));
-        internal static Totals Event(string name, int amount, int boughtFor, string service)
+        internal static void Service(Totals entry, string id, long amount)
+        {
+            entry.Add("services", amount);
+            if (!string.IsNullOrEmpty(id) && id.Length <= 96)
+                entry.Add(ServiceKey(id), amount);
+        }
+
+        internal static Totals Event(string name, long amount, int boughtFor, string service)
         {
             var result = new Totals();
             amount = Math.Max(0, amount);
@@ -33,16 +52,23 @@ namespace ShopkeepingSuite
                     result.Add("sales", amount);
                     result.Add("items_sold", 1);
                     if (boughtFor > 0)
-                        result.Add("margin", Cap((long)amount - boughtFor));
+                        result.Add("margin", amount - boughtFor);
                     break;
                 case "OnItemBought":
                     result.Add("purchases", amount);
                     result.Add("items_bought", 1);
                     break;
+                case "PayMoney":
+                    result.Add(OtherPayments, amount);
+                    break;
+                case StationPayments:
+                case StationIncome:
+                case AppraisalFees:
+                case StorePurchase:
+                    result.Add(name, amount);
+                    break;
                 case "OnServicePaid":
-                    result.Add("services", amount);
-                    if (!string.IsNullOrEmpty(service) && service.Length <= 96)
-                        result.Add(ServiceKey(service), amount);
+                    Service(result, service, amount);
                     break;
                 case "OnRentPaid":
                     result.Add("rent", amount);
@@ -50,9 +76,12 @@ namespace ShopkeepingSuite
                 case "OnMortgagePayment":
                     result.Add("mortgage", amount);
                     break;
-                case "OnPermitBought":
                 case "OnPermitBribe":
+                    result.Add(PermitGoods, amount);
+                    break;
+                case "OnPermitBought":
                 case "OnInspectorBribe":
+                case "fees":
                     result.Add("fees", amount);
                     break;
                 case "OnInspection":
@@ -61,8 +90,7 @@ namespace ShopkeepingSuite
                 case "OnBurglary":
                     result.Add("burgled", amount);
                     break;
-                case "OnVendingSale":
-                case "OnFountainSale":
+                case "OtherIncome":
                     result.Add("other", amount);
                     break;
                 case "OnWildUpgradeBought":
@@ -122,11 +150,25 @@ namespace ShopkeepingSuite
             return total;
         }
 
-        internal static int MoneyIn(Totals totals) => Cap((long)totals.Get("sales") + totals.Get("other"));
-        internal static int MoneyOut(Totals totals) => Cap((long)totals.Get("purchases") + totals.Get("services")
-            + totals.Get("rent") + totals.Get("mortgage") + totals.Get("fees") + totals.Get("upgrades"));
-        internal static int Net(Totals totals) => Cap((long)totals.Get("sales")
-            + totals.Get("other") - totals.Get("purchases") - totals.Get("services") - totals.Get("rent") - totals.
-            Get("mortgage") - totals.Get("fees") - totals.Get("upgrades"));
+        // Both parts are non-negative. Even a damaged record must not turn a receipt into a debit.
+        internal static long AddCash(long a, long b) => a + Math.Min(long.MaxValue - a, b);
+        // The display and reconciliation use the same signs. Counts, margin, service detail and goods
+        // seized, burgled or given for a permit are outside both sums.
+        private static readonly string[] Income = { "sales", "other", AppraisalFees, StationIncome };
+        private static readonly string[] Costs =
+        {
+            "purchases", "services", "rent", "mortgage", "fees", "upgrades", OtherPayments, StorePurchase,
+            StationPayments
+        };
+        private static long Sum(Totals totals, string[] keys)
+        {
+            long sum = 0;
+            foreach (string key in keys)
+                sum = AddCash(sum, totals.Get(key));
+            return sum;
+        }
+        internal static long MoneyIn(Totals totals) => Sum(totals, Income);
+        internal static long MoneyOut(Totals totals) => Sum(totals, Costs);
+        internal static long Net(Totals totals) => MoneyIn(totals) - MoneyOut(totals);
     }
 }
